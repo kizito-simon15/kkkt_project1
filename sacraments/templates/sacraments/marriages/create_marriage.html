@@ -1,0 +1,540 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  .marriage-page {
+    width: 100%;
+    max-width: 780px;
+    margin: 22px auto;
+    padding: 0 14px 28px;
+    color: #0f172a;
+  }
+
+  .marriage-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .back-btn {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .back-btn:hover {
+    background: #dbeafe;
+    transform: translateX(-1px);
+  }
+
+  .title-block {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .title-block h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 25px;
+    font-weight: 950;
+    line-height: 1.2;
+  }
+
+  .title-block p {
+    margin: 7px 0 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .message-box {
+    margin-bottom: 16px;
+  }
+
+  .message-item {
+    margin: 0 0 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .message-item.success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+  }
+
+  .message-item.error,
+  .message-item.warning {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+  }
+
+  .marriage-form {
+    width: 100%;
+  }
+
+  .marriage-block {
+    margin-bottom: 16px;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+  }
+
+  .block-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eef2f7;
+  }
+
+  .block-title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 900;
+  }
+
+  .block-badge {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .form-group {
+    min-width: 0;
+  }
+
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 850;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 15px;
+    outline: none;
+    transition: 0.2s ease;
+  }
+
+  .form-group select {
+    cursor: pointer;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+  }
+
+  .empty-note {
+    margin-top: 7px;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 750;
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .action-btn {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 13px;
+    padding: 12px 15px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 850;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s ease;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+
+  .add-btn {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+  }
+
+  .remove-btn {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
+
+  .save-btn {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+  }
+
+  .save-btn:hover {
+    background: #15803d;
+    color: #ffffff;
+  }
+
+  @media (max-width: 700px) {
+    .marriage-page {
+      margin: 16px auto;
+      padding: 0 8px 24px;
+    }
+
+    .title-block h2 {
+      font-size: 21px;
+    }
+
+    .marriage-block {
+      padding: 15px;
+      border-radius: 16px;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .actions-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .marriage-page {
+      padding: 0 5px 22px;
+    }
+
+    .marriage-block {
+      padding: 13px;
+    }
+
+    .title-block h2 {
+      font-size: 20px;
+    }
+  }
+</style>
+
+<div class="marriage-page">
+
+  <div class="marriage-header">
+    <button type="button" class="back-btn" onclick="window.history.back()" aria-label="Back">
+      ←
+    </button>
+
+    <div class="title-block">
+      <h2>Register Marriages</h2>
+      <p>Jaza tarehe, chagua groom na bride kutoka kwenye list ya washarika, kisha pakia cheti kama kipo.</p>
+    </div>
+
+    <div>
+      {% include 'accounts/partials/menu_button_partial.html' %}
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="message-box">
+      {% for message in messages %}
+        <p class="message-item {{ message.tags }}">
+          {{ message }}
+        </p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="POST" enctype="multipart/form-data" id="marriageForm" class="marriage-form">
+    {% csrf_token %}
+
+    <div id="marriageContainer">
+
+      <div class="marriage-block">
+        <div class="block-top">
+          <h3 class="block-title">Create Marriage</h3>
+          <span class="block-badge">#1</span>
+        </div>
+
+        <div class="form-grid">
+
+          <div class="form-group full">
+            <label for="marriageDate0">📅 Date of Marriage</label>
+            <input
+              type="date"
+              id="marriageDate0"
+              name="marriage_date"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="selectedMale0">👨 Select Groom</label>
+
+            <select id="selectedMale0" name="selected_male" required>
+              <option value="">-- Choose groom from members list --</option>
+
+              {% for male in males %}
+                <option value="{{ male.id }}">
+                  {{ male.full_name }}{% if male.phone_number %} - {{ male.phone_number }}{% endif %}{% if male.address %} - {{ male.address }}{% endif %}
+                </option>
+              {% empty %}
+                <option value="" disabled>No eligible groom found</option>
+              {% endfor %}
+            </select>
+
+            {% if not males %}
+              <div class="empty-note">
+                Hakuna groom kwenye list. Hakikisha kuna member mwenye Status Active, Gender Male, na bado hajaoa.
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="selectedFemale0">👩 Select Bride</label>
+
+            <select id="selectedFemale0" name="selected_female" required>
+              <option value="">-- Choose bride from members list --</option>
+
+              {% for female in females %}
+                <option value="{{ female.id }}">
+                  {{ female.full_name }}{% if female.phone_number %} - {{ female.phone_number }}{% endif %}{% if female.address %} - {{ female.address }}{% endif %}
+                </option>
+              {% empty %}
+                <option value="" disabled>No eligible bride found</option>
+              {% endfor %}
+            </select>
+
+            {% if not females %}
+              <div class="empty-note">
+                Hakuna bride kwenye list. Hakikisha kuna member mwenye Status Active, Gender Female, na bado hajaolewa.
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="form-group full">
+            <label for="marriageCertificate0">📜 Upload Marriage Certificate</label>
+            <input
+              type="file"
+              id="marriageCertificate0"
+              name="marriage_certificate_0"
+              accept=".pdf,.jpg,.jpeg,.png"
+            >
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="actions-row">
+      <button type="button" id="addMarriage" class="action-btn add-btn">
+        ➕ Add
+      </button>
+
+      <button type="button" id="removeMarriage" class="action-btn remove-btn" style="display:none;">
+        ➖ Remove
+      </button>
+
+      <button type="submit" class="action-btn save-btn">
+        ✅ Save Marriage
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  function todayISODate() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
+  }
+
+  function getBlocks() {
+    return Array.from(document.querySelectorAll(".marriage-block"));
+  }
+
+  function updateBlocks() {
+    getBlocks().forEach(function (block, index) {
+      const number = index + 1;
+
+      const badge = block.querySelector(".block-badge");
+      if (badge) {
+        badge.textContent = "#" + number;
+      }
+
+      const dateInput = block.querySelector('input[name="marriage_date"]');
+      const maleSelect = block.querySelector('select[name="selected_male"]');
+      const femaleSelect = block.querySelector('select[name="selected_female"]');
+      const certInput = block.querySelector('input[type="file"]');
+
+      if (dateInput) {
+        dateInput.id = "marriageDate" + index;
+      }
+
+      if (maleSelect) {
+        maleSelect.id = "selectedMale" + index;
+      }
+
+      if (femaleSelect) {
+        femaleSelect.id = "selectedFemale" + index;
+      }
+
+      if (certInput) {
+        certInput.id = "marriageCertificate" + index;
+        certInput.name = "marriage_certificate_" + index;
+      }
+
+      block.querySelectorAll("label").forEach(function (label) {
+        const text = label.textContent;
+
+        if (text.includes("Date of Marriage")) {
+          label.setAttribute("for", "marriageDate" + index);
+        }
+
+        if (text.includes("Select Groom")) {
+          label.setAttribute("for", "selectedMale" + index);
+        }
+
+        if (text.includes("Select Bride")) {
+          label.setAttribute("for", "selectedFemale" + index);
+        }
+
+        if (text.includes("Upload Marriage Certificate")) {
+          label.setAttribute("for", "marriageCertificate" + index);
+        }
+      });
+    });
+
+    const removeBtn = document.getElementById("removeMarriage");
+
+    if (removeBtn) {
+      removeBtn.style.display = getBlocks().length > 1 ? "inline-flex" : "none";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const firstDate = document.getElementById("marriageDate0");
+
+    if (firstDate && !firstDate.value) {
+      firstDate.value = todayISODate();
+    }
+
+    const container = document.getElementById("marriageContainer");
+    const addBtn = document.getElementById("addMarriage");
+    const removeBtn = document.getElementById("removeMarriage");
+
+    if (addBtn && container) {
+      addBtn.addEventListener("click", function () {
+        const blocks = getBlocks();
+
+        if (blocks.length >= 5) {
+          alert("Maximum of 5 marriages can be added at once.");
+          return;
+        }
+
+        const newBlock = blocks[0].cloneNode(true);
+
+        newBlock.querySelectorAll("input").forEach(function (input) {
+          if (input.type === "date") {
+            input.value = todayISODate();
+          } else {
+            input.value = "";
+          }
+        });
+
+        newBlock.querySelectorAll("select").forEach(function (select) {
+          select.value = "";
+        });
+
+        container.appendChild(newBlock);
+        updateBlocks();
+      });
+    }
+
+    if (removeBtn && container) {
+      removeBtn.addEventListener("click", function () {
+        const blocks = getBlocks();
+
+        if (blocks.length > 1) {
+          blocks[blocks.length - 1].remove();
+        }
+
+        updateBlocks();
+      });
+    }
+
+    updateBlocks();
+  });
+</script>
+
+{% endblock %}

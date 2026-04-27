@@ -1,0 +1,490 @@
+<!-- ===================== CLEAN MODERN LEADER FILTER ===================== -->
+<div class="lf-shell">
+  <div class="lf-head">
+    <div class="lf-head-left">
+      <div class="lf-badge">Leader Filters</div>
+      <h3 class="lf-title">Filter Leaders</h3>
+      <p class="lf-subtitle">Search by name, gender, occupation, cell, and outstation.</p>
+    </div>
+
+    <div class="lf-stats">
+      <div class="lf-stat">
+        <span class="lf-stat-label">Visible</span>
+        <strong id="totalLeaders">0</strong>
+      </div>
+      <div class="lf-stat">
+        <span class="lf-stat-label">Males</span>
+        <strong id="totalMales">0</strong>
+      </div>
+      <div class="lf-stat">
+        <span class="lf-stat-label">Females</span>
+        <strong id="totalFemales">0</strong>
+      </div>
+      <div class="lf-stat lf-stat-accent">
+        <span class="lf-stat-label">Active</span>
+        <strong id="activeFiltersCount">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="lf-grid">
+    <div class="lf-group lf-group-search">
+      <label for="searchName">Search Name</label>
+      <div class="lf-input-icon">
+        <span class="lf-icon">🔍</span>
+        <input
+          type="text"
+          id="searchName"
+          name="search_name"
+          value="{{ search_name }}"
+          placeholder="Search by name or ID"
+        >
+      </div>
+    </div>
+
+    <div class="lf-group">
+      <label for="genderFilter">Gender</label>
+      <select id="genderFilter" name="search_gender">
+        <option value="" {% if not search_gender %}selected{% endif %}>All Genders</option>
+        <option value="Male" {% if search_gender == "Male" %}selected{% endif %}>Male</option>
+        <option value="Female" {% if search_gender == "Female" %}selected{% endif %}>Female</option>
+      </select>
+    </div>
+
+    <div class="lf-group">
+      <label for="occupationFilter">Occupation</label>
+      <select id="occupationFilter" name="search_occupation">
+        <option value="" {% if not search_occupation %}selected{% endif %}>All Occupations</option>
+        {% for occupation in all_occupations %}
+          <option value="{{ occupation }}" {% if search_occupation == occupation %}selected{% endif %}>
+            {{ occupation }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="lf-group">
+      <label for="cellFilter">Cell</label>
+      <select id="cellFilter" name="search_cell">
+        <option value="" {% if not search_cell %}selected{% endif %}>All Cells</option>
+        {% for cell in all_cells %}
+          <option value="{{ cell.id }}" {% if search_cell == cell.id|stringformat:"s" %}selected{% endif %}>
+            {{ cell.name }} ({{ cell.outstation.name }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="lf-group">
+      <label for="outstationFilter">Outstation</label>
+      <select id="outstationFilter" name="search_outstation">
+        <option value="" {% if not search_outstation %}selected{% endif %}>All Outstations</option>
+        {% for outstation in all_outstations %}
+          <option value="{{ outstation.id }}" {% if search_outstation == outstation.id|stringformat:"s" %}selected{% endif %}>
+            {{ outstation.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="lf-actions">
+    <button type="button" id="applyLeaderFiltersBtn" class="lf-btn lf-btn-primary">
+      Apply Filter
+    </button>
+
+    <button type="button" id="resetLeaderFiltersBtn" class="lf-btn lf-btn-muted">
+      Reset Filters
+    </button>
+  </div>
+
+  <div id="noLeaderFilterResults" class="lf-empty" style="display:none;">
+    No leaders matched your filters.
+  </div>
+</div>
+
+<script>
+  (function () {
+    const searchName = document.getElementById("searchName");
+    const genderFilter = document.getElementById("genderFilter");
+    const occupationFilter = document.getElementById("occupationFilter");
+    const cellFilter = document.getElementById("cellFilter");
+    const outstationFilter = document.getElementById("outstationFilter");
+
+    const applyBtn = document.getElementById("applyLeaderFiltersBtn");
+    const resetBtn = document.getElementById("resetLeaderFiltersBtn");
+
+    const totalLeadersEl = document.getElementById("totalLeaders");
+    const totalMalesEl = document.getElementById("totalMales");
+    const totalFemalesEl = document.getElementById("totalFemales");
+    const activeFiltersCountEl = document.getElementById("activeFiltersCount");
+    const noResultsBox = document.getElementById("noLeaderFilterResults");
+
+    function normalize(value) {
+      return (value || "").toString().trim().toLowerCase();
+    }
+
+    function filterLeaders() {
+      const nameValue = normalize(searchName?.value);
+      const genderValue = genderFilter?.value || "";
+      const occupationValue = occupationFilter?.value || "";
+      const cellValue = cellFilter?.value || "";
+      const outstationValue = outstationFilter?.value || "";
+
+      const leaders = document.querySelectorAll(".leader-row");
+
+      let totalLeaders = 0;
+      let totalMales = 0;
+      let totalFemales = 0;
+      let activeFilters = 0;
+
+      if (nameValue) activeFilters++;
+      if (genderValue) activeFilters++;
+      if (occupationValue) activeFilters++;
+      if (cellValue) activeFilters++;
+      if (outstationValue) activeFilters++;
+
+      leaders.forEach((leader) => {
+        const name = normalize(leader.getAttribute("data-name"));
+        const gender = leader.getAttribute("data-gender") || "";
+        const occupation = leader.getAttribute("data-occupation") || "";
+        const cell = leader.getAttribute("data-cell") || "";
+        const outstation = leader.getAttribute("data-outstation") || "";
+
+        const showByName = name.includes(nameValue);
+        const showByGender = !genderValue || gender === genderValue;
+        const showByOccupation = !occupationValue || occupation === occupationValue;
+        const showByCell = !cellValue || cell === cellValue;
+        const showByOutstation = !outstationValue || outstation === outstationValue;
+
+        const shouldShow = showByName && showByGender && showByOccupation && showByCell && showByOutstation;
+
+        if (shouldShow) {
+          leader.style.display = "";
+          totalLeaders++;
+
+          if (gender === "Male") totalMales++;
+          if (gender === "Female") totalFemales++;
+        } else {
+          leader.style.display = "none";
+        }
+      });
+
+      if (totalLeadersEl) totalLeadersEl.textContent = totalLeaders;
+      if (totalMalesEl) totalMalesEl.textContent = totalMales;
+      if (totalFemalesEl) totalFemalesEl.textContent = totalFemales;
+      if (activeFiltersCountEl) activeFiltersCountEl.textContent = activeFilters;
+
+      if (noResultsBox) {
+        noResultsBox.style.display = totalLeaders === 0 ? "block" : "none";
+      }
+    }
+
+    function resetFilters() {
+      if (searchName) searchName.value = "";
+      if (genderFilter) genderFilter.value = "";
+      if (occupationFilter) occupationFilter.value = "";
+      if (cellFilter) cellFilter.value = "";
+      if (outstationFilter) outstationFilter.value = "";
+      filterLeaders();
+    }
+
+    applyBtn?.addEventListener("click", filterLeaders);
+    resetBtn?.addEventListener("click", resetFilters);
+
+    searchName?.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        filterLeaders();
+      }
+    });
+
+    filterLeaders();
+  })();
+</script>
+
+<style>
+  .lf-shell{
+    width:100%;
+    margin:12px 0 16px;
+    padding:16px;
+    border:1px solid #e2e8f0;
+    border-radius:18px;
+    background:#ffffff;
+    box-sizing:border-box;
+  }
+
+  .lf-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+
+  .lf-head-left{
+    min-width:0;
+    flex:1;
+  }
+
+  .lf-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:26px;
+    padding:5px 10px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#2563eb;
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+
+  .lf-title{
+    margin:0;
+    font-size:20px;
+    font-weight:900;
+    color:#0f172a;
+    line-height:1.15;
+  }
+
+  .lf-subtitle{
+    margin:6px 0 0;
+    font-size:13px;
+    line-height:1.6;
+    color:#64748b;
+  }
+
+  .lf-stats{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:flex-end;
+  }
+
+  .lf-stat{
+    min-width:88px;
+    padding:10px 12px;
+    border:1px solid #e2e8f0;
+    border-radius:14px;
+    background:#fff;
+    text-align:center;
+  }
+
+  .lf-stat-accent{
+    background:#eff6ff;
+    border-color:#bfdbfe;
+  }
+
+  .lf-stat-label{
+    display:block;
+    margin-bottom:4px;
+    font-size:10px;
+    font-weight:800;
+    color:#64748b;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+
+  .lf-stat strong{
+    font-size:18px;
+    color:#0f172a;
+    font-weight:900;
+    line-height:1;
+  }
+
+  .lf-grid{
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:14px;
+    align-items:end;
+  }
+
+  .lf-group{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:0;
+  }
+
+  .lf-group label{
+    font-size:12px;
+    font-weight:800;
+    color:#334155;
+  }
+
+  .lf-input-icon{
+    position:relative;
+  }
+
+  .lf-icon{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:14px;
+    pointer-events:none;
+  }
+
+  .lf-shell input,
+  .lf-shell select{
+    width:100%;
+    min-height:46px;
+    border:1px solid #dbe1ea;
+    border-radius:14px;
+    background:#fff;
+    padding:0 14px;
+    font-size:14px;
+    font-weight:700;
+    color:#0f172a;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .lf-shell input{
+    padding-left:40px;
+  }
+
+  .lf-shell input:focus,
+  .lf-shell select:focus{
+    border-color:#3b82f6;
+    box-shadow:0 0 0 4px rgba(59,130,246,.10);
+  }
+
+  .lf-actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:14px;
+  }
+
+  .lf-btn{
+    min-height:46px;
+    padding:0 18px;
+    border:none;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+
+  .lf-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+  }
+
+  .lf-btn-primary{
+    background:#2563eb;
+    color:#fff;
+  }
+
+  .lf-btn-muted{
+    background:#0f172a;
+    color:#fff;
+  }
+
+  .lf-empty{
+    margin-top:12px;
+    padding:12px 14px;
+    border-radius:14px;
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    color:#9a3412;
+    font-size:13px;
+    font-weight:700;
+    text-align:center;
+  }
+
+  @media (max-width:1100px){
+    .lf-grid{
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width:768px){
+    .lf-shell{
+      margin:10px 0 14px;
+      padding:12px;
+      border-radius:14px;
+    }
+
+    .lf-head{
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .lf-title{
+      font-size:17px;
+    }
+
+    .lf-subtitle{
+      font-size:12.5px;
+    }
+
+    .lf-stats{
+      width:100%;
+      justify-content:flex-start;
+      gap:8px;
+    }
+
+    .lf-stat{
+      flex:1 1 calc(50% - 6px);
+      min-width:unset;
+      padding:8px 10px;
+      border-radius:12px;
+    }
+
+    .lf-stat strong{
+      font-size:16px;
+    }
+
+    .lf-grid{
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    .lf-shell input,
+    .lf-shell select{
+      min-height:44px;
+      border-radius:12px;
+      font-size:14px;
+    }
+
+    .lf-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .lf-btn{
+      width:100%;
+      min-height:44px;
+      border-radius:12px;
+    }
+  }
+
+  @media (max-width:480px){
+    .lf-shell{
+      padding:10px;
+      border-radius:12px;
+    }
+
+    .lf-subtitle{
+      display:none;
+    }
+
+    .lf-stat{
+      flex:1 1 100%;
+    }
+
+    .lf-actions{
+      grid-template-columns:1fr;
+    }
+  }
+</style>

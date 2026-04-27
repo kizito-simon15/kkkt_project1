@@ -1,0 +1,310 @@
+{% extends 'accountant_base.html' %}
+
+{% block content %}
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --bg:#f8fafc;
+    --line:#e2e8f0;
+
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
+
+    --shadow:0 10px 30px rgba(15,23,42,.06);
+    --shadow-soft:0 6px 18px rgba(15,23,42,.04);
+    --r:18px;
+  }
+
+  .sf-wrap{
+    max-width:920px;
+    margin:18px auto 30px;
+    padding:0 14px 30px;
+    color:var(--ink);
+  }
+
+  .sf-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+
+  .sf-title{
+    margin:0;
+    font-size:1.45rem;
+    font-weight:900;
+    line-height:1.2;
+    color:var(--ink);
+    letter-spacing:.2px;
+  }
+
+  .sf-sub{
+    margin:8px 0 0;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--mut);
+    font-weight:600;
+    max-width:640px;
+  }
+
+  .sf-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .sf-inner{
+    padding:20px;
+  }
+
+  .sf-form{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 16px;
+  }
+
+  .sf-field{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:0;
+  }
+
+  .sf-field.full{
+    grid-column:1 / -1;
+  }
+
+  .sf-field label{
+    font-weight:800;
+    color:#334155;
+    font-size:13px;
+    margin:0;
+  }
+
+  .sf-field input,
+  .sf-field select,
+  .sf-field textarea{
+    width:100%;
+    min-height:46px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#fff;
+    padding:11px 13px;
+    font-weight:700;
+    color:var(--ink);
+    outline:none;
+    box-sizing:border-box;
+    transition:box-shadow .15s ease, border-color .15s ease, background .15s ease;
+    box-shadow:none;
+  }
+
+  .sf-field textarea{
+    min-height:120px;
+    resize:vertical;
+  }
+
+  .sf-field input:focus,
+  .sf-field select:focus,
+  .sf-field textarea:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+    background:#fff;
+  }
+
+  .sf-help{
+    color:#6b7280;
+    font-size:12px;
+    font-weight:600;
+    line-height:1.45;
+  }
+
+  .sf-error{
+    color:#dc2626;
+    font-size:12.5px;
+    font-weight:800;
+    line-height:1.4;
+  }
+
+  .sf-actions{
+    grid-column:1 / -1;
+    margin-top:4px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    padding-top:8px;
+  }
+
+  .btn-blue{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:linear-gradient(135deg, var(--blue), var(--blue-2));
+    color:#fff;
+    padding:11px 16px;
+    border-radius:14px;
+    text-decoration:none;
+    font-weight:900;
+    font-size:13px;
+    border:none;
+    transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+    box-shadow:0 10px 22px rgba(37,99,235,.18);
+    cursor:pointer;
+    min-width:150px;
+  }
+
+  .btn-blue:hover{
+    transform:translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+    opacity:.98;
+  }
+
+  .btn-ghost{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:11px 16px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    font-weight:800;
+    font-size:13px;
+    text-decoration:none;
+    transition:transform .12s ease, background .12s ease, opacity .12s ease;
+    min-width:150px;
+    box-shadow:var(--shadow-soft);
+  }
+
+  .btn-ghost:hover{
+    background:#f8fafc;
+    transform:translateY(-1px);
+    color:var(--ink);
+    text-decoration:none;
+  }
+
+  @media (max-width: 768px){
+    .sf-wrap{
+      margin:14px auto 24px;
+      padding:0 10px 24px;
+    }
+
+    .sf-title{
+      font-size:1.2rem;
+    }
+
+    .sf-sub{
+      font-size:12.5px;
+    }
+
+    .sf-inner{
+      padding:14px;
+    }
+
+    .sf-form{
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .sf-field.full{
+      grid-column:auto;
+    }
+
+    .sf-field label{
+      font-size:12.5px;
+    }
+
+    .sf-field input,
+    .sf-field select,
+    .sf-field textarea{
+      min-height:44px;
+      font-size:14px;
+      border-radius:13px;
+      padding:10px 12px;
+    }
+
+    .sf-field textarea{
+      min-height:100px;
+    }
+
+    .sf-actions{
+      grid-column:auto;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .btn-blue,
+    .btn-ghost{
+      width:100%;
+      min-width:unset;
+    }
+  }
+
+  @media (max-width: 480px){
+    .sf-wrap{
+      padding:0 8px 22px;
+    }
+
+    .sf-actions{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+
+<div class="sf-wrap">
+
+  <div class="sf-head">
+    <div>
+      <h2 class="sf-title">{{ title }}</h2>
+      <p class="sf-sub">
+        Fill in the required details below and save your changes.
+      </p>
+    </div>
+  </div>
+
+  <div class="sf-card">
+    <div class="sf-inner">
+      <form method="post" novalidate class="sf-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+          <div class="sf-field {% if field.field.widget.input_type == 'textarea' %}full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+            {{ field }}
+
+            {% if field.help_text %}
+              <small class="sf-help">{{ field.help_text }}</small>
+            {% endif %}
+
+            {% if field.errors %}
+              <div class="sf-error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <div class="sf-actions">
+          <button type="submit" class="btn-blue">
+            {% if is_update %}Update{% else %}Save{% endif %}
+          </button>
+
+          <a href="{% url 'accountant_special_contribution_list' %}" class="btn-ghost">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

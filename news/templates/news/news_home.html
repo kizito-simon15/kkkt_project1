@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="news-container">
+  <!-- Header: Back + Title + Menu -->
+  <div class="header-row">
+    <button onclick="window.history.back()" class="back-btn"><span class="emoji">⬅️</span></button>
+    <h2 class="news-title">🗞️ News</h2>
+    {% include 'accounts/partials/menu_button_partial.html' %}
+  </div>
+
+  <!-- Tiles (3) -->
+  <div class="news-tiles">
+    <!-- ✍️ Add New News -->
+    <a href="{% url 'create_news' %}" class="news-tile news-tile--violet">
+      <div class="tile-left">
+        <span class="tile-emoji">✍️</span>
+        <div class="tile-text">
+          <div class="tile-title">Add New News</div>
+          <div class="tile-desc">Create a new news post</div>
+        </div>
+      </div>
+      <span class="tile-go">➜</span>
+    </a>
+
+    <!-- 📰 News -->
+    <a href="{% url 'news_list' %}" class="news-tile news-tile--blue">
+      <div class="tile-left">
+        <span class="tile-emoji">📰</span>
+        <div class="tile-text">
+          <div class="tile-title">
+            News: <span class="count">{{ news_count }}</span>
+          </div>
+          <div class="tile-desc">View and manage news posts</div>
+        </div>
+      </div>
+      <span class="tile-go">➜</span>
+    </a>
+
+    <!-- 🌐 Public News -->
+    <a href="{% url 'public_news_list' %}" class="news-tile news-tile--amber">
+      <div class="tile-left">
+        <span class="tile-emoji">🌐</span>
+        <div class="tile-text">
+          <div class="tile-title">Public News</div>
+          <div class="tile-desc">View news visible to the public</div>
+        </div>
+      </div>
+      <span class="tile-go">➜</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  /* ===== Layout basics ===== */
+  .news-container{
+    display:flex; flex-direction:column; align-items:center;
+    width:100%; min-height:100vh; padding:20px; box-sizing:border-box; overflow-x:hidden;
+  }
+  .header-row{
+    display:flex; align-items:center; justify-content:space-between;
+    width:100%; max-width:1200px; gap:10px; padding:0 10px; margin-bottom:18px;
+  }
+  .back-btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:700; color:#007bff;
+    padding:8px 12px; border-radius:20px; border:none; cursor:pointer;
+    background:linear-gradient(130deg,#e3f2fd,#bbdefb);
+    box-shadow:0 2px 4px rgba(0,0,0,.1);
+    transition:transform .2s ease, background .3s ease;
+  }
+  .back-btn:hover{ transform:scale(1.05); background:#bbdefb; }
+  .back-btn .emoji{ font-size:20px; }
+  .news-title{
+    margin:0; flex:1; text-align:center; color:#222;
+    font-weight:700; font-size:clamp(20px,4vw,28px);
+  }
+
+  /* ===== Tiles grid ===== */
+  .news-tiles{
+    width:100%; max-width:1200px; padding:0 10px; box-sizing:border-box;
+    display:grid; gap:20px;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+  }
+
+  /* ===== Single tile ===== */
+  .news-tile{
+    position:relative;
+    display:flex; align-items:center; justify-content:space-between;
+    text-decoration:none; color:#fff; border-radius:18px;
+    padding:20px 20px; background:#3b82f6; /* overwritten by modifiers */
+    box-shadow:
+      0 14px 26px rgba(0,0,0,.08),
+      inset 0 0 0 1px rgba(255,255,255,.08);
+    transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    overflow:hidden;
+  }
+  .news-tile:hover{ transform:translateY(-3px); box-shadow:0 18px 30px rgba(0,0,0,.12); }
+
+  .tile-left{ display:flex; align-items:center; gap:14px; min-width:0; }
+  .tile-emoji{ font-size:28px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+  .tile-text{ display:flex; flex-direction:column; min-width:0; }
+  .tile-title{ font-size:18px; font-weight:800; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tile-desc{ font-size:14px; font-weight:600; opacity:.95; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .count{ font-weight:700; }
+
+  /* right chevron bubble */
+  .tile-go{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:36px; height:36px; min-width:36px;
+    background:rgba(255,255,255,.28); border-radius:10px;
+    font-weight:800;
+  }
+
+  /* ===== Color themes ===== */
+  .news-tile--violet{ background:linear-gradient(135deg,#9c27b0,#6a1b9a); }
+  .news-tile--blue  { background:linear-gradient(135deg,#1e88e5,#1565c0); }
+  .news-tile--amber { background:linear-gradient(135deg,#ffb300,#fb8c00); }
+
+  /* ===== 📱 Mobile: header safi + tiles zisikatwe + chev aside ===== */
+  @media (max-width:768px){
+    .news-container{
+      padding-left:max(12px, env(safe-area-inset-left));
+      padding-right:max(12px, env(safe-area-inset-right));
+      padding-top:max(12px, env(safe-area-inset-top));
+      overflow-x:hidden;
+    }
+
+    /* Header: back | title | menu; menu isikatwe na isogee kidogo kushoto */
+    .header-row{
+      display:grid;
+      grid-template-columns:44px 1fr minmax(44px, max-content);
+      align-items:center; gap:8px;
+      width:100%; max-width:1200px; padding:0 8px; margin-bottom:16px;
+    }
+    .header-row .back-btn{ grid-column:1; justify-self:start; min-width:44px; min-height:44px; }
+    .header-row .news-title{
+      grid-column:2; text-align:center;
+      font-size:clamp(18px,5vw,22px);
+      line-height:1.25;
+      min-width:0;
+      white-space:normal;            /* ruhusu mistari 2-3 */
+      text-wrap:balance;
+      overflow-wrap:break-word;
+    }
+    .header-row > *:last-child{
+      grid-column:3; justify-self:end;
+      min-width:max-content; white-space:nowrap;
+      transform:translateX(-4px);
+      padding-right:max(4px, env(safe-area-inset-right));
+    }
+
+    /* Tiles: safu 1, text iwrap, chev absolute kulia */
+    .news-tiles{ grid-template-columns:1fr; gap:16px; padding:0 8px; }
+
+    .news-tile{
+      padding:16px 14px;
+      border-radius:18px;
+      min-height:106px;
+    }
+
+    .tile-left{ gap:12px; min-width:0; padding-right:58px; }
+    .tile-emoji{ font-size:24px; }
+    .tile-text{ min-width:0; }
+    .tile-title,
+    .tile-desc{
+      white-space:normal;            /* ondoa ellipsis */
+      overflow:visible;
+      text-overflow:clip;
+      line-height:1.25;
+    }
+    .tile-title{ font-size:clamp(16px,4.6vw,18px); }
+    .tile-desc { font-size:clamp(12.5px,3.8vw,13.5px); }
+
+    .tile-go{
+      position:absolute; right:10px; top:50%;
+      transform:translateY(-50%);
+      width:36px; height:36px;
+      background:rgba(255,255,255,.9);
+      color:#1f2937;
+      box-shadow:0 4px 10px rgba(2,8,23,.1);
+    }
+  }
+
+  @media (max-width:380px){
+    .tile-left{ padding-right:52px; }
+    .tile-go{ right:8px; width:34px; height:34px; }
+  }
+</style>
+{% endblock %}

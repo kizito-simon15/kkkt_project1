@@ -1,0 +1,382 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{# --------- Safe URLs (kuepuka TemplateSyntaxError) --------- #}
+{% url 'create_church_member'            as create_member_url %}
+{% if not create_member_url %}{% url 'members:create_church_member' as create_member_url %}{% endif %}
+
+{% url 'church_member_list'              as active_members_url %}
+{% if not active_members_url %}{% url 'members:church_member_list' as active_members_url %}{% endif %}
+
+{% url 'inactive_church_member_list'     as inactive_members_url %}
+{% if not inactive_members_url %}{% url 'members:inactive_church_member_list' as inactive_members_url %}{% endif %}
+
+{# Fallbacks (raw paths) #}
+{% if not create_member_url %}{% firstof create_member_url '/members/create/' as create_member_url %}{% endif %}
+{% if not active_members_url %}{% firstof active_members_url '/members/' as active_members_url %}{% endif %}
+{% if not inactive_members_url %}{% firstof inactive_members_url '/members/inactive/' as inactive_members_url %}{% endif %}
+
+<div class="members-wrap">
+  <!-- Header -->
+  <div class="hdr">
+    <button onclick="window.history.back()" class="back"><span>⬅️</span></button>
+    <h2 class="title">👥 Church Members Overview</h2>
+    {% include 'accounts/partials/menu_button_partial.html' %}
+  </div>
+
+  <!-- Tiles -->
+  <section class="tiles">
+    <!-- Active -->
+    <a class="tile tile--green" href="{{ active_members_url }}">
+      <div class="tile__left">
+        <span class="tile__emoji">✅</span>
+        <div class="tile__txt">
+          <div class="tile__title">Active Members</div>
+          <div class="tile__count">{{ total_active_members|default:"0" }}</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+
+    <!-- Inactive -->
+    <a class="tile tile--orange" href="{{ inactive_members_url }}">
+      <div class="tile__left">
+        <span class="tile__emoji">❌</span>
+        <div class="tile__txt">
+          <div class="tile__title">Inactive Members</div>
+          <div class="tile__count">{{ total_inactive_members|default:"0" }}</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+
+    <!-- Add New -->
+    <a class="tile tile--blue" href="{{ create_member_url }}">
+      <div class="tile__left">
+        <span class="tile__emoji">➕</span>
+        <div class="tile__txt">
+          <div class="tile__title">Add New Member</div>
+          <div class="tile__count">Create</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+
+    <!-- Pending -->
+    <a class="tile tile--grey" href="{{ active_members_url }}?pending=1">
+      <div class="tile__left">
+        <span class="tile__emoji">⏳</span>
+        <div class="tile__txt">
+          <div class="tile__title">Pending Members</div>
+          <div class="tile__count">{{ total_pending_members|default:"0" }}</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+  </section>
+
+  <!-- Kichwa cha grafu -->
+  <h3 class="section-caption">👥 Membership Distribution</h3>
+
+  <!-- Graphs/analysis -->
+  <div class="graphs">
+    {% include 'members/partials/membership_distribution_analysis.html' %}
+  </div>
+</div>
+
+<style>
+  .members-wrap{
+    max-width:1000px;
+    margin:0 auto;
+    padding:16px;
+    box-sizing:border-box
+  }
+
+  .hdr{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px
+  }
+
+  .back{
+    border:none;
+    background:linear-gradient(130deg,#e3f2fd,#bbdefb);
+    border-radius:20px;
+    padding:8px 12px;
+    cursor:pointer
+  }
+
+  .back span{font-size:18px}
+
+  .title{
+    margin:0;
+    text-align:center;
+    flex:1;
+    font-size:26px;
+    color:#111
+  }
+
+  /* Grid ya tiles (desktop) */
+  .tiles{
+    margin:18px auto 8px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:22px
+  }
+
+  .tile{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px;
+    border-radius:20px;
+    color:#111;
+    text-decoration:none;
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    box-shadow:0 10px 24px rgba(0,0,0,.06);
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    overflow:hidden;
+  }
+
+  .tile:hover{
+    transform:translateY(-2px);
+    box-shadow:0 16px 30px rgba(0,0,0,.10);
+    border-color:#d1d5db;
+  }
+
+  .tile__left{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    z-index:1
+  }
+
+  .tile__emoji{
+    width:52px;
+    height:52px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    font-style:normal;
+    font-weight:700;
+    box-shadow:0 8px 18px rgba(0,0,0,.08);
+    flex:0 0 52px;
+  }
+
+  .tile__txt{
+    display:flex;
+    flex-direction:column;
+    gap:5px
+  }
+
+  .tile__title{
+    font-weight:800;
+    letter-spacing:.2px;
+    color:#111827;
+    font-size:16px;
+  }
+
+  .tile__count{
+    font-weight:900;
+    font-size:24px;
+    line-height:1.1;
+    letter-spacing:-.02em;
+  }
+
+  .tile__chev{
+    z-index:1;
+    background:#f8fafc;
+    color:#475569;
+    min-width:38px;
+    height:38px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    border:1px solid #e2e8f0;
+    box-shadow:0 6px 14px rgba(0,0,0,.06);
+  }
+
+  /* Tiles have no color background, only icon + number colors */
+  .tile--green .tile__emoji{
+    background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+  }
+  .tile--green .tile__count{
+    color:#15803d;
+  }
+
+  .tile--orange .tile__emoji{
+    background:linear-gradient(135deg,#ffedd5,#fed7aa);
+  }
+  .tile--orange .tile__count{
+    color:#ea580c;
+  }
+
+  .tile--blue .tile__emoji{
+    background:linear-gradient(135deg,#dbeafe,#bfdbfe);
+  }
+  .tile--blue .tile__count{
+    color:#2563eb;
+  }
+
+  .tile--grey .tile__emoji{
+    background:linear-gradient(135deg,#f1f5f9,#e2e8f0);
+  }
+  .tile--grey .tile__count{
+    color:#475569;
+  }
+
+  .section-caption{
+    margin:16px 0 8px;
+    text-align:center
+  }
+
+  .graphs{
+    margin-top:8px
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 768px){
+    .members-wrap{
+      padding-left:max(12px, env(safe-area-inset-left));
+      padding-right:max(12px, env(safe-area-inset-right));
+      padding-top:max(12px, env(safe-area-inset-top));
+      overflow-x:hidden;
+    }
+
+    .hdr{
+      display:grid;
+      grid-template-columns:44px 1fr minmax(44px, max-content);
+      align-items:center;
+      gap:8px;
+    }
+
+    .hdr .back{
+      grid-column:1;
+      justify-self:start;
+      min-width:44px;
+      min-height:44px;
+    }
+
+    .hdr .title{
+      grid-column:2;
+      text-align:center;
+      font-size: clamp(18px, 5vw, 22px);
+      line-height:1.25;
+      min-width:0;
+      white-space:normal;
+      text-wrap:balance;
+      overflow-wrap:break-word;
+    }
+
+    .hdr > *:last-child{
+      grid-column:3;
+      justify-self:end;
+      min-width:max-content;
+      white-space:nowrap;
+      transform:translateX(-4px);
+      padding-right:max(4px, env(safe-area-inset-right));
+    }
+
+    .tiles{
+      grid-template-columns:1fr;
+      gap:16px;
+      margin:14px 0 6px;
+    }
+
+    .tile{
+      min-height:108px;
+      padding:16px 14px;
+      border-radius:18px;
+      -webkit-tap-highlight-color:transparent;
+      color:#111 !important;
+      background:#fff;
+    }
+
+    .tile__left{
+      flex:1;
+      min-width:0;
+      padding-right:58px;
+      gap:12px;
+    }
+
+    .tile__txt{
+      flex:1;
+      min-width:0;
+    }
+
+    .tile__title{
+      white-space:normal;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+      line-height:1.25;
+      font-size: clamp(15px, 4.4vw, 17px);
+    }
+
+    .tile__count{
+      white-space:normal;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+      line-height:1.15;
+      font-size: clamp(22px, 6vw, 26px);
+    }
+
+    .tile__emoji{
+      width:48px;
+      height:48px;
+      flex:0 0 48px;
+      font-size:22px;
+      border-radius:15px;
+    }
+
+    .tile__chev{
+      position:absolute;
+      right:10px;
+      top:50%;
+      transform:translateY(-50%);
+      width:38px;
+      height:38px;
+      border-radius:10px;
+      background:#f8fafc;
+      color:#1f2937;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 4px 10px rgba(2,8,23,.10);
+      font-weight:800;
+    }
+
+    .graphs{
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+
+    .graphs canvas,
+    .graphs svg,
+    .graphs img{
+      max-width:100%;
+      height:auto !important;
+    }
+  }
+
+  @media (max-width:380px){
+    .tile{min-height:100px}
+    .tile__left{padding-right:52px}
+    .tile__chev{right:8px;width:34px;height:34px}
+    .tile__emoji{
+      width:44px;
+      height:44px;
+      flex-basis:44px;
+      font-size:20px;
+    }
+  }
+</style>
+
+{% endblock %}

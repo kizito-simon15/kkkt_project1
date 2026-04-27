@@ -1,0 +1,408 @@
+{% extends 'accountant_base.html' %}
+{% load humanize %}
+
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.10);
+    --line-soft:rgba(15,23,42,.06);
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --blue3:#0f172a;
+    --red:#dc2626;
+    --red2:#b91c1c;
+    --red3:#7f1d1d;
+    --shadow:0 16px 36px rgba(2,8,23,.08);
+  }
+
+  .pd-page{
+    width:100%;
+    max-width:760px;
+    margin:14px auto 28px;
+    padding:0 12px;
+    color:var(--ink);
+  }
+
+  .pd-shell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .pd-shell::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:5px;
+    background:linear-gradient(90deg, var(--red3) 0%, var(--red) 55%, #f87171 100%);
+    z-index:1;
+  }
+
+  .pd-section{
+    position:relative;
+    padding:18px 20px;
+    background:transparent;
+  }
+
+  .pd-section + .pd-section{
+    border-top:1px solid var(--line-soft);
+  }
+
+  .pd-head{
+    background:
+      radial-gradient(circle at top right, rgba(239,68,68,.10), transparent 24%),
+      linear-gradient(135deg, #450a0a 0%, #7f1d1d 45%, #dc2626 100%);
+    color:#fff;
+    padding-top:20px;
+  }
+
+  .pd-head *{
+    color:inherit;
+  }
+
+  .pd-head-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .pd-title{
+    margin:0;
+    font-size:1.3rem;
+    font-weight:900;
+    line-height:1.2;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#fff !important;
+  }
+
+  .pd-icon{
+    width:36px;
+    height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.18);
+    flex:0 0 auto;
+  }
+
+  .pd-sub{
+    margin:8px 0 0;
+    color:rgba(255,255,255,.84) !important;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.6;
+    max-width:620px;
+  }
+
+  .pd-top-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .pd-top-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 16px;
+    border-radius:999px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    white-space:nowrap;
+    transition:transform .14s ease, background .14s ease;
+  }
+
+  .pd-top-link:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.16);
+    color:#fff;
+  }
+
+  .pd-label{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--mut);
+    margin-bottom:12px;
+  }
+
+  .pd-alert{
+    padding:14px 16px;
+    border-radius:16px;
+    background:rgba(239,68,68,.08);
+    border:1px solid rgba(239,68,68,.14);
+    color:var(--red2);
+    font-size:13px;
+    font-weight:800;
+    line-height:1.6;
+  }
+
+  .pd-card{
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+    background:#fff;
+  }
+
+  .pd-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    padding:14px 16px;
+    background:#fff;
+  }
+
+  .pd-row:nth-child(even){
+    background:#fcfdff;
+  }
+
+  .pd-row + .pd-row{
+    border-top:1px solid var(--line-soft);
+  }
+
+  .pd-key{
+    color:var(--mut);
+    font-weight:900;
+    font-size:12px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    min-width:140px;
+  }
+
+  .pd-value{
+    color:var(--ink);
+    font-weight:800;
+    text-align:right;
+    overflow-wrap:anywhere;
+  }
+
+  .pd-money{
+    color:#166534;
+    font-weight:900;
+  }
+
+  .pd-remaining{
+    color:#1d4ed8;
+    font-weight:900;
+  }
+
+  .pd-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    margin-top:2px;
+  }
+
+  .pd-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:11px 16px;
+    border-radius:14px;
+    text-decoration:none;
+    font-weight:900;
+    font-size:13px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .14s ease, opacity .14s ease, background .14s ease;
+    white-space:nowrap;
+  }
+
+  .pd-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+  }
+
+  .pd-btn-danger{
+    background:linear-gradient(135deg, var(--red), #b91c1c);
+    color:#fff;
+  }
+
+  .pd-btn-ghost{
+    background:#fff;
+    color:#475569;
+    border-color:rgba(15,23,42,.12);
+  }
+
+  @media (max-width: 640px){
+    .pd-page{
+      padding:0 10px 22px;
+    }
+
+    .pd-section{
+      padding:14px;
+    }
+
+    .pd-row{
+      flex-direction:column;
+      align-items:flex-start;
+      gap:6px;
+    }
+
+    .pd-value{
+      text-align:left;
+    }
+
+    .pd-actions,
+    .pd-top-actions{
+      justify-content:stretch;
+    }
+
+    .pd-btn,
+    .pd-top-link{
+      width:100%;
+    }
+  }
+</style>
+
+<div class="pd-page">
+  <div class="pd-shell">
+
+    <section class="pd-section pd-head">
+      <div class="pd-head-row">
+        <div>
+          <h2 class="pd-title">
+            <span class="pd-icon">🗑️</span>
+            Delete Pledge
+          </h2>
+          <p class="pd-sub">
+            You are about to permanently remove this pledge record. This action cannot be undone.
+          </p>
+        </div>
+
+        <div class="pd-top-actions">
+          <a href="{% url 'accountant_pledge_list' %}" class="pd-top-link">
+            ← Back to Pledge List
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pd-section">
+      <div class="pd-label">Warning</div>
+      <div class="pd-alert">
+        Please confirm that you want to delete this pledge. Make sure the record is not needed for reporting or follow-up before continuing.
+      </div>
+    </section>
+
+    <section class="pd-section">
+      <div class="pd-label">Pledge Details</div>
+
+      <div class="pd-card">
+        <div class="pd-row">
+          <span class="pd-key">Member</span>
+          <span class="pd-value">
+            {% if pledge.member %}
+              {{ pledge.member.full_name|default:pledge.member }}
+            {% else %}
+              —
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="pd-row">
+          <span class="pd-key">Envelope</span>
+          <span class="pd-value">
+            {{ pledge.envelope_number|default:"No envelope" }}
+          </span>
+        </div>
+
+        <div class="pd-row">
+          <span class="pd-key">Pledge Amount</span>
+          <span class="pd-value pd-money">
+            TZS {{ pledge.pledge_amount|default:0|floatformat:0|intcomma }}
+          </span>
+        </div>
+
+        <div class="pd-row">
+          <span class="pd-key">Construction</span>
+          <span class="pd-value pd-money">
+            TZS {{ pledge.pledge_for_construction|default:0|floatformat:0|intcomma }}
+          </span>
+        </div>
+
+        <div class="pd-row">
+          <span class="pd-key">Reduced</span>
+          <span class="pd-value">
+            TZS {{ pledge.reduced_amount|default:0|floatformat:0|intcomma }}
+          </span>
+        </div>
+
+        <div class="pd-row">
+          <span class="pd-key">Remaining</span>
+          <span class="pd-value pd-remaining">
+            TZS {{ pledge.remaining_amount|default:0|floatformat:0|intcomma }}
+          </span>
+        </div>
+
+        <div class="pd-row">
+          <span class="pd-key">Year</span>
+          <span class="pd-value">{{ pledge.year|default:"—" }}</span>
+        </div>
+
+        <div class="pd-row">
+          <span class="pd-key">Month</span>
+          <span class="pd-value">{{ pledge.month|default:"—" }}</span>
+        </div>
+
+        <div class="pd-row">
+          <span class="pd-key">Date Given</span>
+          <span class="pd-value">
+            {% if pledge.date_given %}
+              {{ pledge.date_given|date:"M d, Y" }}
+            {% else %}
+              —
+            {% endif %}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="pd-section">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="pd-actions">
+          <a href="{% url 'accountant_pledge_list' %}" class="pd-btn pd-btn-ghost">
+            Cancel
+          </a>
+
+          <button type="submit" class="pd-btn pd-btn-danger">
+            Confirm Delete
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </div>
+</div>
+
+{% endblock %}

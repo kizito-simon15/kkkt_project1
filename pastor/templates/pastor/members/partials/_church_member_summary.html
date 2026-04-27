@@ -1,0 +1,253 @@
+<!-- Summary Section -->
+<div class="summary-wrap">
+    <div class="summary-card">
+        <span class="summary-icon">👨</span>
+        <div class="summary-text">
+            <span class="summary-label">Males</span>
+            <strong id="totalMales">{{ total_males }}</strong>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <span class="summary-icon">👩</span>
+        <div class="summary-text">
+            <span class="summary-label">Females</span>
+            <strong id="totalFemales">{{ total_females }}</strong>
+        </div>
+    </div>
+
+    <div class="summary-card summary-card-total">
+        <span class="summary-icon">👥</span>
+        <div class="summary-text">
+            <span class="summary-label">Total Members</span>
+            <strong id="totalMembers">{{ total_members }}</strong>
+        </div>
+    </div>
+</div>
+
+<!-- Sorting Buttons -->
+<div class="sorting-toolbar">
+    <button id="sortByName" onclick="toggleSortByName()" class="sort-btn sort-btn-primary" type="button">
+        <span class="sort-btn-icon">🔤</span>
+        <span>Sort by Name</span>
+    </button>
+
+    <button id="sortByGender" onclick="toggleSortByGender()" class="sort-btn sort-btn-soft" type="button">
+        <span class="sort-btn-icon">⚥</span>
+        <span>Sort by Gender</span>
+    </button>
+</div>
+
+<style>
+    .summary-wrap{
+        width:100%;
+        display:grid;
+        grid-template-columns:repeat(3, minmax(0, 1fr));
+        gap:14px;
+        margin:12px auto 14px;
+    }
+
+    .summary-card{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        padding:14px 16px;
+        border-radius:18px;
+        background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+        border:1px solid #e5e7eb;
+        box-shadow:0 10px 24px rgba(15,23,42,.06);
+        min-width:0;
+    }
+
+    .summary-card-total{
+        background:linear-gradient(135deg,#f8fbff 0%, #eef6ff 100%);
+        border-color:#dbeafe;
+    }
+
+    .summary-icon{
+        width:42px;
+        height:42px;
+        border-radius:14px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#f8fafc;
+        border:1px solid #e2e8f0;
+        font-size:20px;
+        flex:0 0 auto;
+    }
+
+    .summary-text{
+        min-width:0;
+        display:flex;
+        flex-direction:column;
+        gap:2px;
+    }
+
+    .summary-label{
+        font-size:12px;
+        font-weight:700;
+        color:#64748b;
+        letter-spacing:.03em;
+        text-transform:uppercase;
+    }
+
+    .summary-text strong{
+        font-size:24px;
+        line-height:1.1;
+        font-weight:900;
+        color:#0f172a;
+    }
+
+    .sorting-toolbar{
+        width:100%;
+        display:flex;
+        justify-content:center;
+        gap:12px;
+        flex-wrap:wrap;
+        margin:8px 0 12px;
+    }
+
+    .sort-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:10px;
+        min-height:46px;
+        padding:0 18px;
+        border-radius:999px;
+        border:1px solid #e5e7eb;
+        font-size:14px;
+        font-weight:800;
+        cursor:pointer;
+        transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+        box-shadow:0 8px 18px rgba(15,23,42,.05);
+    }
+
+    .sort-btn:hover{
+        transform:translateY(-1px);
+    }
+
+    .sort-btn-primary{
+        background:linear-gradient(135deg,#2563eb,#1d4ed8);
+        color:#fff;
+        border-color:transparent;
+        box-shadow:0 10px 20px rgba(37,99,235,.18);
+    }
+
+    .sort-btn-primary:hover{
+        color:#fff;
+        opacity:.98;
+    }
+
+    .sort-btn-soft{
+        background:#ffffff;
+        color:#0f172a;
+    }
+
+    .sort-btn-soft:hover{
+        background:#f8fafc;
+    }
+
+    .sort-btn-icon{
+        font-size:15px;
+        line-height:1;
+        flex:0 0 auto;
+    }
+
+    @media (max-width: 768px){
+        .summary-wrap{
+            grid-template-columns:1fr;
+            gap:10px;
+            margin:10px auto 12px;
+        }
+
+        .summary-card{
+            padding:13px 14px;
+            border-radius:16px;
+        }
+
+        .summary-icon{
+            width:38px;
+            height:38px;
+            border-radius:12px;
+            font-size:18px;
+        }
+
+        .summary-text strong{
+            font-size:21px;
+        }
+
+        .sorting-toolbar{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+        }
+
+        .sort-btn{
+            width:100%;
+            min-height:44px;
+            padding:0 14px;
+            font-size:13px;
+        }
+    }
+
+    @media (max-width: 480px){
+        .sorting-toolbar{
+            grid-template-columns:1fr;
+        }
+
+        .summary-text strong{
+            font-size:19px;
+        }
+
+        .summary-label{
+            font-size:11px;
+        }
+    }
+</style>
+
+<script>
+    let nameSortAsc = true;
+    let genderSortAsc = true;
+
+    function toggleSortByName() {
+        let table = document.querySelector(".styled-table tbody");
+        let rows = Array.from(table.querySelectorAll(".church-member-row"));
+
+        rows.forEach(row => row.classList.add("no-change"));
+
+        rows.sort((a, b) => {
+            let nameA = a.getAttribute("data-name").toLowerCase();
+            let nameB = b.getAttribute("data-name").toLowerCase();
+            return nameSortAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
+        });
+
+        nameSortAsc = !nameSortAsc;
+
+        rows.forEach(row => {
+            row.classList.remove("no-change");
+            table.appendChild(row);
+        });
+    }
+
+    function toggleSortByGender() {
+        let table = document.querySelector(".styled-table tbody");
+        let rows = Array.from(table.querySelectorAll(".church-member-row"));
+
+        rows.forEach(row => row.classList.add("no-change"));
+
+        rows.sort((a, b) => {
+            let genderA = a.getAttribute("data-gender");
+            let genderB = b.getAttribute("data-gender");
+            return genderSortAsc ? genderA.localeCompare(genderB) : genderB.localeCompare(genderA);
+        });
+
+        genderSortAsc = !genderSortAsc;
+
+        rows.forEach(row => {
+            row.classList.remove("no-change");
+            table.appendChild(row);
+        });
+    }
+</script>

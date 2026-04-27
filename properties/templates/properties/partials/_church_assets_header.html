@@ -1,0 +1,236 @@
+<div class="assets-header-bar">
+
+    <div class="assets-header-left">
+        <button type="button" onclick="window.history.back()" class="assets-back-btn" title="Go Back">
+            <span class="assets-back-icon">⬅️</span>
+            <span>Back</span>
+        </button>
+    </div>
+
+    <div class="assets-header-center">
+        <div class="assets-header-badge">Church Property</div>
+        <h2 class="assets-header-title">📋 Church Assets</h2>
+        <p class="assets-header-subtitle">
+            View, manage, and add church assets in a clean modern layout.
+        </p>
+    </div>
+
+    <div class="assets-header-right">
+        <a href="{% url 'create_church_assets' %}" class="assets-add-btn">
+            <span>➕</span>
+            <span>Add Asset</span>
+        </a>
+
+        <div class="assets-menu-box">
+            {% include 'accounts/partials/menu_button_partial.html' %}
+        </div>
+    </div>
+</div>
+
+<style>
+    :root{
+        --ink:#0f172a;
+        --mut:#64748b;
+        --line:#e2e8f0;
+        --card:#ffffff;
+
+        --blue:#2563eb;
+        --blue-dark:#1d4ed8;
+        --blue-soft:#eff6ff;
+
+        --green:#16a34a;
+        --green-dark:#15803d;
+        --green-soft:#ecfdf5;
+
+        --shadow:0 12px 28px rgba(15,23,42,.06);
+        --radius-xl:24px;
+        --radius-lg:18px;
+        --radius-md:14px;
+    }
+
+    .assets-header-bar{
+        width:100%;
+        max-width:1120px;
+        margin:0 auto 18px;
+        padding:18px 20px;
+        display:grid;
+        grid-template-columns:auto 1fr auto;
+        align-items:center;
+        gap:16px;
+        background:var(--card);
+        border:1px solid var(--line);
+        border-radius:var(--radius-xl);
+        box-shadow:var(--shadow);
+    }
+
+    .assets-header-left,
+    .assets-header-right{
+        display:flex;
+        align-items:center;
+        gap:10px;
+        flex-wrap:wrap;
+    }
+
+    .assets-header-center{
+        min-width:0;
+        text-align:center;
+    }
+
+    .assets-header-badge{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        min-height:28px;
+        padding:6px 10px;
+        border-radius:999px;
+        background:var(--blue-soft);
+        color:var(--blue);
+        font-size:11px;
+        font-weight:900;
+        letter-spacing:.08em;
+        text-transform:uppercase;
+        margin-bottom:8px;
+    }
+
+    .assets-header-title{
+        margin:0;
+        font-size:clamp(1.25rem, 2.8vw, 2rem);
+        font-weight:900;
+        line-height:1.1;
+        color:var(--ink);
+        word-break:break-word;
+    }
+
+    .assets-header-subtitle{
+        margin:8px 0 0;
+        font-size:13px;
+        line-height:1.6;
+        color:var(--mut);
+    }
+
+    .assets-back-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        min-height:44px;
+        padding:10px 16px;
+        border:none;
+        border-radius:999px;
+        background:var(--blue-soft);
+        color:var(--blue);
+        font-size:13px;
+        font-weight:900;
+        cursor:pointer;
+        transition:transform .15s ease, opacity .15s ease, background .15s ease;
+        white-space:nowrap;
+    }
+
+    .assets-back-btn:hover{
+        transform:translateY(-1px);
+        opacity:.96;
+        background:#dbeafe;
+    }
+
+    .assets-back-icon{
+        font-size:16px;
+        line-height:1;
+    }
+
+    .assets-add-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        min-height:44px;
+        padding:10px 16px;
+        border-radius:14px;
+        background:linear-gradient(135deg, var(--green), var(--green-dark));
+        color:#fff;
+        text-decoration:none;
+        font-size:13px;
+        font-weight:900;
+        white-space:nowrap;
+        box-shadow:0 10px 18px rgba(22,163,74,.16);
+        transition:transform .15s ease, opacity .15s ease;
+    }
+
+    .assets-add-btn:hover{
+        transform:translateY(-1px);
+        opacity:.97;
+        text-decoration:none;
+        color:#fff;
+    }
+
+    .assets-menu-box{
+        display:flex;
+        align-items:center;
+        justify-content:center;
+    }
+
+    @media (max-width: 900px){
+        .assets-header-bar{
+            grid-template-columns:1fr;
+            text-align:center;
+        }
+
+        .assets-header-left,
+        .assets-header-right{
+            width:100%;
+            justify-content:center;
+        }
+
+        .assets-header-center{
+            order:-1;
+        }
+    }
+
+    @media (max-width: 768px){
+        .assets-header-bar{
+            padding:14px;
+            gap:12px;
+            border-radius:20px;
+        }
+
+        .assets-header-title{
+            font-size:1.5rem;
+        }
+
+        .assets-header-subtitle{
+            font-size:12.5px;
+        }
+
+        .assets-header-right{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+        }
+
+        .assets-add-btn{
+            width:100%;
+            min-height:42px;
+            border-radius:12px;
+            box-shadow:none;
+        }
+
+        .assets-menu-box{
+            width:100%;
+        }
+    }
+
+    @media (max-width: 520px){
+        .assets-header-left,
+        .assets-header-right{
+            width:100%;
+        }
+
+        .assets-back-btn,
+        .assets-add-btn{
+            width:100%;
+        }
+
+        .assets-header-right{
+            grid-template-columns:1fr;
+        }
+    }
+</style>

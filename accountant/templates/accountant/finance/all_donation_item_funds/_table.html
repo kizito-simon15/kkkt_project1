@@ -1,0 +1,137 @@
+<!-- Donation items table - clean minimal version -->
+<div class="di-block">
+  <div class="di-scroll" role="region" aria-label="Donation items table" tabindex="0">
+    <table class="di-table" data-contribution="{{ contribution.name|lower }}">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Mass Name</th>
+          <th class="di-col-money">Amount (TZS)</th>
+          <th class="di-col-notes">Notes</th>
+          <th class="di-col-date">Date Created</th>
+          <th class="di-col-date">Date Updated</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in donation_items %}
+          {% include 'accountant/finance/all_donation_item_funds/_table_row.html' with item=item %}
+        {% empty %}
+          <tr>
+            <td colspan="6" class="di-empty">No donation items found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .di-block{
+    width:100%;
+  }
+
+  .di-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .di-scroll::-webkit-scrollbar{
+    height:10px;
+  }
+
+  .di-scroll::-webkit-scrollbar-thumb{
+    background:rgba(15,23,42,.16);
+    border-radius:999px;
+  }
+
+  .di-table{
+    width:100%;
+    min-width:840px;
+    border-collapse:collapse;
+    font-size:13px;
+    background:#fff;
+  }
+
+  .di-table thead th{
+    background:#f8fafc;
+    color:#334155;
+    text-align:left;
+    font-weight:900;
+    padding:12px 14px;
+    white-space:nowrap;
+    border-bottom:1px solid rgba(15,23,42,.08);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    font-size:12px;
+  }
+
+  .di-table tbody td{
+    padding:12px 14px;
+    border-bottom:1px solid rgba(15,23,42,.06);
+    background:#fff;
+    vertical-align:middle;
+    white-space:nowrap;
+    color:#0f172a;
+  }
+
+  .di-table tbody tr:nth-child(even) td{
+    background:#fcfdff;
+  }
+
+  .di-table tbody tr:hover td{
+    background:rgba(37,99,235,.04);
+  }
+
+  .di-table tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  .di-col-money{
+    width:180px;
+    text-align:right;
+  }
+
+  .di-col-date{
+    width:165px;
+  }
+
+  .di-col-notes{
+    min-width:260px;
+  }
+
+  .di-notes{
+    max-width:420px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .di-money{
+    display:inline-block;
+    font-weight:900;
+    color:#166534;
+    white-space:nowrap;
+  }
+
+  .di-empty{
+    text-align:center;
+    padding:18px 14px !important;
+    font-weight:800;
+    color:#64748b;
+    background:#fff !important;
+  }
+
+  @media (max-width:768px){
+    .di-table{
+      min-width:840px;
+      font-size:12.5px;
+    }
+
+    .di-table thead th,
+    .di-table tbody td{
+      padding:10px 12px;
+    }
+  }
+</style>

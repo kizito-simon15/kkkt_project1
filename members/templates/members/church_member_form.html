@@ -1,0 +1,1074 @@
+{% extends base_template|default:'base.html' %}
+
+{% block content %}
+<div class="member-page">
+  <div class="member-shell">
+
+    <!-- Header -->
+    <div class="member-hero">
+      <div class="member-hero-top">
+        <button type="button" onclick="window.history.back()" class="member-back-btn" title="Go Back">
+          <span class="member-back-icon">←</span>
+          <span>Back</span>
+        </button>
+
+        <div class="member-menu-wrap">
+          {% include 'accounts/partials/menu_button_partial.html' %}
+        </div>
+      </div>
+
+      <div class="member-hero-main">
+        <div class="member-badge">Church Members</div>
+        <h2 class="member-title">
+          {% if form_title %}
+            {{ form_title }}
+          {% else %}
+            {% if is_update %}Update Member{% else %}Register Member{% endif %}
+          {% endif %}
+        </h2>
+        <p class="member-subtitle">
+          {% if is_update %}
+            Update church member information in a clean and modern layout.
+          {% else %}
+            Register a new church member using a clean and modern layout.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    {% if messages %}
+    <div class="member-messages" aria-live="polite">
+      {% for message in messages %}
+        <div class="member-alert
+          {% if 'success' in message.tags %}alert-success
+          {% elif 'warning' in message.tags %}alert-warning
+          {% elif 'error' in message.tags %}alert-error
+          {% else %}alert-neutral{% endif %}">
+          {{ message|safe }}
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+    <div class="member-alert alert-error">
+      {% for e in form.non_field_errors %}
+        <div>{{ e }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="member-form">
+      {% csrf_token %}
+
+      {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+
+      <!-- Search -->
+      <div class="member-card">
+        <div class="member-card-head">
+          <h3>Search Member</h3>
+          <p>Quickly search before filling the form.</p>
+        </div>
+        <div class="member-card-body">
+          <div class="field-box field-span-full">
+            <label for="search-member" class="field-label">Search Church Member</label>
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input
+                type="text"
+                id="search-member"
+                class="search-input"
+                placeholder="Search church member..."
+                onkeyup="filterChurchMembers()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Basic Information -->
+      <div class="member-card">
+        <div class="member-card-head">
+          <h3>Basic Information</h3>
+          <p>Core personal information of the member.</p>
+        </div>
+
+        <div class="member-card-body member-grid">
+          <div class="field-box">
+            <label class="field-label">Full Name *</label>
+            {{ form.full_name|default_if_none:'' }}
+            {% if form.full_name and form.full_name.errors %}
+              <small class="field-error">{{ form.full_name.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+
+          <div class="field-box">
+            <label class="field-label">Age</label>
+            {% if form.age %}
+              {{ form.age }}
+              {% if form.age.errors %}
+                <small class="field-error">{{ form.age.errors|join:", " }}</small>
+              {% endif %}
+            {% else %}
+              <input type="number" name="age" min="0" placeholder="Enter age (optional)">
+            {% endif %}
+          </div>
+
+          <div class="field-box">
+            <label class="field-label">Gender *</label>
+            {{ form.gender }}
+            {% if form.gender.errors %}
+              <small class="field-error">{{ form.gender.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+
+          <div class="field-box">
+            <label class="field-label">Phone Number *</label>
+            {{ form.phone_number }}
+            {% if form.phone_number.errors %}
+              <small class="field-error">{{ form.phone_number.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Church Assignment -->
+      <div class="member-card">
+        <div class="member-card-head">
+          <h3>Church Assignment</h3>
+          <p>Street, cell, status, and leader role information.</p>
+        </div>
+
+        <div class="member-card-body member-grid">
+          <div class="field-box field-span-full">
+            <label class="field-label">Street *</label>
+
+            {% if evangelist_street %}
+              <input
+                type="text"
+                value="{{ evangelist_street }}"
+                readonly
+                class="readonly-input">
+              <small class="field-help">This member will be registered automatically in your assigned street.</small>
+            {% else %}
+              <div class="street-pick-wrap">
+                <input
+                  id="mtaaInput"
+                  type="text"
+                  name="address"
+                  placeholder="Choose street"
+                  readonly
+                  value="{{ form.address.value|default_if_none:'' }}">
+                <button type="button" id="chaguaMtaaBtn" class="pick-street-btn">Choose</button>
+              </div>
+              <small class="field-help">Click “Choose” to open the street list.</small>
+              {% if form.address.errors %}
+                <small class="field-error">{{ form.address.errors|join:", " }}</small>
+              {% endif %}
+            {% endif %}
+          </div>
+
+          {% if form.cell %}
+          <div id="seliWrapper" class="field-box {% if form.cell.value %}show-cell{% endif %}">
+            <label class="field-label">Cell</label>
+            {{ form.cell }}
+            {% if form.cell.errors %}
+              <small class="field-error">{{ form.cell.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+          {% elif not evangelist_street %}
+          <div id="seliWrapper" class="field-box" style="display:none;">
+            <label class="field-label">Cell</label>
+            <input id="seliInput" type="text" name="cell_text" placeholder="Enter cell name">
+            <small class="field-help">Type the cell name manually.</small>
+          </div>
+          {% endif %}
+
+          <div class="field-box">
+            <label class="field-label">Member Status *</label>
+            {{ form.status }}
+            {% if form.status.errors %}
+              <small class="field-error">{{ form.status.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+
+          <div class="field-box field-box-toggle">
+            <label class="field-label">Is this member a leader?</label>
+            <div class="toggle-box">
+              {{ form.is_this_church_member_a_leader }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sacraments -->
+      <div class="member-card">
+        <div class="member-card-head">
+          <h3>Sacraments & Marital Status</h3>
+          <p>Baptism, confirmation, holy communion, and marriage details.</p>
+        </div>
+
+        <div class="member-card-body member-grid">
+
+          <div class="field-box">
+            <label class="field-label">Baptized?</label>
+            <div class="yesno">
+              <label><input type="radio" name="is_baptised_ui" value="True"> <span>Yes</span></label>
+              <label><input type="radio" name="is_baptised_ui" value="False"> <span>No</span></label>
+            </div>
+            <div class="hidden-field">{{ form.is_baptised }}</div>
+            {% if form.is_baptised and form.is_baptised.errors %}
+              <small class="field-error">{{ form.is_baptised.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+
+          <div class="field-box">
+            <label class="field-label">Confirmed?</label>
+            <div class="yesno">
+              <label><input type="radio" name="is_confirmed_ui" value="True"> <span>Yes</span></label>
+              <label><input type="radio" name="is_confirmed_ui" value="False"> <span>No</span></label>
+            </div>
+            <div class="hidden-field">{{ form.is_confirmed }}</div>
+            {% if form.is_confirmed and form.is_confirmed.errors %}
+              <small class="field-error">{{ form.is_confirmed.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+
+          <div id="baptismExtra" class="field-box field-span-full extra-box" style="display:none;">
+            <div class="member-grid inner-grid">
+              <div class="field-box">
+                <label class="field-label">Baptism Year</label>
+                <input id="baptismYear" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY">
+                <small class="field-help">Enter the year only. It will be saved as 01-01 of that year.</small>
+                <div class="hidden-field">{{ form.date_of_baptism }}</div>
+                {% if form.date_of_baptism and form.date_of_baptism.errors %}
+                  <small class="field-error">{{ form.date_of_baptism.errors|join:", " }}</small>
+                {% endif %}
+              </div>
+
+              <div class="field-box">
+                <label class="field-label">Baptism Certificate</label>
+                {{ form.baptism_certificate }}
+                {% if form.baptism_certificate and form.baptism_certificate.errors %}
+                  <small class="field-error">{{ form.baptism_certificate.errors|join:", " }}</small>
+                {% endif %}
+              </div>
+
+              <div class="field-box field-span-full">
+                <label class="field-label">Do you receive Holy Communion?</label>
+                <div class="yesno">
+                  <label><input type="radio" name="receives_holy_communion" value="True"> <span>Yes</span></label>
+                  <label><input type="radio" name="receives_holy_communion" value="False"> <span>No</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="confirmationExtra" class="field-box field-span-full extra-box" style="display:none;">
+            <div class="member-grid inner-grid">
+              <div class="field-box">
+                <label class="field-label">Confirmation Year</label>
+                <input id="confirmationYear" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY">
+                <small class="field-help">Enter the year only.</small>
+                <div class="hidden-field">{{ form.date_confirmed }}</div>
+                {% if form.date_confirmed and form.date_confirmed.errors %}
+                  <small class="field-error">{{ form.date_confirmed.errors|join:", " }}</small>
+                {% endif %}
+              </div>
+
+              <div class="field-box">
+                <label class="field-label">Confirmation Certificate</label>
+                {{ form.confirmation_certificate }}
+                {% if form.confirmation_certificate and form.confirmation_certificate.errors %}
+                  <small class="field-error">{{ form.confirmation_certificate.errors|join:", " }}</small>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="field-box">
+            <label class="field-label">Marital Status *</label>
+            {{ form.marital_status }}
+            {% if form.marital_status and form.marital_status.errors %}
+              <small class="field-error">{{ form.marital_status.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+
+          <div class="field-box">
+            <label class="field-label">Marriage Year</label>
+            <input id="marriageYear" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY">
+            <small class="field-help">Enter the year only.</small>
+            <div class="hidden-field">{{ form.date_of_marriage }}</div>
+            {% if form.date_of_marriage and form.date_of_marriage.errors %}
+              <small class="field-error">{{ form.date_of_marriage.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="member-actions">
+        <button type="submit" class="member-save-btn">
+          {% if is_update %}✅ Update Member{% else %}✅ Save Member{% endif %}
+        </button>
+
+        <a href="{% url cancel_url|default:'church_member_list' %}" class="member-cancel-btn">
+          ❌ Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if not evangelist_street %}
+<div id="mtaaModal" class="mtaa-modal" style="display:none;">
+  <div class="mtaa-modal-card">
+    <div class="mtaa-modal-head">
+      <h3>Choose Street</h3>
+      <button type="button" id="fungaMtaaModal" class="mtaa-close-btn">✖</button>
+    </div>
+
+    <table class="mtaa-table">
+      <thead>
+        <tr>
+          <th>Street</th>
+          <th>Select</th>
+        </tr>
+      </thead>
+      <tbody id="mitaaBody"></tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --card:#ffffff;
+    --soft:#f8fafc;
+
+    --blue:#2563eb;
+    --blue-dark:#1d4ed8;
+    --blue-soft:#eff6ff;
+
+    --green:#16a34a;
+    --green-dark:#15803d;
+    --green-soft:#ecfdf5;
+
+    --red:#dc2626;
+    --red-dark:#b91c1c;
+    --red-soft:#fef2f2;
+
+    --amber:#d97706;
+    --amber-soft:#fff7ed;
+
+    --shadow:0 12px 30px rgba(15,23,42,.06);
+    --radius-xl:24px;
+    --radius-lg:18px;
+    --radius-md:14px;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  .member-page{
+    width:100%;
+    padding:16px 14px 28px;
+  }
+
+  .member-shell{
+    max-width:1100px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+
+  .member-hero,
+  .member-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius-xl);
+    box-shadow:var(--shadow);
+  }
+
+  .member-hero{
+    padding:20px;
+  }
+
+  .member-hero-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+
+  .member-back-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:10px 16px;
+    border:none;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+
+  .member-back-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+    background:#dbeafe;
+  }
+
+  .member-back-icon{
+    font-size:16px;
+    line-height:1;
+  }
+
+  .member-menu-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .member-hero-main{
+    text-align:center;
+  }
+
+  .member-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:11px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:8px;
+  }
+
+  .member-title{
+    margin:0;
+    font-size:clamp(1.4rem, 2.8vw, 2.2rem);
+    font-weight:900;
+    line-height:1.08;
+    color:var(--ink);
+    word-break:break-word;
+  }
+
+  .member-subtitle{
+    margin:8px auto 0;
+    max-width:760px;
+    color:var(--mut);
+    font-size:14px;
+    line-height:1.65;
+  }
+
+  .member-messages{
+    display:grid;
+    gap:10px;
+  }
+
+  .member-alert{
+    padding:12px 14px;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  .alert-success{
+    background:var(--green-soft);
+    border:1px solid #bbf7d0;
+    color:#166534;
+  }
+
+  .alert-warning{
+    background:var(--amber-soft);
+    border:1px solid #fed7aa;
+    color:#9a3412;
+  }
+
+  .alert-error{
+    background:var(--red-soft);
+    border:1px solid #fecaca;
+    color:var(--red-dark);
+  }
+
+  .alert-neutral{
+    background:#f8fafc;
+    border:1px solid var(--line);
+    color:#334155;
+  }
+
+  .member-form{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+
+  .member-card{
+    overflow:hidden;
+  }
+
+  .member-card-head{
+    padding:16px 18px 12px;
+    border-bottom:1px solid var(--line);
+  }
+
+  .member-card-head h3{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .member-card-head p{
+    margin:6px 0 0;
+    color:var(--mut);
+    font-size:13px;
+    line-height:1.6;
+  }
+
+  .member-card-body{
+    padding:18px;
+  }
+
+  .member-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:16px 18px;
+  }
+
+  .inner-grid{
+    padding:0;
+  }
+
+  .field-box{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:0;
+  }
+
+  .field-span-full{
+    grid-column:1 / -1;
+  }
+
+  .field-label{
+    margin:0;
+    font-size:12px;
+    font-weight:900;
+    color:#475569;
+    letter-spacing:.02em;
+  }
+
+  .member-form input[type="text"],
+  .member-form input[type="number"],
+  .member-form input[type="date"],
+  .member-form input[type="file"],
+  .member-form select,
+  .member-form textarea{
+    width:100%;
+    min-height:48px;
+    padding:0 14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+    color:var(--ink);
+    font-size:14px;
+    font-weight:700;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .member-form textarea{
+    min-height:120px;
+    padding:12px 14px;
+    resize:vertical;
+    border-radius:16px;
+  }
+
+  .member-form input[type="text"]:focus,
+  .member-form input[type="number"]:focus,
+  .member-form input[type="date"]:focus,
+  .member-form input[type="file"]:focus,
+  .member-form select:focus,
+  .member-form textarea:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .search-wrap{
+    position:relative;
+  }
+
+  .search-icon{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    pointer-events:none;
+    font-size:15px;
+  }
+
+  .search-input{
+    padding-left:42px !important;
+  }
+
+  .readonly-input{
+    background:#f8fafc !important;
+    color:#0f172a !important;
+    font-weight:800 !important;
+  }
+
+  .street-pick-wrap{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:10px;
+    align-items:center;
+  }
+
+  .pick-street-btn{
+    min-height:48px;
+    padding:0 16px;
+    border:none;
+    border-radius:12px;
+    background:var(--blue);
+    color:#fff;
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+
+  .pick-street-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+  }
+
+  .field-help{
+    font-size:12px;
+    color:var(--mut);
+    line-height:1.5;
+  }
+
+  .field-error{
+    font-size:12px;
+    color:var(--red-dark);
+    font-weight:800;
+    line-height:1.5;
+  }
+
+  .hidden-field{
+    display:none;
+  }
+
+  .yesno{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px 16px;
+    min-height:48px;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+  }
+
+  .yesno label{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-weight:700;
+    color:#334155;
+    margin:0;
+  }
+
+  .yesno input[type="radio"]{
+    width:auto;
+    height:auto;
+    margin:0;
+    transform:translateY(1px);
+    appearance:auto;
+    -webkit-appearance:auto;
+  }
+
+  .toggle-box{
+    min-height:48px;
+    display:flex;
+    align-items:center;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+  }
+
+  .toggle-box input[type="checkbox"]{
+    width:18px;
+    height:18px;
+    accent-color:var(--blue);
+  }
+
+  .extra-box{
+    padding:14px;
+    border:1px dashed #cbd5e1;
+    border-radius:16px;
+    background:#fcfdff;
+  }
+
+  .member-actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .member-save-btn,
+  .member-cancel-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:46px;
+    padding:12px 18px;
+    border:none;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:900;
+    text-decoration:none;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+
+  .member-save-btn{
+    flex:1;
+    background:linear-gradient(135deg, var(--blue), var(--blue-dark));
+    color:#fff;
+  }
+
+  .member-cancel-btn{
+    min-width:180px;
+    background:#fff;
+    color:var(--red);
+    border:1px solid #fecaca;
+  }
+
+  .member-save-btn:hover,
+  .member-cancel-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+    text-decoration:none;
+  }
+
+  .mtaa-modal{
+    position:fixed;
+    inset:0;
+    background:rgba(2,6,23,.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    padding:12px;
+  }
+
+  .mtaa-modal-card{
+    background:#fff;
+    border-radius:18px;
+    padding:16px;
+    width:min(560px, 100%);
+    max-height:80vh;
+    overflow:auto;
+    box-shadow:0 18px 40px rgba(0,0,0,.18);
+  }
+
+  .mtaa-modal-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+  }
+
+  .mtaa-modal-head h3{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .mtaa-close-btn{
+    border:none;
+    background:transparent;
+    font-size:20px;
+    cursor:pointer;
+  }
+
+  .mtaa-table{
+    width:100%;
+    border-collapse:collapse;
+  }
+
+  .mtaa-table th,
+  .mtaa-table td{
+    padding:10px 8px;
+    border-bottom:1px solid #eef2f7;
+    text-align:left;
+  }
+
+  .mtaa-table th:last-child,
+  .mtaa-table td:last-child{
+    text-align:right;
+  }
+
+  .mtaa-table button{
+    padding:7px 12px;
+    border:none;
+    background:var(--blue);
+    color:#fff;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:800;
+  }
+
+  @media (max-width:900px){
+    .member-grid{
+      grid-template-columns:1fr;
+    }
+
+    .field-span-full{
+      grid-column:auto;
+    }
+  }
+
+  @media (max-width:768px){
+    .member-page{
+      padding:10px 10px 22px;
+    }
+
+    .member-shell{
+      gap:12px;
+    }
+
+    .member-hero,
+    .member-card{
+      border-radius:20px;
+    }
+
+    .member-hero,
+    .member-card-body{
+      padding:14px;
+    }
+
+    .member-card-head{
+      padding:14px 14px 10px;
+    }
+
+    .member-title{
+      font-size:1.55rem;
+    }
+
+    .member-subtitle{
+      font-size:12.5px;
+    }
+
+    .member-hero-top{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .member-back-btn{
+      width:100%;
+    }
+
+    .member-menu-wrap{
+      justify-content:center;
+    }
+
+    .member-form input[type="text"],
+    .member-form input[type="number"],
+    .member-form input[type="date"],
+    .member-form input[type="file"],
+    .member-form select,
+    .member-form textarea,
+    .pick-street-btn{
+      min-height:44px;
+      font-size:14px;
+      border-radius:12px;
+    }
+
+    .street-pick-wrap{
+      grid-template-columns:1fr;
+    }
+
+    .yesno,
+    .toggle-box{
+      min-height:44px;
+      border-radius:12px;
+    }
+
+    .extra-box{
+      padding:12px;
+      border-radius:14px;
+    }
+
+    .member-actions{
+      flex-direction:column;
+    }
+
+    .member-save-btn,
+    .member-cancel-btn{
+      width:100%;
+      min-width:0;
+      border-radius:12px;
+    }
+  }
+
+  @media (max-width:480px){
+    .member-title{
+      font-size:1.35rem;
+    }
+
+    .member-badge{
+      font-size:10px;
+    }
+
+    .mtaa-modal-card{
+      border-radius:14px;
+      padding:12px;
+    }
+  }
+</style>
+
+<script>
+(function(){
+  const evangelistStreet = "{{ evangelist_street|default:''|escapejs }}";
+  const seliWrapper = document.getElementById('seliWrapper');
+
+  function filterChurchMembers() {
+    const searchInput = document.getElementById("search-member");
+    const dropdown = document.getElementById("id_church_member");
+    if (!searchInput || !dropdown) return;
+
+    const searchValue = searchInput.value.toLowerCase();
+    const options = dropdown.options;
+
+    for (let i = 0; i < options.length; i++) {
+      const optionText = options[i].text.toLowerCase();
+      options[i].style.display = optionText.includes(searchValue) ? "block" : "none";
+    }
+  }
+
+  window.filterChurchMembers = filterChurchMembers;
+
+  if (!evangelistStreet) {
+    const MITAA = ["MKWAWA","IKONONGO","FRELIMO","ITAMBA"];
+    const mtaaInput = document.getElementById('mtaaInput');
+    const chaguaBtn = document.getElementById('chaguaMtaaBtn');
+    const modal = document.getElementById('mtaaModal');
+    const funga = document.getElementById('fungaMtaaModal');
+    const body = document.getElementById('mitaaBody');
+
+    function renderRows(){
+      if (!body) return;
+      body.innerHTML = '';
+      MITAA.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${m}</td>
+          <td>
+            <button type="button" data-mtaa="${m}">Select</button>
+          </td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    function openModal(){
+      renderRows();
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeModal(){
+      if (modal) modal.style.display = 'none';
+    }
+
+    chaguaBtn?.addEventListener('click', openModal);
+    funga?.addEventListener('click', closeModal);
+
+    modal?.addEventListener('click', (e)=>{
+      if(e.target === modal) closeModal();
+    });
+
+    body?.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button[data-mtaa]');
+      if(!btn) return;
+      const val = btn.getAttribute('data-mtaa');
+      if (mtaaInput) mtaaInput.value = val;
+      if (seliWrapper) seliWrapper.style.display = 'flex';
+      closeModal();
+    });
+  }
+
+  function wireYesNo(uiName, modelName, extraId){
+    const uiRadios = document.querySelectorAll(`input[name="${uiName}"]`);
+    const modelInput = document.querySelector(`input[name="${modelName}"]`);
+    const extra = extraId ? document.getElementById(extraId) : null;
+
+    function refreshFromModel(){
+      const v = !!(modelInput && modelInput.checked);
+      uiRadios.forEach(r => r.checked = (r.value === String(v)));
+      if(extra){ extra.style.display = v ? 'block' : 'none'; }
+    }
+
+    function applyToModel(){
+      const picked = Array.from(uiRadios).find(r => r.checked);
+      if(!modelInput) return;
+      if(picked){ modelInput.checked = (picked.value === 'True'); }
+      if(extra){ extra.style.display = picked && picked.value === 'True' ? 'block' : 'none'; }
+    }
+
+    uiRadios.forEach(r => r.addEventListener('change', applyToModel));
+    modelInput?.addEventListener('change', refreshFromModel);
+    refreshFromModel();
+  }
+
+  wireYesNo('is_baptised_ui', 'is_baptised', 'baptismExtra');
+  wireYesNo('is_confirmed_ui', 'is_confirmed', 'confirmationExtra');
+
+  function setupYearOnly(yearId, selectorHidden){
+    const y = document.getElementById(yearId);
+    const hidden = document.querySelector(selectorHidden);
+    if(!y || !hidden) return;
+
+    if(hidden.value && hidden.value.length >= 10){
+      y.value = hidden.value.slice(0,4);
+    }
+
+    y.addEventListener('input', ()=>{
+      const v = y.value.replace(/[^0-9]/g,'').slice(0,4);
+      y.value = v;
+      hidden.value = v ? `${v}-01-01` : '';
+    });
+  }
+
+  setupYearOnly('baptismYear', 'input[name="date_of_baptism"]');
+  setupYearOnly('confirmationYear', 'input[name="date_confirmed"]');
+  setupYearOnly('marriageYear', 'input[name="date_of_marriage"]');
+})();
+</script>
+{% endblock %}

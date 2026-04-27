@@ -1,0 +1,920 @@
+{% extends "finance/finance_chair_base.html" %}
+{% load humanize %}
+
+{% block title %}Finance Chair Dashboard{% endblock %}
+
+{% block fc_content %}
+<div class="fc-dashboard-page">
+
+  <section class="fc-page-head">
+    <div class="fc-page-head__content">
+      <div class="fc-page-kicker">
+        <i class="bi bi-shield-check"></i>
+        Finance Oversight Panel
+      </div>
+
+      <h1 class="fc-page-title">Finance Chair Dashboard</h1>
+      <p class="fc-page-sub">
+        Review expenditure requests, monitor approvals, and track released funds in one place.
+      </p>
+    </div>
+
+    <div class="fc-page-actions">
+      <a href="?range=all&status=pending&q=" class="fc-btn fc-btn-primary">
+        <i class="bi bi-hourglass-split"></i>
+        <span>Review Pending</span>
+      </a>
+
+      <a href="?range=all&status=any&q=" class="fc-btn fc-btn-secondary">
+        <i class="bi bi-list-ul"></i>
+        <span>View All Requests</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="fc-stats-grid">
+    <article class="fc-stat-card fc-stat--amber">
+      <div class="fc-stat-icon-wrap">
+        <i class="bi bi-hourglass-split"></i>
+      </div>
+      <div class="fc-stat-body">
+        <div class="fc-stat-label">Pending Requests</div>
+        <div class="fc-stat-value">{{ stats.pending|default:0|intcomma }}</div>
+        <div class="fc-stat-note">Amount: TZS {{ stats.sum_pending|default:0|intcomma }}</div>
+      </div>
+    </article>
+
+    <article class="fc-stat-card fc-stat--green">
+      <div class="fc-stat-icon-wrap">
+        <i class="bi bi-patch-check-fill"></i>
+      </div>
+      <div class="fc-stat-body">
+        <div class="fc-stat-label">Approved Requests</div>
+        <div class="fc-stat-value">{{ stats.approved|default:0|intcomma }}</div>
+        <div class="fc-stat-note">Amount: TZS {{ stats.sum_approved|default:0|intcomma }}</div>
+      </div>
+    </article>
+
+    <article class="fc-stat-card fc-stat--red">
+      <div class="fc-stat-icon-wrap">
+        <i class="bi bi-x-octagon-fill"></i>
+      </div>
+      <div class="fc-stat-body">
+        <div class="fc-stat-label">Rejected Requests</div>
+        <div class="fc-stat-value">{{ stats.rejected|default:0|intcomma }}</div>
+        <div class="fc-stat-note">Requests declined</div>
+      </div>
+    </article>
+
+    <article class="fc-stat-card fc-stat--blue">
+      <div class="fc-stat-icon-wrap">
+        <i class="bi bi-cash-coin"></i>
+      </div>
+      <div class="fc-stat-body">
+        <div class="fc-stat-label">Funds Released</div>
+        <div class="fc-stat-value">TZS {{ stats.sum_released|default:0|intcomma }}</div>
+        <div class="fc-stat-note">Already disbursed</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="fc-table-shell">
+    <div class="fc-table-head">
+      <div class="fc-table-title-wrap">
+        <div class="fc-table-title-icon">
+          <i class="bi bi-receipt-cutoff"></i>
+        </div>
+
+        <div class="fc-table-copy">
+          <h2 class="fc-table-title">Expenditure Requests</h2>
+          <p class="fc-table-sub">
+            Filter, search, and open request details for approval or follow-up.
+          </p>
+        </div>
+
+        <div class="fc-table-meta">
+          <span class="fc-results-chip">
+            <i class="bi bi-collection"></i>
+            {{ requests|length }} result{{ requests|length|pluralize }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <form method="get" class="fc-toolbar">
+      <div class="fc-toolbar-group">
+        <label for="fc-range">Range</label>
+        <select id="fc-range" name="range" class="fc-input">
+          <option value="today" {% if range == 'today' %}selected{% endif %}>Today</option>
+          <option value="week" {% if range == 'week' %}selected{% endif %}>This Week</option>
+          <option value="month" {% if range == 'month' %}selected{% endif %}>This Month</option>
+          <option value="all" {% if range == 'all' %}selected{% endif %}>All</option>
+        </select>
+      </div>
+
+      <div class="fc-toolbar-group">
+        <label for="fc-status">Status</label>
+        <select id="fc-status" name="status" class="fc-input">
+          <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+          <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+          <option value="any" {% if status_filter == 'any' %}selected{% endif %}>Any</option>
+        </select>
+      </div>
+
+      <div class="fc-toolbar-group fc-toolbar-search">
+        <label for="fc-search">Search</label>
+        <div class="fc-search-wrap">
+          <i class="bi bi-search"></i>
+          <input
+            id="fc-search"
+            type="text"
+            name="q"
+            value="{{ q|default:'' }}"
+            class="fc-input fc-input-search"
+            placeholder="Search by purpose or requester">
+        </div>
+      </div>
+
+      <div class="fc-toolbar-actions">
+        <button type="submit" class="fc-btn fc-btn-primary fc-btn-full">
+          <i class="bi bi-funnel"></i>
+          <span>Apply Filters</span>
+        </button>
+
+        <a href="?range=all&status=any&q=" class="fc-btn fc-btn-secondary fc-btn-full">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span>Reset</span>
+        </a>
+      </div>
+    </form>
+
+    {% if requests %}
+      <div class="fc-table-responsive">
+        <table class="fc-modern-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Purpose</th>
+              <th class="text-end">Amount (TZS)</th>
+              <th class="text-center">Status</th>
+              <th>Requested By</th>
+              <th>Requested At</th>
+              <th class="text-center">Funds Released</th>
+              <th class="text-center">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for req in requests %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+
+                <td>
+                  <div class="fc-purpose-cell">
+                    <span class="fc-purpose-icon">
+                      <i class="bi bi-wallet2"></i>
+                    </span>
+                    <div class="fc-purpose-text">
+                      <span class="fc-primary-text">{{ req.purpose }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td class="text-end fw-semibold">
+                  {{ req.amount|default:0|intcomma }}
+                </td>
+
+                <td class="text-center">
+                  {% if req.status == "PENDING" %}
+                    <span class="fc-status-badge fc-status-pending">
+                      <i class="bi bi-hourglass-split"></i> Pending
+                    </span>
+                  {% elif req.status == "APPROVED" %}
+                    <span class="fc-status-badge fc-status-approved">
+                      <i class="bi bi-check2-circle"></i> Approved
+                    </span>
+                  {% elif req.status == "REJECTED" %}
+                    <span class="fc-status-badge fc-status-rejected">
+                      <i class="bi bi-x-circle"></i> Rejected
+                    </span>
+                  {% else %}
+                    <span class="fc-status-badge fc-status-default">
+                      <i class="bi bi-info-circle"></i>
+                      {{ req.get_status_display|default:req.status }}
+                    </span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  {% if req.requested_by %}
+                    <div class="fc-user-cell">
+                      <span class="fc-user-icon">
+                        <i class="bi bi-person-circle"></i>
+                      </span>
+                      <span>{{ req.requested_by.get_full_name|default:req.requested_by.username }}</span>
+                    </div>
+                  {% else %}
+                    <em>—</em>
+                  {% endif %}
+                </td>
+
+                <td>
+                  <span class="fc-date-chip">
+                    <i class="bi bi-clock-history"></i>
+                    {{ req.created_at|date:"d M Y H:i" }}
+                  </span>
+                </td>
+
+                <td class="text-center">
+                  {% if req.funds_released %}
+                    <span class="fc-status-badge fc-status-approved">
+                      <i class="bi bi-check-lg"></i> Yes
+                    </span>
+                  {% else %}
+                    <span class="fc-status-badge fc-status-default">
+                      <i class="bi bi-dash-circle"></i> No
+                    </span>
+                  {% endif %}
+                </td>
+
+                <td class="text-center">
+                  <a href="{% url 'finance_chair_request_detail' req.pk %}" class="fc-action-btn">
+                    <i class="bi bi-arrow-right-circle"></i>
+                    <span>
+                      {% if req.status == "PENDING" %}
+                        Review Request
+                      {% elif req.status == "APPROVED" and not req.funds_released %}
+                        Release Funds
+                      {% else %}
+                        View Details
+                      {% endif %}
+                    </span>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="fc-empty-state">
+        <div class="fc-empty-icon">
+          <i class="bi bi-inbox"></i>
+        </div>
+
+        <h3>
+          {% if status_filter == 'pending' %}
+            No Pending Requests
+          {% elif status_filter == 'approved' %}
+            No Approved Requests
+          {% elif status_filter == 'rejected' %}
+            No Rejected Requests
+          {% else %}
+            No Requests Found
+          {% endif %}
+        </h3>
+
+        <p>
+          {% if q %}
+            No results matched your current search and filters.
+          {% else %}
+            There are no expenditure requests in the selected filter range.
+          {% endif %}
+        </p>
+
+        <a href="?range=all&status=any&q=" class="fc-btn fc-btn-secondary">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span>Clear Filters</span>
+        </a>
+      </div>
+    {% endif %}
+  </section>
+
+</div>
+
+<style>
+  .fc-dashboard-page{
+    max-width:1280px;
+    margin:0 auto;
+    padding:18px 16px 28px;
+  }
+
+  .fc-page-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    background:#fff;
+    border:1px solid rgba(148,163,184,.20);
+    border-radius:24px;
+    padding:20px 22px;
+    box-shadow:0 12px 28px rgba(15,23,42,.06);
+    margin-bottom:18px;
+  }
+
+  .fc-page-head__content{
+    min-width:0;
+  }
+
+  .fc-page-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 12px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:12px;
+  }
+
+  .fc-page-title{
+    margin:0 0 8px;
+    font-size:clamp(1.35rem,2.1vw,1.95rem);
+    line-height:1.15;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .fc-page-sub{
+    margin:0;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.7;
+    max-width:760px;
+  }
+
+  .fc-page-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:flex-end;
+  }
+
+  .fc-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:10px 16px;
+    border-radius:14px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    border:1px solid transparent;
+    transition:all .18s ease;
+    white-space:nowrap;
+  }
+
+  .fc-btn-primary{
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    box-shadow:0 12px 22px rgba(37,99,235,.18);
+  }
+
+  .fc-btn-primary:hover{
+    color:#fff;
+    transform:translateY(-1px);
+    background:linear-gradient(135deg,#1d4ed8,#1e40af);
+  }
+
+  .fc-btn-secondary{
+    background:#fff;
+    color:#0f172a;
+    border-color:#dbe3ee;
+    box-shadow:0 6px 16px rgba(15,23,42,.05);
+  }
+
+  .fc-btn-secondary:hover{
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+    background:#f8fbff;
+    transform:translateY(-1px);
+  }
+
+  .fc-btn-full{
+    width:100%;
+  }
+
+  .fc-stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+    margin-bottom:18px;
+  }
+
+  .fc-stat-card{
+    background:#ffffff;
+    border:1px solid rgba(148,163,184,.20);
+    border-radius:22px;
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    box-shadow:0 12px 24px rgba(15,23,42,.06);
+    min-height:104px;
+    transition:.18s ease;
+  }
+
+  .fc-stat-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 18px 30px rgba(15,23,42,.09);
+  }
+
+  .fc-stat-icon-wrap{
+    width:54px;
+    height:54px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    flex:0 0 auto;
+    border:1px solid transparent;
+  }
+
+  .fc-stat-body{
+    min-width:0;
+  }
+
+  .fc-stat-label{
+    font-size:12px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:6px;
+  }
+
+  .fc-stat-value{
+    font-size:clamp(1.25rem,1.8vw,1.7rem);
+    font-weight:900;
+    line-height:1.15;
+  }
+
+  .fc-stat-note{
+    margin-top:6px;
+    font-size:12px;
+    line-height:1.45;
+  }
+
+  .fc-stat--amber .fc-stat-icon-wrap{
+    background:#fff7ed;
+    color:#f59e0b;
+    border-color:#fed7aa;
+  }
+  .fc-stat--amber .fc-stat-label,
+  .fc-stat--amber .fc-stat-value{
+    color:#d97706;
+  }
+  .fc-stat--amber .fc-stat-note{
+    color:#9a3412;
+  }
+
+  .fc-stat--green .fc-stat-icon-wrap{
+    background:#f0fdf4;
+    color:#16a34a;
+    border-color:#bbf7d0;
+  }
+  .fc-stat--green .fc-stat-label,
+  .fc-stat--green .fc-stat-value{
+    color:#16a34a;
+  }
+  .fc-stat--green .fc-stat-note{
+    color:#166534;
+  }
+
+  .fc-stat--red .fc-stat-icon-wrap{
+    background:#fff1f2;
+    color:#ef4444;
+    border-color:#fecdd3;
+  }
+  .fc-stat--red .fc-stat-label,
+  .fc-stat--red .fc-stat-value{
+    color:#ef4444;
+  }
+  .fc-stat--red .fc-stat-note{
+    color:#991b1b;
+  }
+
+  .fc-stat--blue .fc-stat-icon-wrap{
+    background:#eff6ff;
+    color:#2563eb;
+    border-color:#bfdbfe;
+  }
+  .fc-stat--blue .fc-stat-label,
+  .fc-stat--blue .fc-stat-value{
+    color:#2563eb;
+  }
+  .fc-stat--blue .fc-stat-note{
+    color:#1e3a8a;
+  }
+
+  .fc-table-shell{
+    background:#fff;
+    border:1px solid rgba(148,163,184,.20);
+    border-radius:26px;
+    box-shadow:0 14px 30px rgba(15,23,42,.07);
+    overflow:hidden;
+  }
+
+  .fc-table-head{
+    padding:20px 20px 12px;
+  }
+
+  .fc-table-title-wrap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+
+  .fc-table-copy{
+    flex:1 1 auto;
+    min-width:220px;
+  }
+
+  .fc-table-title-icon{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    background:#eff6ff;
+    color:#2563eb;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    border:1px solid #dbeafe;
+    flex:0 0 auto;
+  }
+
+  .fc-table-title{
+    margin:0;
+    font-size:1.2rem;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .fc-table-sub{
+    margin:4px 0 0;
+    color:#64748b;
+    font-size:13px;
+  }
+
+  .fc-table-meta{
+    margin-left:auto;
+  }
+
+  .fc-results-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:38px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .fc-toolbar{
+    padding:0 20px 18px;
+    display:grid;
+    grid-template-columns:180px 180px minmax(240px,1fr) 220px;
+    gap:14px;
+    align-items:end;
+  }
+
+  .fc-toolbar-group{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .fc-toolbar-group label{
+    font-size:12px;
+    font-weight:900;
+    color:#475569;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  .fc-search-wrap{
+    position:relative;
+  }
+
+  .fc-search-wrap i{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#64748b;
+    font-size:14px;
+    pointer-events:none;
+  }
+
+  .fc-input{
+    width:100%;
+    min-height:44px;
+    border:1px solid #dbe3ee;
+    border-radius:14px;
+    padding:10px 14px;
+    background:#fff;
+    color:#0f172a;
+    font-size:14px;
+    outline:none;
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .fc-input:focus{
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(59,130,246,.12);
+  }
+
+  .fc-input-search{
+    padding-left:40px;
+  }
+
+  .fc-toolbar-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .fc-table-responsive{
+    width:100%;
+    overflow-x:auto;
+    padding:0 20px 20px;
+  }
+
+  .fc-modern-table{
+    width:100%;
+    min-width:1040px;
+    border-collapse:separate;
+    border-spacing:0;
+    overflow:hidden;
+    border-radius:18px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+  }
+
+  .fc-modern-table thead th{
+    background:linear-gradient(180deg,#f8fafc,#f1f5f9);
+    color:#334155;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    font-weight:900;
+    padding:14px 14px;
+    border-bottom:1px solid #e5e7eb;
+    white-space:nowrap;
+  }
+
+  .fc-modern-table tbody td{
+    padding:14px 14px;
+    border-bottom:1px solid #eef2f7;
+    vertical-align:middle;
+    color:#0f172a;
+    font-size:14px;
+  }
+
+  .fc-modern-table tbody tr:hover{
+    background:#fafcff;
+  }
+
+  .fc-primary-text{
+    color:#0f172a;
+    font-weight:700;
+    line-height:1.4;
+  }
+
+  .fc-purpose-cell,
+  .fc-user-cell{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+
+  .fc-purpose-icon,
+  .fc-user-icon{
+    width:34px;
+    height:34px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#2563eb;
+    flex:0 0 auto;
+  }
+
+  .fc-date-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    font-size:12.5px;
+    color:#475569;
+    font-weight:700;
+    white-space:nowrap;
+  }
+
+  .fc-status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .fc-status-pending{
+    background:#fef3c7;
+    color:#92400e;
+  }
+
+  .fc-status-approved{
+    background:#dcfce7;
+    color:#166534;
+  }
+
+  .fc-status-rejected{
+    background:#fee2e2;
+    color:#991b1b;
+  }
+
+  .fc-status-default{
+    background:#e2e8f0;
+    color:#334155;
+  }
+
+  .fc-action-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:10px 14px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    box-shadow:0 12px 22px rgba(37,99,235,.18);
+    transition:.16s ease;
+    white-space:nowrap;
+  }
+
+  .fc-action-btn:hover{
+    transform:translateY(-1px);
+    color:#fff;
+    background:linear-gradient(135deg,#1d4ed8,#1e40af);
+  }
+
+  .fc-empty-state{
+    padding:46px 20px 52px;
+    text-align:center;
+  }
+
+  .fc-empty-icon{
+    width:72px;
+    height:72px;
+    margin:0 auto 14px;
+    border-radius:22px;
+    background:#eff6ff;
+    color:#2563eb;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:34px;
+    border:1px solid #dbeafe;
+  }
+
+  .fc-empty-state h3{
+    margin:0 0 8px;
+    font-size:1.15rem;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .fc-empty-state p{
+    margin:0 0 18px;
+    color:#64748b;
+    font-size:14px;
+  }
+
+  @media (max-width: 1180px){
+    .fc-stats-grid{
+      grid-template-columns:repeat(2,1fr);
+    }
+
+    .fc-toolbar{
+      grid-template-columns:1fr 1fr;
+    }
+
+    .fc-toolbar-actions{
+      grid-column:span 2;
+    }
+  }
+
+  @media (max-width: 768px){
+    .fc-dashboard-page{
+      padding:12px 10px 22px;
+    }
+
+    .fc-page-head{
+      padding:16px 14px;
+      border-radius:20px;
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .fc-page-actions{
+      justify-content:stretch;
+      display:grid;
+      grid-template-columns:1fr;
+    }
+
+    .fc-stats-grid{
+      grid-template-columns:1fr;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .fc-stat-card{
+      border-radius:18px;
+      padding:14px;
+      min-height:auto;
+    }
+
+    .fc-stat-icon-wrap{
+      width:48px;
+      height:48px;
+      border-radius:15px;
+      font-size:20px;
+    }
+
+    .fc-table-shell{
+      border-radius:20px;
+    }
+
+    .fc-table-head{
+      padding:16px 14px 10px;
+    }
+
+    .fc-table-title-wrap{
+      align-items:flex-start;
+      gap:10px;
+    }
+
+    .fc-table-title-icon{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      font-size:18px;
+    }
+
+    .fc-table-title{
+      font-size:1.02rem;
+    }
+
+    .fc-table-sub{
+      font-size:12px;
+    }
+
+    .fc-toolbar{
+      padding:0 14px 14px;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .fc-toolbar-actions{
+      grid-column:auto;
+      grid-template-columns:1fr;
+    }
+
+    .fc-table-responsive{
+      padding:0 14px 14px;
+    }
+
+    .fc-action-btn{
+      font-size:12px;
+      padding:9px 12px;
+    }
+  }
+</style>
+{% endblock %}

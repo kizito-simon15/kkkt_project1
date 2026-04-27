@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --card:#ffffff;
+    --soft:#f8fafc;
+
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+
+    --green:#16a34a;
+    --green-soft:#ecfdf5;
+
+    --amber:#d97706;
+    --amber-soft:#fff7ed;
+
+    --red:#dc2626;
+    --red-soft:#fef2f2;
+
+    --cyan:#0891b2;
+    --cyan-soft:#ecfeff;
+
+    --radius-lg:18px;
+    --radius-md:14px;
+    --shadow:0 8px 20px rgba(15,23,42,.05);
+  }
+
+  *{ box-sizing:border-box; }
+
+  .cat-page{
+    max-width:1120px;
+    margin:18px auto 30px;
+    padding:0 14px;
+    color:var(--ink);
+  }
+
+  .cat-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+
+  .cat-title{
+    margin:0;
+    font-size:clamp(1.25rem, 2.5vw, 1.7rem);
+    font-weight:900;
+    color:var(--ink);
+    line-height:1.15;
+  }
+
+  .cat-sub{
+    margin:6px 0 0;
+    color:var(--mut);
+    font-size:14px;
+    line-height:1.6;
+    max-width:620px;
+  }
+
+  .cat-head-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .btnx{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 16px;
+    border-radius:999px;
+    border:none;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+
+  .btnx:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+    opacity:.96;
+  }
+
+  .btnx-primary{
+    background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color:#fff;
+  }
+
+  .btnx-soft{
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    color:var(--primary-dark);
+  }
+
+  .cat-list{
+    display:grid;
+    gap:14px;
+  }
+
+  .cat-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .cat-card-inner{
+    padding:16px;
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    gap:16px;
+    align-items:start;
+  }
+
+  .cat-card-left{
+    min-width:0;
+  }
+
+  .cat-name{
+    margin:0;
+    font-size:1.06rem;
+    font-weight:900;
+    color:var(--ink);
+    line-height:1.25;
+    word-break:break-word;
+  }
+
+  .cat-desc{
+    margin:7px 0 0;
+    color:var(--mut);
+    font-size:14px;
+    line-height:1.6;
+    word-break:break-word;
+  }
+
+  .cat-meta{
+    margin-top:12px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .meta-chip{
+    display:inline-flex;
+    align-items:center;
+    min-height:34px;
+    padding:8px 11px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--soft);
+    color:#475569;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .cat-actions{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(50px, auto));
+    gap:10px;
+    align-content:start;
+  }
+
+  .icon-btn{
+    min-width:50px;
+    min-height:44px;
+    padding:0 12px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    font-size:17px;
+    font-weight:900;
+    transition:transform .15s ease, opacity .15s ease;
+    border:1px solid transparent;
+  }
+
+  .icon-btn:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+    opacity:.96;
+  }
+
+  .icon-edit{
+    background:var(--amber-soft);
+    color:#9a3412;
+    border-color:#fed7aa;
+  }
+
+  .icon-delete{
+    background:var(--red-soft);
+    color:#b91c1c;
+    border-color:#fecaca;
+  }
+
+  .icon-add{
+    background:var(--green-soft);
+    color:#166534;
+    border-color:#bbf7d0;
+  }
+
+  .icon-view{
+    background:var(--cyan-soft);
+    color:#0e7490;
+    border-color:#a5f3fc;
+  }
+
+  .empty-card{
+    background:#fff;
+    border:1px dashed #cbd5e1;
+    border-radius:var(--radius-lg);
+    padding:26px 18px;
+    text-align:center;
+    color:var(--mut);
+  }
+
+  .empty-card strong{
+    display:block;
+    color:var(--ink);
+    font-size:1.02rem;
+    margin-bottom:6px;
+  }
+
+  @media (max-width: 768px){
+    .cat-page{
+      padding:0 10px;
+      margin:14px auto 24px;
+    }
+
+    .cat-head{
+      margin-bottom:14px;
+    }
+
+    .cat-head-actions{
+      width:100%;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .btnx{
+      width:100%;
+    }
+
+    .cat-card-inner{
+      grid-template-columns:1fr;
+      padding:14px;
+      gap:14px;
+    }
+
+    .cat-meta{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .meta-chip{
+      width:100%;
+      justify-content:flex-start;
+    }
+
+    .cat-actions{
+      grid-template-columns:1fr 1fr;
+      width:100%;
+    }
+
+    .icon-btn{
+      width:100%;
+    }
+  }
+
+  @media (max-width: 520px){
+    .cat-head-actions{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+
+<div class="cat-page">
+
+  <div class="cat-head">
+    <div>
+      <h2 class="cat-title">Category List</h2>
+      <p class="cat-sub">
+        Simamia categories za matumizi kwa muonekano safi, mwepesi, na unaosomeka vizuri.
+      </p>
+    </div>
+
+    <div class="cat-head-actions">
+      <a href="{% url 'category_create' %}" class="btnx btnx-primary">➕ Create</a>
+      <a href="{% url 'expenditure_list_all' %}" class="btnx btnx-soft">👁️ View All Expenditures</a>
+    </div>
+  </div>
+
+  <div class="cat-list">
+    {% for cat in categories %}
+      <article class="cat-card">
+        <div class="cat-card-inner">
+
+          <div class="cat-card-left">
+            <h3 class="cat-name">{{ cat.name }}</h3>
+
+            <p class="cat-desc">
+              {{ cat.description|default:"No description provided." }}
+            </p>
+
+            <div class="cat-meta">
+              <span class="meta-chip">Created: {{ cat.date_created|date:"Y-m-d H:i" }}</span>
+              <span class="meta-chip">Updated: {{ cat.date_updated|date:"Y-m-d H:i" }}</span>
+            </div>
+          </div>
+
+          <div class="cat-actions">
+            <a href="{% url 'category_update' cat.pk %}" class="icon-btn icon-edit" title="Edit Category">✏️</a>
+            <a href="{% url 'category_delete' cat.pk %}" class="icon-btn icon-delete" title="Delete Category">🗑️</a>
+            <a href="{% url 'expenditure_create' cat.pk %}" class="icon-btn icon-add" title="Add Expenditure">➕</a>
+            <a href="{% url 'category_expenditure_list' cat.pk %}" class="icon-btn icon-view" title="View Expenditures">👁️</a>
+          </div>
+
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-card">
+        <strong>No categories available.</strong>
+        Create the first category to start organizing expenditures.
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

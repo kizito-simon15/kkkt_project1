@@ -1,0 +1,287 @@
+{% extends 'accountant_base.html' %}
+
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:#e2e8f0;
+
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --green:#16a34a;
+    --green2:#22c55e;
+    --red:#dc2626;
+
+    --r-xl:24px;
+    --r-lg:18px;
+    --r-md:14px;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  .of-form-wrap{
+    max-width:900px;
+    margin:18px auto 30px;
+    padding:0 14px;
+    color:var(--ink);
+  }
+
+  /* HERO */
+  .of-form-hero{
+    background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius:26px;
+    border:1px solid rgba(255,255,255,.10);
+    overflow:hidden;
+  }
+
+  .of-form-hero-inner{
+    padding:18px 18px 16px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .of-form-hero h2{
+    margin:0 !important;
+    color:#fff !important;
+    font-weight:900 !important;
+    letter-spacing:.2px;
+    font-size:20px;
+    text-align:left !important;
+    line-height:1.2;
+  }
+
+  .of-form-hero .hint{
+    color:rgba(255,255,255,.88);
+    font-size:13px;
+    line-height:1.6;
+    margin-top:6px;
+    max-width:620px;
+    font-weight:500;
+  }
+
+  /* FORM CARD */
+  .of-form-card{
+    margin-top:14px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    overflow:hidden;
+  }
+
+  .of-form-card .inner{
+    padding:18px;
+  }
+
+  /* FORM */
+  .of-form{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    width:100%;
+    margin:0;
+  }
+
+  .of-field{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+
+  .of-field label{
+    font-weight:900;
+    color:#475569;
+    font-size:12px;
+    letter-spacing:.02em;
+    margin:0;
+  }
+
+  .of-form-wrap input,
+  .of-form-wrap select,
+  .of-form-wrap textarea{
+    width:100%;
+    max-width:100%;
+    min-height:48px;
+    padding:12px 14px;
+    font-size:15px;
+    border-radius:16px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+    box-shadow:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .of-form-wrap textarea{
+    min-height:120px;
+    resize:vertical;
+  }
+
+  .of-form-wrap input:focus,
+  .of-form-wrap select:focus,
+  .of-form-wrap textarea:focus{
+    border-color:rgba(37,99,235,.50);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .of-error{
+    color:#b91c1c;
+    font-size:12.5px;
+    font-weight:700;
+    line-height:1.4;
+  }
+
+  /* ACTIONS */
+  .of-actions{
+    display:flex;
+    gap:10px;
+    margin-top:4px;
+    flex-wrap:wrap;
+  }
+
+  .of-btn{
+    min-height:46px;
+    padding:12px 16px;
+    border-radius:16px;
+    font-weight:800;
+    font-size:14px;
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border:none;
+    transition:transform .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+
+  .of-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+    text-decoration:none;
+  }
+
+  .of-btn-primary{
+    background:linear-gradient(135deg, var(--blue), var(--blue2));
+    color:#fff;
+    flex:1 1 220px;
+  }
+
+  .of-btn-success{
+    background:linear-gradient(135deg, var(--green2), var(--green));
+    color:#fff;
+    flex:1 1 220px;
+  }
+
+  .of-btn-cancel{
+    background:#fff;
+    color:var(--red);
+    border:1px solid #fecaca;
+    flex:1 1 180px;
+  }
+
+  .of-btn-cancel:hover{
+    color:var(--red);
+    background:#fff7f7;
+  }
+
+  @media (max-width: 768px){
+    .of-form-wrap{
+      padding:0 10px;
+      margin:14px auto 24px;
+    }
+
+    .of-form-hero{
+      border-radius:20px;
+    }
+
+    .of-form-hero-inner{
+      padding:14px;
+    }
+
+    .of-form-hero h2{
+      font-size:18px;
+    }
+
+    .of-form-hero .hint{
+      font-size:12.5px;
+    }
+
+    .of-form-card{
+      border-radius:18px;
+    }
+
+    .of-form-card .inner{
+      padding:14px;
+    }
+
+    .of-actions{
+      flex-direction:column;
+    }
+
+    .of-btn{
+      width:100%;
+    }
+  }
+</style>
+
+<div class="of-form-wrap">
+
+  <div class="of-form-hero">
+    <div class="of-form-hero-inner">
+      <div>
+        <h2>
+          {% if form.instance.pk %}
+            ✏️ Update Offering
+          {% else %}
+            ➕ Create Offering
+          {% endif %}
+        </h2>
+        <div class="hint">
+          Jaza taarifa za offering kisha uhifadhi. (Muonekano umeboreshwa tu)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="of-form-card">
+    <div class="inner">
+      <form method="post" class="of-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+          <div class="of-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <small class="of-error">{{ field.errors.0 }}</small>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <div class="of-actions">
+          <button type="submit"
+                  class="of-btn {% if form.instance.pk %}of-btn-success{% else %}of-btn-primary{% endif %}">
+            {% if form.instance.pk %} ✅ Save Changes {% else %} ➕ Create Offering {% endif %}
+          </button>
+
+          <a href="{% url 'accountant_offerings_list' %}" class="of-btn of-btn-cancel">
+            ❌ Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

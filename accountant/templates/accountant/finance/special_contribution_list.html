@@ -1,0 +1,350 @@
+{% extends 'accountant_base.html' %}
+
+{% block content %}
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --bg:#f8fafc;
+    --line:#e2e8f0;
+
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
+    --green:#16a34a;
+    --red:#ef4444;
+    --cyan:#0891b2;
+
+    --shadow:0 10px 30px rgba(15,23,42,.06);
+    --r:18px;
+  }
+
+  .sc-wrap{
+    max-width:1200px;
+    margin:18px auto 30px;
+    padding:0 14px 30px;
+    color:var(--ink);
+  }
+
+  /* standalone heading */
+  .sc-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+
+  .sc-title{
+    margin:0;
+    font-size:1.45rem;
+    font-weight:900;
+    line-height:1.2;
+    color:var(--ink);
+    letter-spacing:.2px;
+  }
+
+  .sc-sub{
+    margin:8px 0 0;
+    max-width:760px;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--mut);
+    font-weight:600;
+  }
+
+  .sc-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .sc-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 14px;
+    border-radius:14px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    box-shadow:var(--shadow);
+    transition:transform .14s ease, box-shadow .14s ease, opacity .14s ease;
+  }
+
+  .sc-btn:hover{
+    transform:translateY(-1px);
+    box-shadow:0 14px 26px rgba(15,23,42,.08);
+    opacity:.98;
+    text-decoration:none;
+  }
+
+  .sc-btn-view{
+    color:var(--cyan);
+  }
+
+  .sc-btn-add{
+    color:#fff;
+    background:linear-gradient(135deg, var(--green), #22c55e);
+    border-color:transparent;
+  }
+
+  /* single clean table layer */
+  .sc-table-shell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .table-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .sc-table{
+    width:100%;
+    min-width:920px;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+
+  .sc-table thead th{
+    background:#f8fafc;
+    color:#334155;
+    font-weight:900;
+    font-size:12px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    white-space:nowrap;
+    padding:14px 10px;
+    border-bottom:1px solid var(--line);
+    text-align:center;
+  }
+
+  .sc-table td{
+    padding:14px 10px;
+    border-bottom:1px solid rgba(15,23,42,.06);
+    text-align:center;
+    vertical-align:middle;
+    white-space:nowrap;
+    color:#0f172a;
+    font-weight:600;
+    background:#fff;
+  }
+
+  .sc-table tbody tr:nth-child(even) td{
+    background:#fcfdff;
+  }
+
+  .sc-table tbody tr:hover td{
+    background:rgba(37,99,235,.04);
+  }
+
+  .sc-table tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  .td-name{
+    text-align:left;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .td-left{
+    text-align:left;
+    white-space:normal !important;
+    max-width:430px;
+    line-height:1.55;
+    color:#475569;
+    font-weight:600;
+  }
+
+  .td-date{
+    font-size:12.5px;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .row-actions{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    flex-wrap:nowrap;
+  }
+
+  .icon-action{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    text-decoration:none;
+    background:#fff;
+    border:1px solid var(--line);
+    box-shadow:none;
+    transition:transform .12s ease, opacity .12s ease, box-shadow .12s ease;
+    font-size:15px;
+    line-height:1;
+  }
+
+  .icon-action:hover{
+    transform:translateY(-1px);
+    opacity:.95;
+    box-shadow:0 10px 16px rgba(15,23,42,.08);
+    text-decoration:none;
+  }
+
+  .icon-edit{ color:#b45309; }
+  .icon-del{ color:#dc2626; }
+  .icon-view{ color:#0891b2; }
+  .icon-add{ color:#16a34a; }
+
+  .empty{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    padding:26px 20px;
+    text-align:center;
+    color:var(--mut);
+    font-weight:800;
+  }
+
+  @media (max-width: 900px){
+    .sc-table{
+      min-width:860px;
+    }
+
+    .td-left{
+      max-width:300px;
+    }
+  }
+
+  @media (max-width: 768px){
+    .sc-wrap{
+      padding:0 10px 24px;
+    }
+
+    .sc-title{
+      font-size:1.2rem;
+    }
+
+    .sc-sub{
+      font-size:12.5px;
+    }
+
+    .sc-actions{
+      width:100%;
+    }
+
+    .sc-btn{
+      flex:1 1 160px;
+    }
+
+    .sc-table{
+      min-width:820px;
+      font-size:12.5px;
+    }
+
+    .sc-table thead th,
+    .sc-table td{
+      padding:12px 8px;
+    }
+
+    .icon-action{
+      width:32px;
+      height:32px;
+      font-size:14px;
+    }
+  }
+</style>
+
+<div class="sc-wrap">
+
+  <div class="sc-head">
+    <div>
+      <h2 class="sc-title">Special Contributions</h2>
+      <p class="sc-sub">
+        Manage contribution projects, descriptions, and donation item activity in one simple view.
+      </p>
+    </div>
+
+    <div class="sc-actions">
+      <a href="{% url 'accountant_all_donation_item_funds' %}" class="sc-btn sc-btn-view" aria-label="View all donations">
+        <i class="bi bi-eye"></i>
+        <span>View Donations</span>
+      </a>
+
+      <a href="{% url 'accountant_special_contribution_create' %}" class="sc-btn sc-btn-add" aria-label="Add contribution">
+        <i class="bi bi-plus-lg"></i>
+        <span>Add Contribution</span>
+      </a>
+    </div>
+  </div>
+
+  {% if contributions %}
+    <div class="sc-table-shell">
+      <div class="table-scroll">
+        <table class="sc-table">
+          <thead>
+            <tr>
+              <th>Actions</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Date Created</th>
+              <th>Date Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for contribution in contributions %}
+              <tr>
+                <td>
+                  <div class="row-actions">
+                    <a href="{% url 'accountant_special_contribution_update' contribution.pk %}" class="icon-action icon-edit" title="Edit" aria-label="Edit">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+
+                    <a href="{% url 'accountant_special_contribution_delete' contribution.pk %}" class="icon-action icon-del" title="Delete" aria-label="Delete">
+                      <i class="bi bi-trash"></i>
+                    </a>
+
+                    <a href="{% url 'accountant_donation_item_fund_list' contribution.id %}" class="icon-action icon-view" title="View donation items" aria-label="View donation items">
+                      <i class="bi bi-eye"></i>
+                    </a>
+
+                    <a href="{% url 'accountant_donation_item_fund_create' contribution.id %}" class="icon-action icon-add" title="Add donation item" aria-label="Add donation item">
+                      <i class="bi bi-plus-lg"></i>
+                    </a>
+                  </div>
+                </td>
+
+                <td class="td-name">{{ contribution.name }}</td>
+                <td class="td-left">{{ contribution.description|default:"N/A" }}</td>
+                <td class="td-date">{{ contribution.date_created|date:"Y-m-d H:i" }}</td>
+                <td class="td-date">{{ contribution.date_updated|date:"Y-m-d H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty">
+      No special contributions found.
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

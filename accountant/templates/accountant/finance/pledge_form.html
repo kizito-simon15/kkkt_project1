@@ -1,0 +1,378 @@
+{% extends 'accountant_base.html' %}
+{% load humanize %}
+
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.10);
+    --line-soft:rgba(15,23,42,.06);
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --blue3:#0f172a;
+    --green:#16a34a;
+    --green2:#15803d;
+    --red:#dc2626;
+    --shadow:0 16px 36px rgba(2,8,23,.08);
+  }
+
+  .pf-page{
+    width:100%;
+    max-width:820px;
+    margin:14px auto 28px;
+    padding:0 12px;
+    color:var(--ink);
+  }
+
+  .pf-shell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .pf-shell::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:5px;
+    background:linear-gradient(90deg, var(--blue3) 0%, var(--blue) 55%, #60a5fa 100%);
+    z-index:1;
+  }
+
+  .pf-section{
+    position:relative;
+    padding:18px 20px;
+    background:transparent;
+  }
+
+  .pf-section + .pf-section{
+    border-top:1px solid var(--line-soft);
+  }
+
+  .pf-head{
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.10), transparent 24%),
+      linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    color:#fff;
+    padding-top:20px;
+  }
+
+  .pf-head *{
+    color:inherit;
+  }
+
+  .pf-head-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .pf-title{
+    margin:0;
+    font-size:1.3rem;
+    font-weight:900;
+    line-height:1.2;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#fff !important;
+  }
+
+  .pf-icon{
+    width:36px;
+    height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.18);
+    flex:0 0 auto;
+  }
+
+  .pf-sub{
+    margin:8px 0 0;
+    color:rgba(255,255,255,.84) !important;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  .pf-top-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .pf-top-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 16px;
+    border-radius:999px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    white-space:nowrap;
+    transition:transform .14s ease, background .14s ease;
+  }
+
+  .pf-top-link:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.16);
+    color:#fff;
+  }
+
+  .pf-section-label{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--mut);
+    margin-bottom:12px;
+  }
+
+  .pf-form{
+    display:block;
+  }
+
+  .pf-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:14px 16px;
+  }
+
+  .pf-field.full{
+    grid-column:1 / -1;
+  }
+
+  .pf-label{
+    display:block;
+    margin-bottom:6px;
+    font-size:12px;
+    font-weight:900;
+    color:#475569;
+    letter-spacing:.02em;
+  }
+
+  .pf-control :is(input, select, textarea){
+    width:100% !important;
+    max-width:100% !important;
+    min-height:44px;
+    padding:12px 14px !important;
+    border-radius:14px !important;
+    border:1px solid rgba(15,23,42,.14) !important;
+    background:#fff !important;
+    color:#0f172a !important;
+    font-size:14px !important;
+    font-weight:700 !important;
+    outline:none !important;
+    box-shadow:none !important;
+    box-sizing:border-box !important;
+    transition:border-color .18s ease, box-shadow .18s ease;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+
+  .pf-control textarea{
+    min-height:96px;
+    resize:vertical;
+  }
+
+  .pf-control :is(input, select, textarea):focus{
+    border-color:rgba(37,99,235,.55) !important;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12) !important;
+  }
+
+  .pf-help{
+    display:block;
+    margin-top:6px;
+    font-size:12px;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .pf-error{
+    margin-top:6px;
+    font-size:12px;
+    font-weight:800;
+    color:#b91c1c;
+    background:rgba(239,68,68,.08);
+    border:1px solid rgba(239,68,68,.14);
+    padding:8px 10px;
+    border-radius:12px;
+  }
+
+  .pf-non-field-errors{
+    margin-bottom:14px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:rgba(239,68,68,.08);
+    border:1px solid rgba(239,68,68,.14);
+    color:#b91c1c;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .pf-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    margin-top:18px;
+  }
+
+  .pf-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:11px 16px;
+    border-radius:14px;
+    text-decoration:none;
+    font-weight:900;
+    font-size:13px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .14s ease, opacity .14s ease, background .14s ease;
+    white-space:nowrap;
+  }
+
+  .pf-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+  }
+
+  .pf-btn-primary{
+    background:linear-gradient(135deg, var(--green), var(--green2));
+    color:#fff;
+  }
+
+  .pf-btn-ghost{
+    background:#fff;
+    color:var(--red);
+    border-color:rgba(220,38,38,.16);
+  }
+
+  @media (max-width: 640px){
+    .pf-page{
+      padding:0 10px 22px;
+    }
+
+    .pf-section{
+      padding:14px;
+    }
+
+    .pf-grid{
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .pf-actions,
+    .pf-top-actions{
+      justify-content:stretch;
+    }
+
+    .pf-btn,
+    .pf-top-link{
+      width:100%;
+    }
+  }
+</style>
+
+<div class="pf-page">
+  <div class="pf-shell">
+
+    <section class="pf-section pf-head">
+      <div class="pf-head-row">
+        <div>
+          <h2 class="pf-title">
+            <span class="pf-icon">📜</span>
+            {{ title|default:"Pledge Form" }}
+          </h2>
+          <p class="pf-sub">
+            {% if is_update %}
+              Update member pledge information, construction amount, reduced amount, and remaining balance.
+            {% else %}
+              Add a new pledge record with all the required member and amount details.
+            {% endif %}
+          </p>
+        </div>
+
+        <div class="pf-top-actions">
+          <a href="{% url 'accountant_pledge_list' %}" class="pf-top-link">
+            ← Back to Pledge List
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-section">
+      <div class="pf-section-label">Pledge Form</div>
+
+      <form method="post" class="pf-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="pf-non-field-errors">
+            {{ form.non_field_errors|join:", " }}
+          </div>
+        {% endif %}
+
+        <div class="pf-grid">
+          {% for field in form %}
+            <div class="pf-field {% if field.name == 'description' or field.field.widget.input_type == 'textarea' %}full{% endif %}">
+              <label class="pf-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+              <div class="pf-control">
+                {{ field }}
+              </div>
+
+              {% if field.help_text %}
+                <small class="pf-help">{{ field.help_text }}</small>
+              {% endif %}
+
+              {% if field.errors %}
+                <div class="pf-error">
+                  {{ field.errors|join:", " }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="pf-actions">
+          <button type="submit" class="pf-btn pf-btn-primary">
+            {{ submit_label|default:"Save Pledge" }}
+          </button>
+
+          <a href="{% url 'accountant_pledge_list' %}" class="pf-btn pf-btn-ghost">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </section>
+
+  </div>
+</div>
+
+{% endblock %}

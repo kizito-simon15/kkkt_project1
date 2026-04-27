@@ -1,0 +1,279 @@
+{% load static %}
+
+{# ==== SAFE reverse (doesn't crash if name missing) ==== #}
+{% url 'member_dashboard' as MEM_HOME %}
+{% url 'member_details' as MEM_DETAILS %}
+{% url 'member_posts' as MEM_POSTS %}
+{% url 'member_notifications' as MEM_NOTIF %}
+{% url 'member_tithe_history' as MEM_TITHE %}
+{% url 'member_pledges' as MEM_PLEDGES %}
+{% url 'member_help' as MEM_HELP %}
+{% url 'public_page' as MEM_PUBLIC %}
+
+<style>
+  /* ===== Brand ===== */
+  .mem-side-brand{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 10px 14px; margin: 2px 6px 10px;
+    border-bottom:1px solid rgba(255,255,255,.10);
+  }
+  .mem-side-badge{
+    width:38px;height:38px;border-radius:12px;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.16);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; flex:0 0 auto;
+  }
+  .mem-side-badge img{ width:28px;height:28px; object-fit:contain; }
+  .mem-side-title{ line-height:1.1; }
+  .mem-side-title .t1{ font-weight:900;font-size:11.5px;color:#fff;letter-spacing:.6px; }
+  .mem-side-title .t2{ font-size:10.5px;color:rgba(255,255,255,.65); }
+
+  /* ===== Group title ===== */
+  .mem-group{ margin-top: 10px; }
+  .mem-group-title{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin: 12px 10px 8px;
+    color: rgba(255,255,255,.62);
+    font-size:10px;
+    letter-spacing:.9px;
+    font-weight:900;
+    text-transform:uppercase;
+    user-select:none;
+  }
+  .mem-group-title i{ opacity:.85; }
+
+  /* ===== Group card (like accountant) ===== */
+  .mem-card{
+    position: relative;
+    margin: 0 10px 14px;
+    padding: 8px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.12);
+    background:
+      radial-gradient(900px 420px at 10% 0%, rgba(90,120,255,.16), transparent 55%),
+      linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+    box-shadow: 0 14px 34px rgba(0,0,0,.22);
+    overflow: hidden;
+  }
+  .mem-card::before{
+    content:"";
+    position:absolute;
+    left:8px;
+    top:10px;
+    bottom:10px;
+    width:3px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(96,165,250,.95), rgba(59,130,246,.25));
+    opacity:.9;
+  }
+
+  .mem-nav{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding: 0 6px 8px 12px; /* left padding to leave space for the line */
+  }
+
+  /* ===== Links ===== */
+  .mem-link{
+    display:flex; align-items:center; gap:10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    text-decoration:none;
+    color: rgba(255,255,255,.90);
+    border: 1px solid transparent;
+    transition: .14s ease;
+  }
+  .mem-link:hover{
+    background: rgba(255,255,255,.06);
+    border-color: rgba(255,255,255,.12);
+    transform: translateY(-1px);
+  }
+  .mem-link.active{
+    background: linear-gradient(180deg, rgba(96,165,250,.22), rgba(37,99,235,.10));
+    border-color: rgba(96,165,250,.30);
+    box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+  }
+
+  .mem-ico{
+    width:28px;height:28px;border-radius:999px;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.14);
+    flex:0 0 auto;
+  }
+  .mem-ico i{ font-size:14px; color: rgba(255,255,255,.92); }
+
+  .mem-link.disabled{
+    opacity:.55;
+    cursor:not-allowed;
+    pointer-events:none;
+    transform:none !important;
+  }
+
+  /* ===== Icon color accents (like accountant) ===== */
+  .mem-c-blue   { background: rgba(59,130,246,.14); border-color: rgba(59,130,246,.22); }
+  .mem-c-blue i { color:#93c5fd; }
+
+  .mem-c-green   { background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.22); }
+  .mem-c-green i { color:#86efac; }
+
+  .mem-c-cyan   { background: rgba(56,189,248,.14); border-color: rgba(56,189,248,.22); }
+  .mem-c-cyan i { color:#bae6fd; }
+
+  .mem-c-amber   { background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.22); }
+  .mem-c-amber i { color:#fde68a; }
+
+  .mem-c-violet   { background: rgba(168,85,247,.14); border-color: rgba(168,85,247,.22); }
+  .mem-c-violet i { color:#e9d5ff; }
+
+  .mem-c-indigo   { background: rgba(99,102,241,.14); border-color: rgba(99,102,241,.22); }
+  .mem-c-indigo i { color:#c7d2fe; }
+
+  .mem-c-slate   { background: rgba(148,163,184,.14); border-color: rgba(148,163,184,.22); }
+  .mem-c-slate i { color:#e2e8f0; }
+
+  /* ===== Logout ===== */
+  .mem-logout{
+    border:1px solid rgba(239,68,68,.28) !important;
+    background: rgba(239,68,68,.10) !important;
+  }
+  .mem-logout:hover{
+    border-color: rgba(239,68,68,.45) !important;
+    background: rgba(239,68,68,.14) !important;
+  }
+  .mem-logout .mem-ico{
+    background: rgba(239,68,68,.16) !important;
+    border-color: rgba(239,68,68,.25) !important;
+  }
+  .mem-logout .mem-ico i{ color:#fecaca !important; }
+</style>
+
+<!-- Brand -->
+<div class="mem-side-brand">
+  <div class="mem-side-badge">
+    <img src="{% static 'images/church.png' %}" alt="Logo">
+  </div>
+  <div class="mem-side-title">
+    <div class="t1">KKKT MKWAWA</div>
+    <div class="t2">Member Console</div>
+  </div>
+</div>
+
+{# ===== Active helper ===== #}
+{% if request.resolver_match %}
+  {% with current=request.resolver_match.url_name %}
+    {# ===== Home fallback (kuepuka 404) ===== #}
+    {% with HOME=MEM_HOME|default:'/accounts/member_dashboard/' %}
+
+      <!-- GROUP 1 -->
+      <div class="mem-group">
+        <div class="mem-group-title">
+          <span>OVERVIEW</span>
+          <i class="bi bi-chevron-down"></i>
+        </div>
+
+        <div class="mem-card">
+          <div class="mem-nav">
+            <a class="mem-link {% if current == 'member_dashboard' %}active{% endif %}"
+               href="{{ HOME }}">
+              <span class="mem-ico mem-c-blue"><i class="bi bi-grid"></i></span>
+              <span style="font-weight:900;">Home</span>
+            </a>
+
+            <a class="mem-link {% if current == 'member_details' %}active{% endif %}{% if not MEM_DETAILS %} disabled{% endif %}"
+               href="{{ MEM_DETAILS|default:HOME }}">
+              <span class="mem-ico mem-c-green"><i class="bi bi-card-text"></i></span>
+              <span style="font-weight:900;">Details</span>
+            </a>
+
+            <a class="mem-link {% if current == 'public_page' %}active{% endif %}{% if not MEM_PUBLIC %} disabled{% endif %}"
+               href="{{ MEM_PUBLIC|default:'/' }}">
+              <span class="mem-ico mem-c-cyan"><i class="bi bi-globe2"></i></span>
+              <span style="font-weight:900;">Public Page</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP 2 -->
+      <div class="mem-group">
+        <div class="mem-group-title">
+          <span>CONTENT & UPDATES</span>
+          <i class="bi bi-chevron-down"></i>
+        </div>
+
+        <div class="mem-card">
+          <div class="mem-nav">
+            <a class="mem-link {% if current == 'member_posts' %}active{% endif %}{% if not MEM_POSTS %} disabled{% endif %}"
+               href="{{ MEM_POSTS|default:HOME }}">
+              <span class="mem-ico mem-c-amber"><i class="bi bi-pencil-square"></i></span>
+              <span style="font-weight:900;">Posts</span>
+            </a>
+
+            <a class="mem-link {% if current == 'member_notifications' %}active{% endif %}{% if not MEM_NOTIF %} disabled{% endif %}"
+               href="{{ MEM_NOTIF|default:HOME }}">
+              <span class="mem-ico mem-c-violet"><i class="bi bi-bell"></i></span>
+              <span style="font-weight:900;">Notifications</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP 3 -->
+      <div class="mem-group">
+        <div class="mem-group-title">
+          <span>FINANCE</span>
+          <i class="bi bi-chevron-down"></i>
+        </div>
+
+        <div class="mem-card">
+          <div class="mem-nav">
+            <a class="mem-link {% if current == 'member_pledges' %}active{% endif %}{% if not MEM_PLEDGES %} disabled{% endif %}"
+               href="{{ MEM_PLEDGES|default:HOME }}">
+              <span class="mem-ico mem-c-indigo"><i class="bi bi-gift"></i></span>
+              <span style="font-weight:900;">Pledges</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP 4 -->
+      <div class="mem-group">
+        <div class="mem-group-title">
+          <span>SUPPORT</span>
+          <i class="bi bi-chevron-down"></i>
+        </div>
+
+        <div class="mem-card">
+          <div class="mem-nav">
+            <a class="mem-link {% if current == 'member_help' %}active{% endif %}{% if not MEM_HELP %} disabled{% endif %}"
+               href="{{ MEM_HELP|default:HOME }}">
+              <span class="mem-ico mem-c-slate"><i class="bi bi-life-preserver"></i></span>
+              <span style="font-weight:900;">Help</span>
+            </a>
+
+            <a class="mem-link mem-logout" href="{% url 'logout' %}">
+              <span class="mem-ico"><i class="bi bi-box-arrow-right"></i></span>
+              <span style="font-weight:950;">Logout</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    {% endwith %}
+  {% endwith %}
+{% else %}
+  {# Kama resolver_match haipo (rare), bado tuonyeshe menu ikifanya HOME fallback #}
+  <div class="mem-group">
+    <div class="mem-card">
+      <div class="mem-nav">
+        <a class="mem-link" href="{{ MEM_HOME|default:'/accounts/member_dashboard/' }}">
+          <span class="mem-ico mem-c-blue"><i class="bi bi-grid"></i></span>
+          <span style="font-weight:900;">Home</span>
+        </a>
+      </div>
+    </div>
+  </div>
+{% endif %}

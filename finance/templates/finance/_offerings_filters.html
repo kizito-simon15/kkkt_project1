@@ -1,0 +1,368 @@
+<!-- _offerings_filters.html -->
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .offerings-filter-panel {
+        width: 100%;
+        margin: 0 auto 18px;
+        padding: 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        background: #f8fafc;
+    }
+
+    .filter-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .filter-panel-title {
+        margin: 0;
+        color: #0f172a;
+        font-size: 17px;
+        font-weight: 850;
+        line-height: 1.2;
+    }
+
+    .filter-panel-subtitle {
+        margin: 5px 0 0;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .clear-filter-btn {
+        min-height: 40px;
+        padding: 9px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: 0.2s ease;
+    }
+
+    .clear-filter-btn:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+
+    .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .filter-group {
+        min-width: 0;
+    }
+
+    .filter-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .filter-group label {
+        display: block;
+        margin-bottom: 7px;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .filter-group input,
+    .filter-group select {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s ease;
+    }
+
+    .filter-group input::placeholder {
+        color: #94a3b8;
+    }
+
+    .filter-group input:hover,
+    .filter-group select:hover {
+        border-color: #94a3b8;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus {
+        border-color: #0ea5e9;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+    }
+
+    .date-range-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .filter-summary-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    #filteredTotal {
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #15803d;
+        font-size: 15px;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    #noResultsMessage {
+        display: none;
+        margin: 0;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        font-size: 14px;
+        font-weight: 800;
+        text-align: center;
+    }
+
+    @media (max-width: 820px) {
+        .offerings-filter-panel {
+            padding: 14px;
+            border-radius: 16px;
+        }
+
+        .filter-panel-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .clear-filter-btn {
+            width: 100%;
+        }
+
+        .filters-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .date-range-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .filter-summary-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        #filteredTotal,
+        #noResultsMessage {
+            width: 100%;
+            justify-content: center;
+            border-radius: 14px;
+            white-space: normal;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .offerings-filter-panel {
+            padding: 12px;
+        }
+
+        .filter-panel-title {
+            font-size: 16px;
+        }
+
+        .filter-panel-subtitle {
+            font-size: 12px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            min-height: 43px;
+            font-size: 13px;
+        }
+    }
+</style>
+
+<div class="offerings-filter-panel">
+
+    <div class="filter-panel-header">
+        <div>
+            <h3 class="filter-panel-title">🔍 Filter Offerings</h3>
+            <p class="filter-panel-subtitle">
+                Chuja taarifa kwa mwaka, misa, wahusika, category au tarehe.
+            </p>
+        </div>
+
+        <button type="button" class="clear-filter-btn" id="clearOfferingFilters">
+            Clear Filters
+        </button>
+    </div>
+
+    <div class="filters-grid">
+
+        <div class="filter-group">
+            <label for="filterYear">📅 Year</label>
+            <select id="filterYear">
+                <option value="">All Years</option>
+                {% for year in years %}
+                    <option value="{{ year.year }}"
+                        {% if year.is_current %} selected {% endif %}
+                    >
+                        {{ year.year }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filterCollectedBy">👤 Collected By</label>
+            <select id="filterCollectedBy">
+                <option value="">All Collectors</option>
+                {% for member in collected_by_members %}
+                    <option value="{{ member.full_name }}">{{ member.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filterRecordedBy">📝 Recorded By</label>
+            <select id="filterRecordedBy">
+                <option value="">All Recorders</option>
+                {% for leader in recorded_by_leaders %}
+                    <option value="{{ leader.full_name }}">{{ leader.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filterCategory">🔖 Category</label>
+            <select id="filterCategory">
+                <option value="">All Categories</option>
+                {% for cat in all_offering_categories %}
+                    <option value="{{ cat.name }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filterMassName">📖 Mass Name</label>
+            <input
+                type="text"
+                id="filterMassName"
+                placeholder="Search by Mass Name..."
+            >
+        </div>
+
+        <div class="filter-group">
+            <label>📅 Date Range</label>
+
+            <div class="date-range-grid">
+                <input
+                    type="date"
+                    id="filterStartDate"
+                    aria-label="Start Date"
+                >
+
+                <input
+                    type="date"
+                    id="filterEndDate"
+                    aria-label="End Date"
+                >
+            </div>
+        </div>
+
+    </div>
+
+    <div class="filter-summary-row">
+        <p id="filteredTotal">
+            💰 Total Amount: 0 TZS
+        </p>
+
+        <p id="noResultsMessage">
+            ❌ No results matching the current filtering.
+        </p>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const filters = [
+        "filterYear",
+        "filterMassName",
+        "filterCollectedBy",
+        "filterRecordedBy",
+        "filterCategory",
+        "filterStartDate",
+        "filterEndDate"
+    ];
+
+    filters.forEach(function (id) {
+        const el = document.getElementById(id);
+
+        if (!el) return;
+
+        el.addEventListener("input", function () {
+            if (typeof filterOfferings === "function") {
+                filterOfferings();
+            }
+        });
+
+        el.addEventListener("change", function () {
+            if (typeof filterOfferings === "function") {
+                filterOfferings();
+            }
+        });
+    });
+
+    const clearBtn = document.getElementById("clearOfferingFilters");
+
+    if (clearBtn) {
+        clearBtn.addEventListener("click", function () {
+            filters.forEach(function (id) {
+                const el = document.getElementById(id);
+
+                if (!el) return;
+
+                el.value = "";
+            });
+
+            if (typeof filterOfferings === "function") {
+                filterOfferings();
+            }
+        });
+    }
+
+    if (typeof filterOfferings === "function") {
+        filterOfferings();
+    }
+});
+</script>

@@ -1,0 +1,821 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}Reduce Pledge - KKKT Mkwawa{% endblock title %}
+
+{% block styles %}
+<style>
+  .pp-wrap{
+    display:grid;
+    gap:16px;
+    width:100%;
+  }
+
+  .pp-hero{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    gap:22px;
+    align-items:start;
+    width:100%;
+    padding:24px 22px;
+    min-height:210px;
+    border-radius:22px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .pp-hero{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .pp-hero-main{
+    min-width:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+  }
+
+  .pp-head-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+    width:100%;
+  }
+
+  .pp-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 11px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:11px;
+    font-weight:800;
+    width:fit-content;
+    flex:0 0 auto;
+  }
+
+  html[data-theme="dark"] .pp-badge{
+    background:#0f172a;
+    color:#93c5fd;
+    border-color:rgba(147,197,253,.18);
+  }
+
+  .pp-icon-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+  }
+
+  .pp-icon-btn{
+    width:40px;
+    height:40px;
+    border-radius:13px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#0f172a;
+    transition:.18s ease;
+    box-shadow:0 4px 10px rgba(15,23,42,.04);
+  }
+
+  .pp-icon-btn:hover{
+    transform:translateY(-2px);
+    background:#eff6ff;
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .pp-icon-btn i{
+    font-size:15px;
+  }
+
+  .pp-icon-btn-primary{
+    background:#1d4ed8;
+    color:#fff;
+    border-color:#1d4ed8;
+    box-shadow:0 10px 18px rgba(29,78,216,.16);
+  }
+
+  .pp-icon-btn-primary:hover{
+    background:#1e40af;
+    border-color:#1e40af;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .pp-icon-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+    box-shadow:none;
+  }
+
+  html[data-theme="dark"] .pp-icon-btn:hover{
+    background:#172033;
+    border-color:rgba(147,197,253,.22);
+    color:#93c5fd;
+  }
+
+  html[data-theme="dark"] .pp-icon-btn-primary{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+  }
+
+  .pp-copy{
+    max-width:760px;
+  }
+
+  .pp-hero h1{
+    margin:0 0 10px;
+    color:#0f172a;
+    font-size:clamp(21px, 3vw, 29px);
+    line-height:1.22;
+    font-weight:900;
+    max-width:100%;
+  }
+
+  html[data-theme="dark"] .pp-hero h1{
+    color:#f8fafc;
+  }
+
+  .pp-hero p{
+    margin:0;
+    max-width:100%;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.75;
+  }
+
+  html[data-theme="dark"] .pp-hero p{
+    color:#cbd5e1;
+  }
+
+  .pp-side{
+    display:flex;
+    justify-content:flex-end;
+    align-items:flex-start;
+    padding-top:4px;
+  }
+
+  .pp-side-icon{
+    font-size:34px;
+    line-height:1;
+    color:#1d4ed8;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  html[data-theme="dark"] .pp-side-icon{
+    color:#93c5fd;
+  }
+
+  .pp-grid{
+    display:grid;
+    grid-template-columns:1.05fr .95fr;
+    gap:16px;
+  }
+
+  .pp-card{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:20px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .pp-card{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .pp-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+
+  .pp-card-head h3{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .pp-card-head h3{
+    color:#f8fafc;
+  }
+
+  .pp-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:#eff6ff;
+    border:1px solid #dbeafe;
+    color:#1d4ed8;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  html[data-theme="dark"] .pp-chip{
+    background:#0f172a;
+    border-color:rgba(147,197,253,.18);
+    color:#93c5fd;
+  }
+
+  .pp-form{
+    display:grid;
+    gap:16px;
+  }
+
+  .pp-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .pp-label{
+    font-size:13px;
+    font-weight:800;
+    color:#334155;
+  }
+
+  html[data-theme="dark"] .pp-label{
+    color:#e2e8f0;
+  }
+
+  .pp-field input,
+  .pp-field select,
+  .pp-field textarea,
+  .pp-field .form-control{
+    width:100%;
+    border:1px solid #dbe3ee;
+    background:#f8fafc;
+    color:#0f172a;
+    border-radius:16px;
+    padding:13px 14px;
+    font-size:14px;
+    outline:none;
+    transition:.18s ease;
+  }
+
+  .pp-field input:focus,
+  .pp-field select:focus,
+  .pp-field textarea:focus,
+  .pp-field .form-control:focus{
+    border-color:#93c5fd;
+    background:#ffffff;
+    box-shadow:0 0 0 4px rgba(59,130,246,.10);
+  }
+
+  .pp-field textarea{
+    min-height:110px;
+    resize:vertical;
+  }
+
+  html[data-theme="dark"] .pp-field input,
+  html[data-theme="dark"] .pp-field select,
+  html[data-theme="dark"] .pp-field textarea,
+  html[data-theme="dark"] .pp-field .form-control{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+  }
+
+  html[data-theme="dark"] .pp-field input:focus,
+  html[data-theme="dark"] .pp-field select:focus,
+  html[data-theme="dark"] .pp-field textarea:focus,
+  html[data-theme="dark"] .pp-field .form-control:focus{
+    background:#111827;
+    border-color:rgba(147,197,253,.38);
+    box-shadow:0 0 0 4px rgba(59,130,246,.12);
+  }
+
+  .pp-help{
+    font-size:12px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  html[data-theme="dark"] .pp-help{
+    color:#cbd5e1;
+  }
+
+  .pp-error-box{
+    padding:12px 14px;
+    border-radius:14px;
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    color:#b91c1c;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  html[data-theme="dark"] .pp-error-box{
+    background:rgba(127,29,29,.18);
+    border-color:rgba(248,113,113,.28);
+    color:#fecaca;
+  }
+
+  .pp-field-errors{
+    margin:0;
+    padding-left:18px;
+    color:#dc2626;
+    font-size:12px;
+    font-weight:700;
+  }
+
+  html[data-theme="dark"] .pp-field-errors{
+    color:#fca5a5;
+  }
+
+  .pp-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:4px;
+    flex-wrap:wrap;
+  }
+
+  .pp-actions-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .pp-btn{
+    min-height:46px;
+    padding:12px 16px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:800;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    cursor:pointer;
+    transition:.18s ease;
+  }
+
+  .pp-btn:hover{
+    transform:translateY(-2px);
+    background:#eff6ff;
+    border-color:#bfdbfe;
+  }
+
+  .pp-btn-primary{
+    background:#1d4ed8;
+    border-color:#1d4ed8;
+    color:#fff;
+    box-shadow:0 12px 20px rgba(29,78,216,.16);
+  }
+
+  .pp-btn-primary:hover{
+    background:#1e40af;
+    border-color:#1e40af;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .pp-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+  }
+
+  html[data-theme="dark"] .pp-btn:hover{
+    background:#172033;
+    border-color:rgba(147,197,253,.22);
+    color:#93c5fd;
+  }
+
+  html[data-theme="dark"] .pp-btn-primary{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+  }
+
+  .pp-info-list{
+    display:grid;
+    gap:12px;
+  }
+
+  .pp-info-item{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .pp-info-item{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .pp-info-icon{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:18px;
+    flex:0 0 auto;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  }
+
+  .pp-info-text h4{
+    margin:0 0 4px;
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .pp-info-text h4{
+    color:#f8fafc;
+  }
+
+  .pp-info-text p{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    line-height:1.6;
+    font-weight:700;
+  }
+
+  html[data-theme="dark"] .pp-info-text p{
+    color:#cbd5e1;
+  }
+
+  .pp-history{
+    display:grid;
+    gap:10px;
+    margin-top:14px;
+  }
+
+  .pp-history-item{
+    padding:13px 14px;
+    border-radius:14px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .pp-history-item{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .pp-history-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+
+  .pp-history-amount{
+    font-size:15px;
+    font-weight:900;
+    color:#059669;
+  }
+
+  html[data-theme="dark"] .pp-history-amount{
+    color:#6ee7b7;
+  }
+
+  .pp-history-meta{
+    font-size:13px;
+    color:#64748b;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  html[data-theme="dark"] .pp-history-meta{
+    color:#cbd5e1;
+  }
+
+  .pp-empty-history{
+    padding:16px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px dashed #cbd5e1;
+    color:#64748b;
+    font-size:14px;
+    font-weight:700;
+    line-height:1.7;
+  }
+
+  html[data-theme="dark"] .pp-empty-history{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.12);
+    color:#cbd5e1;
+  }
+
+  @media (max-width: 900px){
+    .pp-hero{
+      grid-template-columns:1fr;
+      padding:20px 18px;
+      gap:16px;
+      min-height:auto;
+    }
+
+    .pp-copy{
+      max-width:100%;
+    }
+
+    .pp-side{
+      justify-content:flex-start;
+      padding-top:0;
+    }
+
+    .pp-side-icon{
+      font-size:30px;
+    }
+
+    .pp-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .pp-wrap{
+      gap:14px;
+    }
+
+    .pp-hero{
+      padding:18px 16px;
+      border-radius:20px;
+    }
+
+    .pp-head-row{
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .pp-badge{
+      font-size:10.5px;
+      padding:6px 10px;
+    }
+
+    .pp-icon-actions{
+      gap:6px;
+    }
+
+    .pp-icon-btn{
+      width:34px;
+      height:34px;
+      border-radius:11px;
+    }
+
+    .pp-icon-btn i{
+      font-size:13px;
+    }
+
+    .pp-side-icon{
+      font-size:26px;
+    }
+
+    .pp-hero h1{
+      font-size:22px;
+      margin-bottom:8px;
+      line-height:1.2;
+    }
+
+    .pp-hero p{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .pp-card{
+      border-radius:18px;
+      padding:16px;
+    }
+
+    .pp-actions{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .pp-actions-left{
+      width:100%;
+      flex-direction:column;
+    }
+
+    .pp-btn{
+      width:100%;
+    }
+
+    .pp-field input,
+    .pp-field select,
+    .pp-field textarea,
+    .pp-field .form-control{
+      font-size:16px;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block content %}
+<div class="pp-wrap">
+  <section class="pp-hero">
+    <div class="pp-hero-main">
+      <div class="pp-head-row">
+        <span class="pp-badge">
+          <i class="bi bi-cash-coin"></i> Reduce Pledge
+        </span>
+
+        <div class="pp-icon-actions">
+          <a href="{% url 'evangelist_pledge_detail' %}?id={{ pledge.id }}" class="pp-icon-btn" title="Back to Pledge Detail" aria-label="Back to Pledge Detail">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+          <a href="{% url 'evangelist_pledge_list' %}" class="pp-icon-btn pp-icon-btn-primary" title="Pledge List" aria-label="Pledge List">
+            <i class="bi bi-list-ul"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="pp-copy">
+        <h1>Reduce Pledge</h1>
+        <p>
+          Record a payment for this pledge and reduce the remaining balance gradually.
+        </p>
+      </div>
+    </div>
+
+    <div class="pp-side">
+      <i class="bi bi-cash-stack pp-side-icon"></i>
+    </div>
+  </section>
+
+  <section class="pp-grid">
+    <div class="pp-card">
+      <div class="pp-card-head">
+        <h3>Payment Information</h3>
+        <span class="pp-chip">
+          <i class="bi bi-person"></i> {{ pledge.member.full_name|default:pledge.member }}
+        </span>
+      </div>
+
+      <form method="post" class="pp-form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="pp-error-box">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="pp-field">
+          <label for="{{ form.amount.id_for_label }}" class="pp-label">Amount Paid</label>
+          {{ form.amount }}
+          <div class="pp-help">Enter the amount that has been paid toward this pledge.</div>
+          {% if form.amount.errors %}
+            <ul class="pp-field-errors">
+              {% for error in form.amount.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+
+        <div class="pp-field">
+          <label for="{{ form.payment_date.id_for_label }}" class="pp-label">Payment Date</label>
+          {{ form.payment_date }}
+          <div class="pp-help">Choose the actual date when this payment was received.</div>
+          {% if form.payment_date.errors %}
+            <ul class="pp-field-errors">
+              {% for error in form.payment_date.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+
+        <div class="pp-field">
+          <label for="{{ form.note.id_for_label }}" class="pp-label">Note</label>
+          {{ form.note }}
+          <div class="pp-help">Optional note for reference.</div>
+          {% if form.note.errors %}
+            <ul class="pp-field-errors">
+              {% for error in form.note.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+
+        <div class="pp-actions">
+          <div class="pp-actions-left">
+            <button type="submit" class="pp-btn pp-btn-primary">
+              <i class="bi bi-check2-circle"></i> Save Payment
+            </button>
+
+            <button type="reset" class="pp-btn">
+              <i class="bi bi-arrow-counterclockwise"></i> Reset Form
+            </button>
+          </div>
+
+          <a href="{% url 'evangelist_pledge_detail' %}?id={{ pledge.id }}" class="pp-btn">
+            <i class="bi bi-x-circle"></i> Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <div class="pp-card">
+      <div class="pp-card-head">
+        <h3>Pledge Summary</h3>
+      </div>
+
+      <div class="pp-info-list">
+        <div class="pp-info-item">
+          <span class="pp-info-icon"><i class="bi bi-wallet2"></i></span>
+          <div class="pp-info-text">
+            <h4>Total Pledge</h4>
+            <p>Tsh {{ total_pledge_amount|default:0|floatformat:0 }}</p>
+          </div>
+        </div>
+
+        <div class="pp-info-item">
+          <span class="pp-info-icon"><i class="bi bi-cash-stack"></i></span>
+          <div class="pp-info-text">
+            <h4>Total Paid</h4>
+            <p>Tsh {{ total_paid|default:0|floatformat:0 }}</p>
+          </div>
+        </div>
+
+        <div class="pp-info-item">
+          <span class="pp-info-icon"><i class="bi bi-hourglass-bottom"></i></span>
+          <div class="pp-info-text">
+            <h4>Remaining Balance</h4>
+            <p>Tsh {{ remaining_balance|default:0|floatformat:0 }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pp-history">
+        {% if payments %}
+          {% for payment in payments %}
+            <div class="pp-history-item">
+              <div class="pp-history-top">
+                <div class="pp-history-amount">Tsh {{ payment.amount|floatformat:0 }}</div>
+                <div class="pp-history-meta">{{ payment.payment_date|date:"Y-m-d" }}</div>
+              </div>
+
+              <div class="pp-history-meta">
+                {% if payment.recorded_by_user %}
+                  Recorded by: {{ payment.recorded_by_user }}
+                {% else %}
+                  Recorded by: --
+                {% endif %}
+              </div>
+
+              {% if payment.note %}
+                <div class="pp-history-meta">{{ payment.note }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="pp-empty-history">
+            No payment has been recorded for this pledge yet.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+{{ block.super }}
+{% endblock scripts %}

@@ -1,0 +1,342 @@
+<form method="get" class="filter-form">
+
+  <div class="filter-form__header">
+    <div>
+      <span class="filter-form__badge">
+        <i class="bi bi-funnel"></i>
+        Filters
+      </span>
+      <h3>Search & Filter Members</h3>
+      <p>Chuja members kwa jina, member ID, gender au outstation.</p>
+    </div>
+  </div>
+
+  <div class="filter-form__grid">
+    <div class="f-field">
+      <label for="nameFilter">Name / Member ID</label>
+      <div class="f-input">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          id="nameFilter"
+          name="name"
+          placeholder="Search by name or member ID"
+          value="{{ name_query|default:'' }}"
+        >
+      </div>
+    </div>
+
+    <div class="f-field">
+      <label for="genderFilter">Gender</label>
+      <div class="f-select">
+        <i class="bi bi-gender-ambiguous"></i>
+        <select id="genderFilter" name="gender">
+          <option value="">All Gender</option>
+          <option value="Male" {% if gender_query == "Male" %}selected{% endif %}>Male</option>
+          <option value="Female" {% if gender_query == "Female" %}selected{% endif %}>Female</option>
+        </select>
+      </div>
+    </div>
+
+    {% if outstations %}
+    <div class="f-field">
+      <label for="outstationFilter">Outstation</label>
+      <div class="f-select">
+        <i class="bi bi-geo-alt"></i>
+        <select id="outstationFilter" name="outstation">
+          <option value="">All Outstations</option>
+          {% for outstation in outstations %}
+            <option value="{{ outstation.id }}" {% if outstation_query == outstation.id|stringformat:"s" %}selected{% endif %}>
+              {{ outstation.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="f-actions">
+      <button type="submit" class="filter-btn filter-btn--primary">
+        <i class="bi bi-funnel-fill"></i>
+        <span>Apply Filter</span>
+      </button>
+
+      <a href="{% url 'evangelist_church_member_list' %}" class="filter-btn filter-btn--light">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        <span>Reset</span>
+      </a>
+    </div>
+  </div>
+</form>
+
+<style>
+  .filter-form{
+    --ink:#0f172a;
+    --muted:#64748b;
+    --card:#ffffff;
+    --soft:#f8fafc;
+    --line:#e2e8f0;
+    --primary:#0f766e;
+    --primary-dark:#0b5e57;
+    --shadow:0 10px 28px rgba(15,23,42,.06);
+
+    width:100%;
+    margin:0;
+    padding:0;
+    color:var(--ink);
+  }
+
+  .filter-form__header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:16px;
+  }
+
+  .filter-form__badge{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:6px 11px;
+    border-radius:999px;
+    background:#ecfeff;
+    border:1px solid #bae6fd;
+    color:var(--primary);
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  .filter-form__header h3{
+    margin:10px 0 4px;
+    font-size:1.15rem;
+    line-height:1.2;
+    font-weight:900;
+    color:var(--ink);
+    letter-spacing:-.02em;
+  }
+
+  .filter-form__header p{
+    margin:0;
+    color:var(--muted);
+    font-size:.9rem;
+    line-height:1.55;
+    font-weight:600;
+  }
+
+  .filter-form__grid{
+    display:grid;
+    grid-template-columns:repeat(12, minmax(0, 1fr));
+    gap:14px;
+  }
+
+  .f-field{
+    grid-column:span 6;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:0;
+  }
+
+  .f-field label{
+    font-size:12px;
+    font-weight:900;
+    color:var(--muted);
+  }
+
+  .f-input,
+  .f-select{
+    position:relative;
+    width:100%;
+  }
+
+  .f-input i,
+  .f-select i{
+    position:absolute;
+    left:13px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#94a3b8;
+    font-size:15px;
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .filter-form input,
+  .filter-form select{
+    width:100%;
+    height:46px;
+    border-radius:15px;
+    border:1px solid var(--line);
+    background:#ffffff;
+    padding:0 13px 0 40px;
+    font-size:13px;
+    font-weight:800;
+    color:var(--ink);
+    outline:none;
+    transition:.16s ease;
+    box-shadow:0 1px 0 rgba(15,23,42,.02);
+  }
+
+  .filter-form select{
+    appearance:none;
+    -webkit-appearance:none;
+    cursor:pointer;
+    padding-right:34px;
+    background-image:
+      linear-gradient(45deg, transparent 50%, #94a3b8 50%),
+      linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+    background-position:
+      calc(100% - 17px) 19px,
+      calc(100% - 12px) 19px;
+    background-size:5px 5px, 5px 5px;
+    background-repeat:no-repeat;
+  }
+
+  .filter-form input::placeholder{
+    color:#94a3b8;
+    font-weight:700;
+  }
+
+  .filter-form input:focus,
+  .filter-form select:focus{
+    border-color:rgba(15,118,110,.45);
+    box-shadow:0 0 0 4px rgba(15,118,110,.10);
+  }
+
+  .f-actions{
+    grid-column:span 12;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    padding-top:2px;
+  }
+
+  .filter-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-height:44px;
+    padding:0 16px;
+    border-radius:14px;
+    font-size:13px;
+    font-weight:900;
+    text-decoration:none;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:.16s ease;
+    white-space:nowrap;
+  }
+
+  .filter-btn--primary{
+    background:var(--primary);
+    color:#ffffff;
+    border-color:var(--primary);
+    box-shadow:0 8px 18px rgba(15,118,110,.18);
+  }
+
+  .filter-btn--primary:hover{
+    background:var(--primary-dark);
+    border-color:var(--primary-dark);
+    color:#ffffff;
+    transform:translateY(-1px);
+  }
+
+  .filter-btn--light{
+    background:var(--soft);
+    color:var(--ink);
+    border-color:var(--line);
+  }
+
+  .filter-btn--light:hover{
+    background:#eef2f7;
+    color:var(--ink);
+    transform:translateY(-1px);
+    text-decoration:none;
+  }
+
+  html[data-theme="dark"] .filter-form{
+    --ink:#e5e7eb;
+    --muted:#94a3b8;
+    --card:rgba(15,23,42,.96);
+    --soft:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.12);
+  }
+
+  html[data-theme="dark"] .filter-form input,
+  html[data-theme="dark"] .filter-form select{
+    background:rgba(255,255,255,.05);
+    color:var(--ink);
+    border-color:var(--line);
+  }
+
+  html[data-theme="dark"] .filter-form input::placeholder{
+    color:rgba(148,163,184,.85);
+  }
+
+  html[data-theme="dark"] .filter-btn--light{
+    background:rgba(255,255,255,.06);
+    color:var(--ink);
+  }
+
+  @media (max-width:900px){
+    .filter-form__grid{
+      gap:12px;
+    }
+
+    .f-field{
+      grid-column:span 12;
+    }
+
+    .f-actions{
+      justify-content:stretch;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+    }
+
+    .filter-btn{
+      width:100%;
+    }
+  }
+
+  @media (max-width:520px){
+    .filter-form__header{
+      margin-bottom:14px;
+    }
+
+    .filter-form__header h3{
+      font-size:1.05rem;
+    }
+
+    .filter-form__header p{
+      font-size:.84rem;
+    }
+
+    .filter-form__grid{
+      gap:10px;
+    }
+
+    .filter-form input,
+    .filter-form select{
+      height:44px;
+      border-radius:14px;
+      font-size:12.5px;
+    }
+
+    .f-actions{
+      grid-template-columns:1fr;
+      gap:8px;
+    }
+
+    .filter-btn{
+      min-height:42px;
+      border-radius:14px;
+      font-size:12.5px;
+    }
+  }
+</style>

@@ -1,0 +1,611 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="asset-page">
+  <div class="asset-shell">
+
+    <!-- Header -->
+    <div class="asset-header-card">
+      <div class="asset-header-top">
+        <button type="button" onclick="window.history.back()" class="back-btn" title="Go Back">
+          <span class="back-icon">←</span>
+          <span>Back</span>
+        </button>
+
+        <div class="asset-title-wrap">
+          <div class="asset-badge">Church Asset</div>
+          <h2 class="asset-title">Asset Details</h2>
+        </div>
+
+        <div class="asset-menu-wrap">
+          {% include 'accounts/partials/menu_button_partial.html' %}
+        </div>
+      </div>
+
+      {% if church_asset.id %}
+      <div class="asset-actions">
+        <a href="{% url 'update_church_asset' church_asset.id %}" class="action-btn action-edit" title="Update Asset">
+          <span>✏️</span>
+          <span>Edit</span>
+        </a>
+
+        <a href="{% url 'delete_church_asset' church_asset.id %}"
+           class="action-btn action-delete"
+           onclick="return confirm('Are you sure you want to delete this asset?');"
+           title="Delete Asset">
+          <span>🗑️</span>
+          <span>Delete</span>
+        </a>
+
+        <a href="{% url 'upload_additional_church_asset_media' church_asset.id %}" class="action-btn action-media" title="Upload Media">
+          <span>📤</span>
+          <span>Upload Media</span>
+        </a>
+
+        <a href="{% url 'church_assets_list' %}" class="action-btn action-list" title="All Assets">
+          <span>📋</span>
+          <span>All Assets</span>
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Details -->
+    <div class="asset-card">
+      <div class="card-head">
+        <h3>Asset Information</h3>
+        <p>View all recorded details of this church asset.</p>
+      </div>
+
+      <div class="details-list">
+        {% for field, value in asset_details.items %}
+          <div class="detail-item">
+            <div class="detail-label">{{ field }}</div>
+            <div class="detail-value">{{ value }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Media -->
+    <div class="asset-card">
+      <div class="card-head">
+        <h3>Asset Media</h3>
+        <p>Photos and other uploaded visuals for this asset.</p>
+      </div>
+
+      <div class="media-gallery">
+        {% for media in asset_media %}
+          <div class="media-card">
+            <img src="{{ media.image.url }}" class="preview-image" data-index="{{ forloop.counter0 }}" alt="Asset Image">
+          </div>
+        {% empty %}
+          <div class="empty-media">
+            No media available for this asset.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Fullscreen Viewer -->
+<div id="fullscreen-viewer" class="fullscreen-hidden">
+  <button type="button" class="close-btn" onclick="closeFullscreen()">✕</button>
+  <button type="button" class="nav-btn prev-btn" onclick="prevImage()">❮</button>
+  <img id="fullscreen-image" src="" alt="Fullscreen Image">
+  <button type="button" class="nav-btn next-btn" onclick="nextImage()">❯</button>
+</div>
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --card:#ffffff;
+    --soft:#f8fafc;
+
+    --blue:#2563eb;
+    --blue-soft:#eff6ff;
+
+    --green:#16a34a;
+    --green-soft:#ecfdf5;
+
+    --amber:#d97706;
+    --amber-soft:#fff7ed;
+
+    --red:#dc2626;
+    --red-soft:#fef2f2;
+
+    --purple:#7c3aed;
+    --purple-soft:#f3e8ff;
+
+    --shadow:0 12px 30px rgba(15,23,42,.06);
+    --radius-xl:24px;
+    --radius-lg:18px;
+    --radius-md:14px;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  .asset-page{
+    width:100%;
+    padding:16px 14px 28px;
+  }
+
+  .asset-shell{
+    max-width:1100px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+
+  .asset-header-card,
+  .asset-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius-xl);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .asset-header-card{
+    padding:18px;
+  }
+
+  .asset-header-top{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:12px;
+  }
+
+  .back-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 14px;
+    border:none;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+
+  .back-btn:hover{
+    transform:translateY(-1px);
+    opacity:.96;
+  }
+
+  .back-icon{
+    font-size:16px;
+    line-height:1;
+  }
+
+  .asset-title-wrap{
+    min-width:0;
+    text-align:center;
+  }
+
+  .asset-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+
+  .asset-title{
+    margin:0;
+    font-size:clamp(1.2rem, 2.6vw, 1.9rem);
+    font-weight:900;
+    line-height:1.15;
+    color:var(--ink);
+    word-break:break-word;
+  }
+
+  .asset-menu-wrap{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+  }
+
+  .asset-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:16px;
+    justify-content:center;
+  }
+
+  .action-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 14px;
+    border-radius:14px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:900;
+    transition:transform .15s ease, opacity .15s ease;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .action-btn:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+    opacity:.96;
+  }
+
+  .action-edit{
+    background:var(--amber-soft);
+    color:#9a3412;
+    border-color:#fed7aa;
+  }
+
+  .action-delete{
+    background:var(--red-soft);
+    color:#b91c1c;
+    border-color:#fecaca;
+  }
+
+  .action-media{
+    background:var(--purple-soft);
+    color:var(--purple);
+    border-color:#ddd6fe;
+  }
+
+  .action-list{
+    background:var(--blue-soft);
+    color:var(--blue);
+    border-color:#bfdbfe;
+  }
+
+  .card-head{
+    padding:18px 18px 12px;
+    border-bottom:1px solid var(--line);
+  }
+
+  .card-head h3{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .card-head p{
+    margin:6px 0 0;
+    color:var(--mut);
+    font-size:13px;
+    line-height:1.6;
+  }
+
+  .details-list{
+    padding:8px 18px 18px;
+  }
+
+  .detail-item{
+    display:grid;
+    grid-template-columns:minmax(180px, 240px) 1fr;
+    gap:14px;
+    align-items:start;
+    padding:14px 0;
+    border-bottom:1px solid #edf2f7;
+  }
+
+  .detail-item:last-child{
+    border-bottom:none;
+  }
+
+  .detail-label{
+    color:#334155;
+    font-size:13px;
+    font-weight:900;
+    line-height:1.5;
+  }
+
+  .detail-value{
+    color:var(--blue);
+    font-size:14px;
+    font-weight:800;
+    line-height:1.7;
+    text-align:right;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+  }
+
+  .media-gallery{
+    padding:18px;
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:14px;
+  }
+
+  .media-card{
+    background:var(--soft);
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+  }
+
+  .preview-image{
+    width:100%;
+    aspect-ratio:1 / 1;
+    object-fit:cover;
+    display:block;
+    cursor:pointer;
+    transition:transform .2s ease, opacity .2s ease;
+  }
+
+  .preview-image:hover{
+    transform:scale(1.03);
+    opacity:.98;
+  }
+
+  .empty-media{
+    grid-column:1 / -1;
+    padding:20px;
+    text-align:center;
+    border:1px dashed #cbd5e1;
+    border-radius:16px;
+    color:var(--mut);
+    font-size:14px;
+    font-style:italic;
+    background:#fff;
+  }
+
+  .fullscreen-hidden{
+    display:none;
+  }
+
+  #fullscreen-viewer{
+    position:fixed;
+    inset:0;
+    width:100vw;
+    height:100vh;
+    background:rgba(2,6,23,.92);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:2000;
+  }
+
+  #fullscreen-image{
+    max-width:90vw;
+    max-height:84vh;
+    border-radius:16px;
+    object-fit:contain;
+    box-shadow:0 20px 40px rgba(0,0,0,.35);
+  }
+
+  .close-btn,
+  .nav-btn{
+    position:absolute;
+    border:none;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(6px);
+  }
+
+  .close-btn{
+    top:20px;
+    right:20px;
+    width:44px;
+    height:44px;
+    border-radius:999px;
+    font-size:20px;
+  }
+
+  .nav-btn{
+    top:50%;
+    transform:translateY(-50%);
+    width:48px;
+    height:48px;
+    border-radius:999px;
+    font-size:28px;
+  }
+
+  .prev-btn{
+    left:18px;
+  }
+
+  .next-btn{
+    right:18px;
+  }
+
+  @media (max-width: 900px){
+    .media-gallery{
+      grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 768px){
+    .asset-page{
+      padding:10px 10px 22px;
+    }
+
+    .asset-shell{
+      gap:12px;
+    }
+
+    .asset-header-card,
+    .asset-card{
+      border-radius:20px;
+    }
+
+    .asset-header-card{
+      padding:14px;
+    }
+
+    .asset-header-top{
+      grid-template-columns:1fr;
+      justify-items:center;
+      text-align:center;
+    }
+
+    .asset-menu-wrap{
+      width:100%;
+      justify-content:center;
+    }
+
+    .asset-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .action-btn{
+      width:100%;
+      min-height:44px;
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:13px;
+    }
+
+    .card-head{
+      padding:16px 14px 10px;
+    }
+
+    .details-list{
+      padding:6px 14px 14px;
+    }
+
+    .detail-item{
+      grid-template-columns:1fr;
+      gap:6px;
+      padding:12px 0;
+    }
+
+    .detail-value{
+      text-align:left;
+      font-size:14px;
+    }
+
+    .media-gallery{
+      padding:14px;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .close-btn{
+      top:14px;
+      right:14px;
+      width:40px;
+      height:40px;
+      font-size:18px;
+    }
+
+    .nav-btn{
+      width:42px;
+      height:42px;
+      font-size:24px;
+    }
+
+    .prev-btn{
+      left:10px;
+    }
+
+    .next-btn{
+      right:10px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .asset-actions{
+      grid-template-columns:1fr;
+    }
+
+    .asset-badge{
+      font-size:10px;
+    }
+
+    .asset-title{
+      font-size:1.35rem;
+    }
+
+    .card-head h3{
+      font-size:15px;
+    }
+
+    .card-head p{
+      font-size:12.5px;
+    }
+  }
+</style>
+
+<script>
+  let currentIndex = 0;
+  let images = [];
+
+  document.addEventListener("DOMContentLoaded", function () {
+    images = document.querySelectorAll(".preview-image");
+
+    images.forEach((img, index) => {
+      img.addEventListener("click", function () {
+        openFullscreen(index);
+      });
+    });
+
+    document.addEventListener("keydown", function (event) {
+      const viewer = document.getElementById("fullscreen-viewer");
+      if (!viewer || viewer.style.display !== "flex") return;
+
+      if (event.key === "ArrowRight") {
+        nextImage();
+      } else if (event.key === "ArrowLeft") {
+        prevImage();
+      } else if (event.key === "Escape") {
+        closeFullscreen();
+      }
+    });
+  });
+
+  function openFullscreen(index) {
+    if (!images.length) return;
+    currentIndex = index;
+    document.getElementById("fullscreen-image").src = images[index].src;
+    document.getElementById("fullscreen-viewer").style.display = "flex";
+  }
+
+  function closeFullscreen() {
+    document.getElementById("fullscreen-viewer").style.display = "none";
+  }
+
+  function nextImage() {
+    if (!images.length) return;
+    currentIndex = (currentIndex + 1) % images.length;
+    document.getElementById("fullscreen-image").src = images[currentIndex].src;
+  }
+
+  function prevImage() {
+    if (!images.length) return;
+    currentIndex = (currentIndex - 1 + images.length) % images.length;
+    document.getElementById("fullscreen-image").src = images[currentIndex].src;
+  }
+</script>
+{% endblock %}

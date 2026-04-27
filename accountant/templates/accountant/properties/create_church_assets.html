@@ -1,0 +1,494 @@
+{% extends 'accountant_base.html' %}
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.10);
+    --line-soft:rgba(15,23,42,.06);
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --green:#16a34a;
+    --green2:#166534;
+    --red:#ef4444;
+    --red2:#b91c1c;
+    --shadow:0 16px 36px rgba(2,8,23,.08);
+  }
+
+  .asset-page{
+    max-width:920px;
+    margin:14px auto 28px;
+    padding:0 14px;
+    color:var(--ink);
+  }
+
+  /* ONE MAIN SHELL */
+  .asset-shell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .asset-shell::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:5px;
+    background:linear-gradient(90deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    z-index:1;
+  }
+
+  .asset-section{
+    position:relative;
+    padding:18px 20px;
+    background:transparent;
+  }
+
+  .asset-section + .asset-section{
+    border-top:1px solid var(--line-soft);
+  }
+
+  /* HEADER */
+  .asset-head{
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.10), transparent 24%),
+      linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    color:#fff;
+    padding-top:20px;
+  }
+
+  .asset-head *{
+    color:inherit;
+  }
+
+  .asset-head-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .asset-title{
+    margin:0;
+    font-size:1.35rem;
+    font-weight:900;
+    line-height:1.2;
+    color:#fff !important;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .asset-sub{
+    margin:8px 0 0;
+    font-size:14px;
+    line-height:1.6;
+    color:rgba(255,255,255,.86) !important;
+    max-width:620px;
+  }
+
+  .skip-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 16px;
+    border-radius:999px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    white-space:nowrap;
+    transition:transform .14s ease, background .14s ease;
+  }
+
+  .skip-button:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.16);
+  }
+
+  .section-label{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--mut);
+    margin-bottom:12px;
+  }
+
+  /* MESSAGES */
+  .message-list{
+    display:grid;
+    gap:10px;
+  }
+
+  .status-message{
+    padding:12px 14px;
+    border-radius:14px;
+    font-size:13px;
+    font-weight:800;
+    border:1px solid transparent;
+  }
+
+  .status-message.success{
+    background:rgba(34,197,94,.10);
+    border-color:rgba(34,197,94,.16);
+    color:var(--green2);
+  }
+
+  .status-message.error{
+    background:rgba(239,68,68,.08);
+    border-color:rgba(239,68,68,.14);
+    color:var(--red2);
+  }
+
+  /* FORM AREA */
+  .asset-form{
+    display:block;
+  }
+
+  .asset-list{
+    display:grid;
+    gap:0;
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+    background:#fff;
+  }
+
+  .asset-item{
+    padding:16px;
+    background:#fff;
+  }
+
+  .asset-item + .asset-item{
+    border-top:1px solid var(--line-soft);
+  }
+
+  .asset-item-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+
+  .asset-item-title{
+    margin:0;
+    font-size:15px;
+    font-weight:900;
+    color:#1d4ed8;
+  }
+
+  .asset-item-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:6px 10px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .field-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:14px 16px;
+  }
+
+  .field-box.full{
+    grid-column:1 / -1;
+  }
+
+  .field-label{
+    display:block;
+    margin-bottom:6px;
+    font-size:12px;
+    font-weight:900;
+    color:var(--mut);
+    letter-spacing:.02em;
+  }
+
+  .asset-form input,
+  .asset-form select,
+  .asset-form textarea{
+    width:100%;
+    min-height:44px;
+    padding:11px 14px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#fff;
+    font-size:14px;
+    color:var(--ink);
+    outline:none;
+    box-shadow:none;
+    box-sizing:border-box;
+    transition:border-color .18s ease, box-shadow .18s ease;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+
+  .asset-form input:focus,
+  .asset-form select:focus,
+  .asset-form textarea:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  .asset-form textarea{
+    min-height:88px;
+    resize:vertical;
+  }
+
+  .field-error{
+    margin-top:6px;
+    padding:8px 10px;
+    border-radius:12px;
+    background:rgba(239,68,68,.08);
+    border:1px solid rgba(239,68,68,.14);
+    color:var(--red2);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .non-field-errors{
+    margin:0 0 12px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:rgba(239,68,68,.08);
+    border:1px solid rgba(239,68,68,.14);
+    color:var(--red2);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  /* ACTIONS */
+  .asset-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+
+  .asset-btn{
+    flex:1 1 220px;
+    min-height:46px;
+    padding:12px 16px;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:900;
+    border:1px solid transparent;
+    cursor:pointer;
+    text-align:center;
+    transition:transform .14s ease, opacity .14s ease, background .14s ease;
+  }
+
+  .asset-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+  }
+
+  .asset-btn-secondary{
+    background:#f0fdf4;
+    color:#166534;
+    border-color:#bbf7d0;
+  }
+
+  .asset-btn-primary{
+    background:linear-gradient(135deg, var(--blue), var(--blue2));
+    color:#fff;
+  }
+
+  body{
+    overflow-x:hidden;
+    background:transparent;
+  }
+
+  @media (max-width: 768px){
+    .asset-page{
+      padding:0 10px;
+      margin-top:10px;
+    }
+
+    .asset-shell{
+      border-radius:18px;
+    }
+
+    .asset-section{
+      padding:14px;
+    }
+
+    .field-grid{
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .skip-button{
+      width:100%;
+    }
+
+    .asset-actions{
+      flex-direction:column;
+    }
+
+    .asset-btn{
+      width:100%;
+      flex:1 1 auto;
+    }
+  }
+</style>
+
+<div class="asset-page">
+  <div class="asset-shell">
+
+    <section class="asset-section asset-head">
+      <div class="asset-head-row">
+        <div>
+          <h2 class="asset-title">🏛️ Add Church Assets</h2>
+          <p class="asset-sub">
+            Add one or more church assets in a clean form. Use “Add More” to insert another asset before saving.
+          </p>
+        </div>
+
+        <a href="{% url 'accountant_church_assets_list' %}" class="skip-button">
+          ⏭️ Skip This Step
+        </a>
+      </div>
+    </section>
+
+    {% if messages %}
+      <section class="asset-section">
+        <div class="section-label">Messages</div>
+        <div class="message-list">
+          {% for message in messages %}
+            <div class="status-message {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="asset-section">
+      <div class="section-label">Assets Form</div>
+
+      <form method="POST" class="asset-form">
+        {% csrf_token %}
+        {{ formset.management_form }}
+
+        <div id="formset-container" class="asset-list">
+          {% for form in formset %}
+            <div class="asset-item">
+              {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+              {% endfor %}
+
+              <div class="asset-item-head">
+                <h3 class="asset-item-title">Asset {{ forloop.counter }}</h3>
+                <span class="asset-item-badge">Entry {{ forloop.counter }}</span>
+              </div>
+
+              {% if form.non_field_errors %}
+                <div class="non-field-errors">
+                  {{ form.non_field_errors|join:', ' }}
+                </div>
+              {% endif %}
+
+              <div class="field-grid">
+                {% for field in form.visible_fields %}
+                  <div class="field-box {% if field.field.widget.input_type == 'textarea' %}full{% endif %}">
+                    <label class="field-label">{{ field.label }}</label>
+                    {{ field }}
+
+                    {% if field.errors %}
+                      <div class="field-error">
+                        {{ field.errors|join:', ' }}
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="asset-actions">
+          <button type="button" id="add-more-button" class="asset-btn asset-btn-secondary">
+            ➕ Add More
+          </button>
+          <button type="submit" class="asset-btn asset-btn-primary">
+            💾 Save Assets
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const addMoreButton = document.getElementById('add-more-button');
+    const formsetContainer = document.getElementById('formset-container');
+    const totalFormsInput = document.getElementById('id_form-TOTAL_FORMS');
+
+    if (!addMoreButton || !formsetContainer || !totalFormsInput) return;
+
+    let totalForms = parseInt(totalFormsInput.value, 10) || 0;
+
+    addMoreButton.addEventListener('click', () => {
+      const tpl = document.querySelector('template.empty-form');
+      if (!tpl) return;
+
+      const newItem = document.createElement('div');
+      newItem.className = 'asset-item';
+      newItem.innerHTML = tpl.innerHTML.replace(/__prefix__/g, totalForms);
+
+      formsetContainer.appendChild(newItem);
+      totalForms += 1;
+      totalFormsInput.value = totalForms;
+
+      newItem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+
+<template class="empty-form">
+  <div class="asset-item-head">
+    <h3 class="asset-item-title">Asset __prefix__</h3>
+    <span class="asset-item-badge">New Entry</span>
+  </div>
+
+  <div class="field-grid">
+    {% for field in formset.empty_form.visible_fields %}
+      <div class="field-box {% if field.field.widget.input_type == 'textarea' %}full{% endif %}">
+        <label class="field-label">{{ field.label }}</label>
+        {{ field }}
+      </div>
+    {% endfor %}
+  </div>
+
+  {% for hidden in formset.empty_form.hidden_fields %}
+    {{ hidden }}
+  {% endfor %}
+</template>
+
+{% endblock %}

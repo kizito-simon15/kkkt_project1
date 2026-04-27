@@ -1,0 +1,675 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e5e7eb;
+    --soft: #f8fafc;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --green: #16a34a;
+    --green-dark: #15803d;
+    --red: #dc2626;
+    --orange: #f59e0b;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  .married-page {
+    width: 100%;
+    max-width: 1120px;
+    margin: 22px auto;
+    padding: 0 14px 28px;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+  }
+
+  .quick-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .quick-left,
+  .quick-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .top-btn {
+    min-height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 10px 15px;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 850;
+    transition: 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .top-btn i {
+    font-size: 15px;
+  }
+
+  .home-btn {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: var(--blue-dark);
+  }
+
+  .add-btn {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+
+  .top-btn:hover {
+    transform: translateY(-1px);
+    text-decoration: none;
+    filter: brightness(0.98);
+  }
+
+  .sort-wrap {
+    min-height: 43px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 13px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+  }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .back-btn {
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    border: 1px solid #dbeafe;
+    border-radius: 13px;
+    background: #eff6ff;
+    color: var(--blue-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .back-btn:hover {
+    background: #dbeafe;
+    transform: translateX(-1px);
+  }
+
+  .title-block {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .page-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(22px, 4vw, 29px);
+    font-weight: 950;
+    line-height: 1.2;
+  }
+
+  .page-subtitle {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .stat-card {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+  }
+
+  .stat-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .stat-card.total .stat-icon {
+    background: #eff6ff;
+    color: var(--blue-dark);
+  }
+
+  .stat-card.active .stat-icon {
+    background: #f0fdf4;
+    color: var(--green-dark);
+  }
+
+  .stat-card.filter .stat-icon {
+    background: #fffbeb;
+    color: #b45309;
+  }
+
+  .stat-info {
+    min-width: 0;
+  }
+
+  .stat-label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+
+  .stat-value {
+    display: block;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 950;
+    line-height: 1.2;
+  }
+
+  .filters-card {
+    margin-bottom: 18px;
+    padding: 15px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--soft);
+  }
+
+  .filters-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .filters-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  .filters-title i {
+    color: var(--blue-dark);
+    margin-right: 6px;
+  }
+
+  .clear-btn {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 850;
+    cursor: pointer;
+    transition: 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .clear-btn:hover {
+    background: #e2e8f0;
+    color: var(--ink);
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .filter-group {
+    min-width: 0;
+  }
+
+  .filter-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 850;
+  }
+
+  .filter-group label i {
+    color: var(--blue-dark);
+    margin-right: 5px;
+  }
+
+  .filter-input,
+  .filter-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 13px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 650;
+    outline: none;
+    transition: 0.2s ease;
+  }
+
+  .filter-input::placeholder {
+    color: #94a3b8;
+  }
+
+  .filter-input:focus,
+  .filter-select:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+  }
+
+  .list-section {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .married-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .empty-results {
+    display: none;
+    margin: 16px auto 0;
+    padding: 16px;
+    border-radius: 15px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 850;
+  }
+
+  .empty-results i {
+    margin-right: 6px;
+  }
+
+  @media (max-width: 900px) {
+    .stats-row {
+      grid-template-columns: 1fr;
+    }
+
+    .filters-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .married-page {
+      margin: 16px auto;
+      padding: 0 8px 24px;
+    }
+
+    .quick-actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .quick-left,
+    .quick-right {
+      width: 100%;
+    }
+
+    .top-btn,
+    .sort-wrap {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .page-header {
+      align-items: flex-start;
+    }
+
+    .page-title {
+      font-size: 21px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+    }
+
+    .stat-card {
+      min-height: 66px;
+      padding: 12px;
+      border-radius: 15px;
+    }
+
+    .stat-icon {
+      width: 39px;
+      height: 39px;
+      flex-basis: 39px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+    }
+
+    .filters-card {
+      padding: 12px;
+      border-radius: 16px;
+    }
+
+    .filters-head {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .clear-btn {
+      width: 100%;
+      min-height: 42px;
+    }
+
+    .filters-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .married-page {
+      padding: 0 5px 22px;
+    }
+
+    .page-title {
+      font-size: 20px;
+    }
+
+    .filter-input,
+    .filter-select {
+      font-size: 13px;
+    }
+  }
+</style>
+
+<div class="married-page">
+
+  <div class="quick-actions">
+    <div class="quick-left">
+      <a class="top-btn home-btn" href="{% url 'sacraments_home' %}" title="Go to Sacraments Home">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+
+      <a class="top-btn add-btn" href="{% url 'create_marriage' %}" title="Add New Marriage">
+        <i class="fa-solid fa-ring"></i>
+        <span>Add Marriage</span>
+      </a>
+    </div>
+
+    <div class="quick-right">
+      <div class="sort-wrap">
+        {% include 'sacraments/marriages/partials/_marriage_list_sorting.html' %}
+      </div>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <button class="back-btn" type="button" onclick="window.history.back()" aria-label="Back">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+
+    <div class="title-block">
+      <h2 class="page-title">Married Members</h2>
+      <p class="page-subtitle">
+        Angalia, tafuta, na chuja wanandoa kwa mpangilio mzuri.
+      </p>
+    </div>
+
+    <div>
+      {% include 'accounts/partials/menu_button_partial.html' %}
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card total">
+      <span class="stat-icon">
+        <i class="fa-solid fa-heart"></i>
+      </span>
+      <span class="stat-info">
+        <span class="stat-label">Total Marriages</span>
+        <span id="totalMarriages" class="stat-value">{{ married_males|length }}</span>
+      </span>
+    </div>
+
+    <div class="stat-card active">
+      <span class="stat-icon">
+        <i class="fa-solid fa-user-check"></i>
+      </span>
+      <span class="stat-info">
+        <span class="stat-label">Visible Records</span>
+        <span id="visibleMarriages" class="stat-value">{{ married_males|length }}</span>
+      </span>
+    </div>
+
+    <div class="stat-card filter">
+      <span class="stat-icon">
+        <i class="fa-solid fa-filter"></i>
+      </span>
+      <span class="stat-info">
+        <span class="stat-label">Filter Status</span>
+        <span id="filterStatusText" class="stat-value">All</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="filters-card">
+    <div class="filters-head">
+      <h3 class="filters-title">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        Filter Marriages
+      </h3>
+
+      <button type="button" class="clear-btn" onclick="clearMarriageFilters()">
+        <i class="fa-solid fa-rotate-left"></i>
+        Clear
+      </button>
+    </div>
+
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label for="searchName">
+          <i class="fa-solid fa-user"></i>
+          Search by Name
+        </label>
+        <input type="text" id="searchName" class="filter-input" placeholder="Type name...">
+      </div>
+
+      <div class="filter-group">
+        <label for="statusFilter">
+          <i class="fa-solid fa-toggle-on"></i>
+          Filter by Status
+        </label>
+        <select id="statusFilter" class="filter-select">
+          <option value="all">All</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="fromDate">
+          <i class="fa-solid fa-calendar-day"></i>
+          From Date
+        </label>
+        <input type="date" id="fromDate" class="filter-input">
+      </div>
+
+      <div class="filter-group">
+        <label for="toDate">
+          <i class="fa-solid fa-calendar-check"></i>
+          To Date
+        </label>
+        <input type="date" id="toDate" class="filter-input">
+      </div>
+    </div>
+  </div>
+
+  <div class="list-section">
+    <ul id="marriedMalesList" class="married-list">
+      {% for male in married_males %}
+        {% include 'sacraments/marriages/partials/_married_male_item.html' with male=male %}
+      {% endfor %}
+    </ul>
+
+    <div id="emptyMarriageResults" class="empty-results">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      No married members match the current filters.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function getInputValue(id) {
+    const element = document.getElementById(id);
+    return element ? element.value : "";
+  }
+
+  function setText(id, value) {
+    const element = document.getElementById(id);
+    if (element) {
+      element.textContent = value;
+    }
+  }
+
+  function filterMarriedMales() {
+    const nameFilter = getInputValue("searchName").toLowerCase().trim();
+    const statusFilter = getInputValue("statusFilter");
+    const fromDate = getInputValue("fromDate");
+    const toDate = getInputValue("toDate");
+
+    const males = document.querySelectorAll(".married-male-item");
+    const emptyMessage = document.getElementById("emptyMarriageResults");
+
+    let totalCount = 0;
+
+    males.forEach(function (male) {
+      const name = (male.getAttribute("data-name") || "").toLowerCase();
+      const status = male.getAttribute("data-status") || "";
+      const marriageDate = male.getAttribute("data-marriage-date") || "";
+
+      const showByName = name.includes(nameFilter);
+      const showByStatus = statusFilter === "all" || status === statusFilter;
+
+      let showByDate = true;
+
+      if (fromDate || toDate) {
+        if (marriageDate) {
+          const marriageTimestamp = new Date(marriageDate).getTime();
+          const fromTimestamp = fromDate ? new Date(fromDate).getTime() : null;
+          const toTimestamp = toDate ? new Date(toDate).getTime() : null;
+
+          showByDate =
+            (!fromTimestamp || marriageTimestamp >= fromTimestamp) &&
+            (!toTimestamp || marriageTimestamp <= toTimestamp);
+        } else {
+          showByDate = false;
+        }
+      }
+
+      const shouldShow = showByName && showByStatus && showByDate;
+
+      male.style.display = shouldShow ? "flex" : "none";
+
+      if (shouldShow) {
+        totalCount++;
+      }
+    });
+
+    setText("totalMarriages", totalCount);
+    setText("visibleMarriages", totalCount);
+    setText("filterStatusText", statusFilter === "all" ? "All" : statusFilter);
+
+    if (emptyMessage) {
+      emptyMessage.style.display = totalCount === 0 ? "block" : "none";
+    }
+  }
+
+  function clearMarriageFilters() {
+    const searchName = document.getElementById("searchName");
+    const statusFilter = document.getElementById("statusFilter");
+    const fromDate = document.getElementById("fromDate");
+    const toDate = document.getElementById("toDate");
+
+    if (searchName) searchName.value = "";
+    if (statusFilter) statusFilter.value = "all";
+    if (fromDate) fromDate.value = "";
+    if (toDate) toDate.value = "";
+
+    filterMarriedMales();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const searchName = document.getElementById("searchName");
+    const statusFilter = document.getElementById("statusFilter");
+    const fromDate = document.getElementById("fromDate");
+    const toDate = document.getElementById("toDate");
+
+    if (searchName) searchName.addEventListener("input", filterMarriedMales);
+    if (statusFilter) statusFilter.addEventListener("change", filterMarriedMales);
+    if (fromDate) fromDate.addEventListener("change", filterMarriedMales);
+    if (toDate) toDate.addEventListener("change", filterMarriedMales);
+
+    filterMarriedMales();
+  });
+</script>
+{% endblock %}

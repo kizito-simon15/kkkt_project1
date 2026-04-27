@@ -1,0 +1,388 @@
+{% extends 'accountant_base.html' %}
+{% block content %}
+
+<!-- Bootstrap Icons (toa kama tayari zipo kwenye base) -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.10);
+    --line-soft:rgba(15,23,42,.06);
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --blue3:#0f172a;
+    --green:#16a34a;
+    --green2:#15803d;
+    --red:#dc2626;
+    --shadow:0 16px 36px rgba(2,8,23,.08);
+  }
+
+  .ca-form-page{
+    width:100%;
+    max-width:760px;
+    margin:14px auto 28px;
+    padding:0 12px;
+    color:var(--ink);
+  }
+
+  /* ONE MAIN SHELL */
+  .ca-form-shell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .ca-form-shell::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:5px;
+    background:linear-gradient(90deg, var(--blue3) 0%, var(--blue) 55%, #60a5fa 100%);
+    z-index:1;
+  }
+
+  .ca-section{
+    position:relative;
+    padding:18px 20px;
+    background:transparent;
+  }
+
+  .ca-section + .ca-section{
+    border-top:1px solid var(--line-soft);
+  }
+
+  /* HEADER */
+  .ca-head{
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.10), transparent 24%),
+      linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    color:#fff;
+    padding-top:20px;
+  }
+
+  .ca-head *{
+    color:inherit;
+  }
+
+  .ca-head-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .ca-title-wrap{
+    min-width:0;
+  }
+
+  .ca-form-title{
+    margin:0;
+    font-size:1.3rem;
+    font-weight:900;
+    line-height:1.2;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#fff !important;
+  }
+
+  .ca-form-icon{
+    width:36px;
+    height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.18);
+    flex:0 0 auto;
+  }
+
+  .ca-form-sub{
+    margin:8px 0 0;
+    color:rgba(255,255,255,.84) !important;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  .ca-top-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .ca-top-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 16px;
+    border-radius:999px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    white-space:nowrap;
+    transition:transform .14s ease, background .14s ease;
+  }
+
+  .ca-top-link:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.16);
+  }
+
+  .ca-section-label{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--mut);
+    margin-bottom:12px;
+  }
+
+  /* FORM */
+  .ca-form{
+    display:block;
+  }
+
+  .ca-form-grid{
+    display:grid;
+    gap:14px;
+  }
+
+  .ca-field{
+    text-align:left;
+  }
+
+  .ca-label{
+    display:block;
+    font-size:12px;
+    font-weight:900;
+    color:#475569;
+    margin-bottom:6px;
+    letter-spacing:.02em;
+  }
+
+  .ca-control :is(input, select, textarea){
+    width:100% !important;
+    max-width:100% !important;
+    min-height:44px;
+    padding:12px 14px !important;
+    border-radius:14px !important;
+    border:1px solid rgba(15,23,42,.14) !important;
+    background:#fff !important;
+    color:#0f172a !important;
+    font-size:14px !important;
+    font-weight:700 !important;
+    outline:none !important;
+    box-shadow:none !important;
+    box-sizing:border-box !important;
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .ca-control textarea{
+    min-height:96px;
+    resize:vertical;
+  }
+
+  .ca-control :is(input, select, textarea):focus{
+    border-color:rgba(37,99,235,.55) !important;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12) !important;
+  }
+
+  .ca-control input[type="date"]{
+    text-align:center;
+  }
+
+  .ca-help{
+    display:block;
+    margin-top:6px;
+    font-size:12px;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .ca-error{
+    margin-top:6px;
+    font-size:12px;
+    font-weight:800;
+    color:#b91c1c;
+    background:rgba(239,68,68,.08);
+    border:1px solid rgba(239,68,68,.14);
+    padding:8px 10px;
+    border-radius:12px;
+  }
+
+  .ca-non-field-errors{
+    margin-bottom:12px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:rgba(239,68,68,.08);
+    border:1px solid rgba(239,68,68,.14);
+    color:#b91c1c;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  /* ACTIONS */
+  .ca-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+
+  .ca-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:11px 16px;
+    border-radius:14px;
+    text-decoration:none;
+    font-weight:900;
+    font-size:13px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .14s ease, opacity .14s ease, background .14s ease;
+    white-space:nowrap;
+  }
+
+  .ca-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+  }
+
+  .ca-btn-primary{
+    background:linear-gradient(135deg, var(--green), var(--green2));
+    color:#fff;
+  }
+
+  .ca-btn-ghost{
+    background:#fff;
+    color:var(--red);
+    border-color:rgba(220,38,38,.16);
+  }
+
+  /* SAFETY */
+  .ca-form-page,
+  .ca-form-shell,
+  .ca-form,
+  .ca-form *{
+    max-width:100%;
+  }
+
+  @media (max-width: 480px){
+    .ca-form-page{
+      padding:0 10px 22px;
+    }
+
+    .ca-section{
+      padding:14px;
+    }
+
+    .ca-actions,
+    .ca-top-actions{
+      justify-content:stretch;
+    }
+
+    .ca-btn,
+    .ca-top-link{
+      width:100%;
+    }
+  }
+</style>
+
+<div class="ca-form-page">
+  <div class="ca-form-shell">
+
+    <section class="ca-section ca-head">
+      <div class="ca-head-row">
+        <div class="ca-title-wrap">
+          <h2 class="ca-form-title">
+            <span class="ca-form-icon">✏️</span>
+            Update Church Asset
+          </h2>
+          <p class="ca-form-sub">Edit the asset details below and save your changes.</p>
+        </div>
+
+        <div class="ca-top-actions">
+          <a href="{% url 'accountant_church_assets_list' %}" class="ca-top-link">
+            <i class="bi bi-arrow-left-circle"></i>
+            Back to Assets
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ca-section">
+      <div class="ca-section-label">Asset Form</div>
+
+      <form method="post" class="ca-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="ca-non-field-errors">
+            {{ form.non_field_errors|join:", " }}
+          </div>
+        {% endif %}
+
+        <div class="ca-form-grid">
+          {% for field in form %}
+            <div class="ca-field">
+              <label class="ca-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+              <div class="ca-control">
+                {{ field }}
+              </div>
+
+              {% if field.help_text %}
+                <small class="ca-help">{{ field.help_text }}</small>
+              {% endif %}
+
+              {% if field.errors %}
+                <div class="ca-error">
+                  {{ field.errors|join:", " }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="ca-actions">
+          <button type="submit" class="ca-btn ca-btn-primary">
+            <i class="bi bi-check2-circle"></i>
+            Update Asset
+          </button>
+
+          <a href="{% url 'accountant_church_assets_list' %}" class="ca-btn ca-btn-ghost">
+            <i class="bi bi-x-circle"></i>
+            Cancel
+          </a>
+        </div>
+      </form>
+    </section>
+
+  </div>
+</div>
+
+{% endblock %}

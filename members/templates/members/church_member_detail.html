@@ -1,0 +1,554 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="member-profile-page">
+    <div class="member-profile-shell">
+
+        <!-- Header -->
+        <div class="member-topbar">
+            <button onclick="window.history.back()" class="back-btn" aria-label="Go back">
+                <span class="emoji">⬅️</span>
+            </button>
+
+            <h2 class="member-page-title">{{ church_member.full_name }}</h2>
+
+            {% include 'accounts/partials/menu_button_partial.html' %}
+        </div>
+
+        <!-- Hero Card -->
+        <div class="member-hero-card">
+            <div class="member-hero-left">
+                <div class="profile-picture-wrap">
+                    <a href="{% url 'upload_passport' church_member.pk %}" title="Click to upload or update passport">
+                        <img
+                            id="member-passport-{{ church_member.pk }}"
+                            alt="Profile Picture"
+                            class="profile-picture"
+                            style="display: none;"
+                            data-passport-url="{% if church_member.passport %}{{ church_member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
+                        >
+                    </a>
+                </div>
+
+                <div class="member-hero-text">
+                    <h1 class="member-full-name">{{ church_member.full_name }}</h1>
+
+                    <p class="member-status
+                        {% if church_member.status == 'Active' %}status-active
+                        {% elif church_member.status == 'Pending' %}status-pending
+                        {% else %}status-inactive{% endif %}">
+                        {% if church_member.status == "Active" %}
+                            ✅ Active Member
+                        {% elif church_member.status == "Pending" %}
+                            ⏳ Pending Member
+                        {% else %}
+                            ❌ Inactive Member
+                        {% endif %}
+                    </p>
+
+                    <p class="member-subtitle">
+                        Member profile details and uploaded documents.
+                    </p>
+                </div>
+            </div>
+
+            <div class="member-hero-actions">
+                <a href="{% url 'update_church_member' church_member.pk %}" class="action-btn edit-btn">
+                    ✏️ Edit
+                </a>
+                <a href="{% url 'delete_church_member' church_member.pk %}" class="action-btn delete-btn"
+                   onclick="return confirm('Are you sure you want to delete this member?');">
+                    🗑️ Delete
+                </a>
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="details-card">
+            <div class="section-head">
+                <h3>Member Details</h3>
+            </div>
+
+            <div class="details-table-wrap">
+                <table class="details-table">
+                    <tbody>
+                        {% for field, value in details.items %}
+                        <tr>
+                            <td class="field-name">
+                                {% if field|lower == 'address' or field|lower == 'anuani' or field|lower == 'mtaa' %}
+                                    Street
+                                {% else %}
+                                    {{ field }}
+                                {% endif %}
+                            </td>
+                            <td class="field-value">
+                                {% if value %}
+                                    {{ value }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Documents -->
+        {% if documents %}
+        <div class="documents-card">
+            <div class="section-head">
+                <h3>📂 Uploaded Documents</h3>
+            </div>
+
+            <div class="documents-container">
+                {% for doc_name, doc_url in documents.items %}
+                    {% if doc_url %}
+                    <a href="{{ doc_url }}" target="_blank" class="document-button">
+                        {{ doc_name }}
+                    </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<style>
+    :root {
+        --bg-main: #f8fbff;
+        --card-bg: #ffffff;
+        --text-main: #0f172a;
+        --text-soft: #64748b;
+        --line: #e2e8f0;
+        --primary: #2563eb;
+        --primary-soft: #eff6ff;
+        --success: #16a34a;
+        --success-soft: #ecfdf3;
+        --warning: #d97706;
+        --warning-soft: #fff7ed;
+        --danger: #dc2626;
+        --danger-soft: #fef2f2;
+        --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+        --bg-main: #0b1220;
+        --card-bg: #111827;
+        --text-main: #f8fafc;
+        --text-soft: #cbd5e1;
+        --line: rgba(255,255,255,.08);
+        --primary: #60a5fa;
+        --primary-soft: #172554;
+        --success: #4ade80;
+        --success-soft: rgba(34,197,94,.12);
+        --warning: #fbbf24;
+        --warning-soft: rgba(251,191,36,.12);
+        --danger: #f87171;
+        --danger-soft: rgba(239,68,68,.12);
+        --shadow: none;
+    }
+
+    .member-profile-page {
+        min-height: 100vh;
+        background: var(--bg-main);
+        padding: 20px 12px 40px;
+        box-sizing: border-box;
+    }
+
+    .member-profile-shell {
+        width: 100%;
+        max-width: 1050px;
+        margin: 0 auto;
+        display: grid;
+        gap: 18px;
+    }
+
+    .member-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        color: var(--primary);
+        cursor: pointer;
+        transition: .2s ease;
+        flex-shrink: 0;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+    }
+
+    .back-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .back-btn .emoji {
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    .member-page-title {
+        margin: 0;
+        flex: 1;
+        text-align: center;
+        font-size: clamp(18px, 4vw, 26px);
+        font-weight: 800;
+        color: var(--primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .member-hero-card,
+    .details-card,
+    .documents-card {
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+    }
+
+    .member-hero-card {
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+    }
+
+    .member-hero-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .profile-picture-wrap {
+        flex-shrink: 0;
+    }
+
+    .profile-picture {
+        width: 124px;
+        height: 124px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        border: 4px solid #fff;
+        box-shadow: 0 12px 28px rgba(0,0,0,.12);
+        transition: transform .25s ease, box-shadow .25s ease;
+        background: #f8fafc;
+    }
+
+    .profile-picture:hover {
+        transform: scale(1.04);
+        box-shadow: 0 16px 32px rgba(0,0,0,.16);
+    }
+
+    .member-hero-text {
+        min-width: 0;
+    }
+
+    .member-full-name {
+        margin: 0 0 10px;
+        font-size: clamp(22px, 4vw, 32px);
+        line-height: 1.15;
+        font-weight: 900;
+        color: var(--text-main);
+        word-break: break-word;
+    }
+
+    .member-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 10px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 800;
+        border: 1px solid transparent;
+    }
+
+    .status-active {
+        color: var(--success);
+        background: var(--success-soft);
+        border-color: rgba(34,197,94,.18);
+    }
+
+    .status-pending {
+        color: var(--warning);
+        background: var(--warning-soft);
+        border-color: rgba(245,158,11,.18);
+    }
+
+    .status-inactive {
+        color: var(--danger);
+        background: var(--danger-soft);
+        border-color: rgba(239,68,68,.18);
+    }
+
+    .member-subtitle {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--text-soft);
+    }
+
+    .member-hero-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex-shrink: 0;
+        min-width: 150px;
+    }
+
+    .action-btn {
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 10px 16px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 800;
+        transition: .2s ease;
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(0,0,0,.08);
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .edit-btn {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    .delete-btn {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .details-card,
+    .documents-card {
+        padding: 20px;
+    }
+
+    .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    .section-head h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--text-main);
+    }
+
+    .details-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .details-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .details-table tbody tr {
+        border-bottom: 1px solid var(--line);
+    }
+
+    .details-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .field-name,
+    .field-value {
+        padding: 14px 12px;
+        vertical-align: top;
+        text-align: left;
+    }
+
+    .field-name {
+        width: 34%;
+        font-weight: 800;
+        color: var(--primary);
+        white-space: nowrap;
+    }
+
+    .field-value {
+        width: 66%;
+        color: var(--text-main);
+        word-break: break-word;
+        line-height: 1.65;
+        font-weight: 600;
+    }
+
+    .documents-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .document-button {
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 16px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: #fff;
+        font-weight: 800;
+        transition: .2s ease;
+        box-shadow: 0 8px 18px rgba(22,163,74,.18);
+    }
+
+    .document-button:hover {
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 900px) {
+        .member-hero-card {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .member-hero-left {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .member-hero-actions {
+            flex-direction: row;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .action-btn {
+            flex: 1;
+        }
+
+        .member-status {
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .member-profile-page {
+            padding: 14px 10px 28px;
+        }
+
+        .member-topbar {
+            gap: 8px;
+        }
+
+        .back-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+        }
+
+        .member-page-title {
+            font-size: 18px;
+        }
+
+        .member-hero-card,
+        .details-card,
+        .documents-card {
+            border-radius: 18px;
+        }
+
+        .member-hero-card {
+            padding: 18px 16px;
+        }
+
+        .profile-picture {
+            width: 96px;
+            height: 96px;
+        }
+
+        .member-full-name {
+            font-size: 22px;
+        }
+
+        .member-subtitle {
+            font-size: 13px;
+        }
+
+        .member-hero-actions {
+            flex-direction: column;
+        }
+
+        .details-card,
+        .documents-card {
+            padding: 16px;
+        }
+
+        .details-table,
+        .details-table tbody,
+        .details-table tr,
+        .details-table td {
+            display: block;
+            width: 100%;
+        }
+
+        .details-table tbody tr {
+            padding: 10px 0;
+        }
+
+        .field-name {
+            padding: 0 0 6px;
+            width: 100%;
+            white-space: normal;
+        }
+
+        .field-value {
+            padding: 0;
+            width: 100%;
+        }
+
+        .documents-container {
+            flex-direction: column;
+        }
+
+        .document-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const picEl = document.getElementById('member-passport-{{ church_member.pk }}');
+    if (picEl) {
+        const passportUrl = picEl.dataset.passportUrl;
+        const hiddenImage = new Image();
+        hiddenImage.src = passportUrl;
+        hiddenImage.onload = function() {
+            picEl.src = passportUrl;
+            picEl.style.display = 'block';
+        };
+    }
+});
+</script>
+{% endblock %}

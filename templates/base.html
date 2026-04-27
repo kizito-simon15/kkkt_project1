@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
+  <meta name="theme-color" content="#007bff">
+
+  <title>{% block title %}KKKT Mkwawa{% endblock title %}</title>
+
+  {% include 'partials/styles.html' %}
+  {% block styles %}{% endblock styles %}
+
+  <style>
+    :root{
+      --sidebar-w: 330px;
+      --sidebar-mobile-w: min(80vw, 290px);
+      --topbar-h: 64px;
+    }
+
+    html,
+    body{
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body{
+      background: #ffffff;
+      color: #111111;
+      overflow-x: hidden;
+      padding-top: var(--topbar-h);
+      top: 0 !important;
+      position: static !important;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar,
+    .topbar *,
+    .topbar-guard,
+    .topbar-guard *{
+      color-scheme: light;
+      --bs-bg-opacity: 1 !important;
+      --bs-body-bg: #ffffff !important;
+      --bs-body-color: #111111 !important;
+      --bs-navbar-bg: #ffffff !important;
+      --bs-navbar-color: #111111 !important;
+    }
+
+    .topbar-shell{
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 3000;
+      height: var(--topbar-h);
+      min-height: var(--topbar-h);
+      max-height: var(--topbar-h);
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      overflow: visible;
+    }
+
+    .topbar-shell .topbar,
+    .topbar-shell .navbar{
+      margin-bottom: 0 !important;
+      min-height: var(--topbar-h);
+      height: var(--topbar-h);
+      overflow: visible;
+    }
+
+    /* ===== TRANSLATE PANEL ===== */
+    .translate-panel{
+      position: fixed;
+      top: calc(var(--topbar-h) + 8px);
+      right: 12px;
+      width: min(92vw, 310px);
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      padding: 12px;
+      display: none;
+      z-index: 3500;
+    }
+
+    .translate-panel.is-open{
+      display: block;
+    }
+
+    .translate-panel-header{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .translate-panel-title{
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .translate-close-btn{
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #111827;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .translate-close-btn:hover{
+      background: #eef2f7;
+    }
+
+    .translate-actions{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .translate-lang-btn{
+      height: 40px;
+      border: 1px solid #dbe3ef;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #111827;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .translate-lang-btn:hover{
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .translate-lang-btn.is-active{
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, .18);
+    }
+
+    .translate-note{
+      font-size: 11px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    #google_translate_element{
+      width: 100%;
+      min-height: 1px;
+    }
+
+    .translate-widget-shell{
+      height: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #google_translate_element > div{
+      width: 100%;
+    }
+
+    #google_translate_element .goog-te-gadget{
+      font-size: 0 !important;
+      color: transparent !important;
+      width: 100%;
+    }
+
+    #google_translate_element .goog-te-gadget img{
+      display: none !important;
+    }
+
+    #google_translate_element .goog-te-combo{
+      width: 100%;
+      height: 40px;
+      border: 1px solid #dbe3ef;
+      border-radius: 10px;
+      padding: 0 10px;
+      background: #ffffff;
+      color: #111827;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* ===== GOOGLE TRANSLATE HARD FIX ===== */
+    .goog-te-banner-frame.skiptranslate,
+    iframe.goog-te-banner-frame,
+    .goog-tooltip,
+    #goog-gt-tt,
+    .goog-text-highlight,
+    .goog-te-balloon-frame,
+    .goog-te-menu-frame,
+    .goog-te-ftab,
+    .goog-te-spinner-pos{
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    body.translated-ltr,
+    body.translated-rtl{
+      top: 0 !important;
+    }
+
+    .skiptranslate{
+      top: 0 !important;
+    }
+
+    /* ===== LAYOUT ===== */
+    .layout{
+      display: flex;
+      align-items: stretch;
+      min-height: calc(100dvh - var(--topbar-h));
+    }
+
+    .sidebar{
+      position: sticky;
+      top: var(--topbar-h);
+      align-self: flex-start;
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      height: calc(100dvh - var(--topbar-h));
+      max-height: calc(100dvh - var(--topbar-h));
+      min-height: calc(100dvh - var(--topbar-h));
+      overflow: hidden;
+      border-right: 1px solid #e5e7eb;
+      background: #ffffff;
+      transition: width .25s ease, flex-basis .25s ease, transform .25s ease, opacity .25s ease;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar > *{
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .content{
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 14px;
+    }
+
+    /* ===== DESKTOP SIDEBAR CLOSED ===== */
+    body.sidebar-collapsed .sidebar{
+      width: 0 !important;
+      min-width: 0 !important;
+      flex-basis: 0 !important;
+      transform: translateX(-100%);
+      opacity: 0;
+      border-right: none;
+      box-shadow: none;
+      overflow: hidden;
+    }
+
+    .item-label{
+      display: inline;
+    }
+
+    body.sidebar-collapsed .item-label{
+      display: none;
+    }
+
+    /* ===== CONTENT SURFACE ===== */
+    .app-main{
+      --app-bg: #f6f7fb;
+      --app-surface: #ffffff;
+      --app-border: #e5e7eb;
+      --app-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      background: var(--app-bg);
+      min-height: calc(100dvh - var(--topbar-h) - 28px);
+      border-radius: 14px;
+    }
+
+    .app-main .page{
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 12px;
+      box-shadow: var(--app-shadow);
+      padding: 16px;
+      min-height: calc(100dvh - var(--topbar-h) - 40px);
+    }
+
+    .app-main.is-dark{
+      --app-bg: #0a1020;
+      --app-surface: #0f1b31;
+      --app-border: #1f2a44;
+      --app-shadow: 0 8px 24px rgba(2, 8, 23, 0.45);
+      background: var(--app-bg);
+    }
+
+    /* ===== MOBILE ===== */
+    .sidebar-backdrop{
+      display: none;
+    }
+
+    @media (max-width: 1023px){
+      .sidebar{
+        position: fixed;
+        top: var(--topbar-h);
+        left: 0;
+        width: var(--sidebar-mobile-w);
+        max-width: var(--sidebar-mobile-w);
+        min-width: var(--sidebar-mobile-w);
+        height: calc(100dvh - var(--topbar-h));
+        max-height: calc(100dvh - var(--topbar-h));
+        min-height: calc(100dvh - var(--topbar-h));
+        transform: translateX(-100%);
+        box-shadow: 0 18px 40px rgba(2, 8, 23, 0.22);
+        z-index: 2000;
+        opacity: 1;
+      }
+
+      body.sidebar-open-mobile .sidebar{
+        transform: translateX(0);
+      }
+
+      body.sidebar-collapsed .sidebar{
+        width: var(--sidebar-mobile-w) !important;
+        min-width: var(--sidebar-mobile-w) !important;
+        flex-basis: auto !important;
+        transform: translateX(-100%);
+        opacity: 1;
+      }
+
+      .content{
+        padding: 12px;
+      }
+
+      body.sidebar-open-mobile .sidebar-backdrop{
+        display: block;
+        position: fixed;
+        top: var(--topbar-h);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(2, 8, 23, 0.45);
+        z-index: 1500;
+      }
+
+      body.sidebar-open-mobile{
+        overflow: hidden;
+      }
+
+      body.sidebar-collapsed .item-label{
+        display: inline;
+      }
+
+      .translate-panel{
+        right: 10px;
+        width: min(90vw, 280px);
+      }
+
+      .translate-actions{
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===== PRINT ===== */
+    @media print {
+      .topbar-shell,
+      .topbar,
+      .bottombar,
+      #installButton,
+      .sidebar,
+      .sidebar-backdrop,
+      .translate-panel,
+      .goog-te-banner-frame,
+      .goog-te-menu-frame,
+      .skiptranslate,
+      .goog-te-menu2,
+      #goog-gt-tt{
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        width: 0 !important;
+        overflow: hidden !important;
+      }
+
+      body{
+        padding-top: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  {% block topbar %}
+    <div class="topbar-shell topbar-guard" id="appTopbarShell">
+      {% include 'partials/topbar.html' %}
+    </div>
+  {% endblock topbar %}
+
+  <div id="translatePanel" class="translate-panel" aria-hidden="true">
+    <div class="translate-panel-header">
+      <div class="translate-panel-title">Translate Page</div>
+      <button id="translateCloseBtn" class="translate-close-btn" type="button" aria-label="Close Translate">
+        ✕
+      </button>
+    </div>
+
+    <div class="translate-actions">
+      <button type="button" class="translate-lang-btn is-active" data-lang="en">English</button>
+      <button type="button" class="translate-lang-btn" data-lang="sw">Kiswahili</button>
+      <button type="button" class="translate-lang-btn" data-lang="fr">Français</button>
+    </div>
+
+    <p class="translate-note">Choose one language to translate this page.</p>
+
+    <div id="google_translate_element" class="translate-widget-shell"></div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="appSidebar">
+      {% block sidebar %}
+        {% include 'partials/sidebar.html' %}
+      {% endblock sidebar %}
+    </aside>
+
+    <main class="content" id="appContent">
+      <div class="app-main" id="appMain">
+        <div class="page">
+          {% block content %}{% endblock content %}
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
+
+  {% block bottombar %}
+    {% include 'partials/bottombar.html' %}
+  {% endblock bottombar %}
+
+  <button
+    id="installButton"
+    style="
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #007bff;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+      cursor: pointer;
+      font-size: 14px;
+      z-index: 9999;
+      transition: background 0.3s;
+    "
+  >
+    📲 Add to Home Screen
+  </button>
+
+  {% include 'partials/scripts.html' %}
+
+  {% block scripts %}
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker
+            .register('{% static "service-worker.js" %}')
+            .then(function (registration) {
+              console.log('✅ Service Worker registered:', registration.scope);
+            })
+            .catch(function (err) {
+              console.log('❌ Service Worker registration failed:', err);
+            });
+        });
+      }
+
+      let deferredPrompt;
+      const installButton = document.getElementById('installButton');
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        installButton.style.display = 'block';
+      });
+
+      installButton.addEventListener('click', function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () {
+            installButton.style.display = 'none';
+            deferredPrompt = null;
+          });
+        }
+      });
+
+      window.addEventListener('appinstalled', function () {
+        installButton.style.display = 'none';
+      });
+    </script>
+
+    <script>
+      (function () {
+        const panel = document.getElementById('translatePanel');
+        const toggleBtn = document.getElementById('translateToggleBtn');
+        const closeBtn = document.getElementById('translateCloseBtn');
+        const langButtons = Array.from(document.querySelectorAll('.translate-lang-btn'));
+
+        const allowedLanguages = {
+          en: 'English',
+          sw: 'Kiswahili',
+          fr: 'Français'
+        };
+
+        let aggressiveCleanupTimer = null;
+
+        function cleanupGoogleTranslateUI() {
+          document.documentElement.style.top = '0px';
+          document.documentElement.style.position = 'static';
+          document.body.style.top = '0px';
+          document.body.style.position = 'static';
+          document.body.style.transform = 'none';
+
+          document
+            .querySelectorAll(
+              '.goog-te-banner-frame, iframe.goog-te-banner-frame, .goog-te-balloon-frame, .goog-te-menu-frame, .goog-te-ftab, .goog-te-spinner-pos'
+            )
+            .forEach(function (el) {
+              el.style.display = 'none';
+              el.style.visibility = 'hidden';
+              el.style.opacity = '0';
+              el.style.pointerEvents = 'none';
+            });
+
+          const tooltip = document.getElementById('goog-gt-tt');
+          if (tooltip) tooltip.remove();
+
+          document.querySelectorAll('.goog-text-highlight').forEach(function (el) {
+            el.style.background = 'transparent';
+            el.style.backgroundColor = 'transparent';
+            el.style.boxShadow = 'none';
+            el.style.color = 'inherit';
+          });
+        }
+
+        function startAggressiveCleanup(durationMs) {
+          const duration = durationMs || 8000;
+
+          if (aggressiveCleanupTimer) {
+            clearInterval(aggressiveCleanupTimer);
+          }
+
+          const start = Date.now();
+          aggressiveCleanupTimer = setInterval(function () {
+            cleanupGoogleTranslateUI();
+
+            if (Date.now() - start >= duration) {
+              clearInterval(aggressiveCleanupTimer);
+              aggressiveCleanupTimer = null;
+            }
+          }, 250);
+        }
+
+        function openPanel() {
+          if (!panel) return;
+          panel.classList.add('is-open');
+          panel.setAttribute('aria-hidden', 'false');
+          cleanupGoogleTranslateUI();
+          updateActiveLanguageButtons(getCurrentLanguage());
+        }
+
+        function closePanel() {
+          if (!panel) return;
+          panel.classList.remove('is-open');
+          panel.setAttribute('aria-hidden', 'true');
+          cleanupGoogleTranslateUI();
+        }
+
+        function setCookie(name, value, domain) {
+          let cookie = name + '=' + value + '; path=/';
+          if (domain) cookie += '; domain=' + domain;
+          document.cookie = cookie;
+        }
+
+        function deleteCookie(name, domain) {
+          let cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+          if (domain) cookie += '; domain=' + domain;
+          document.cookie = cookie;
+        }
+
+        function getRootDomain(hostname) {
+          const parts = hostname.split('.');
+          if (parts.length >= 2) {
+            return '.' + parts.slice(-2).join('.');
+          }
+          return hostname;
+        }
+
+        function setGoogTransCookie(lang) {
+          const hostname = window.location.hostname;
+          const rootDomain = getRootDomain(hostname);
+          const value = '/en/' + lang;
+
+          setCookie('googtrans', value);
+          setCookie('googtrans', value, hostname);
+          setCookie('googtrans', value, rootDomain);
+        }
+
+        function clearGoogTransCookie() {
+          const hostname = window.location.hostname;
+          const rootDomain = getRootDomain(hostname);
+
+          deleteCookie('googtrans');
+          deleteCookie('googtrans', hostname);
+          deleteCookie('googtrans', rootDomain);
+        }
+
+        function getCurrentLanguage() {
+          const combo = document.querySelector('.goog-te-combo');
+          if (combo && combo.value && allowedLanguages[combo.value]) {
+            return combo.value;
+          }
+
+          const match = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]+\/([^;]+)/);
+          const lang = match && match[1] ? match[1] : 'en';
+          return allowedLanguages[lang] ? lang : 'en';
+        }
+
+        function updateActiveLanguageButtons(lang) {
+          const activeLang = allowedLanguages[lang] ? lang : 'en';
+          langButtons.forEach(function (btn) {
+            btn.classList.toggle('is-active', btn.dataset.lang === activeLang);
+          });
+        }
+
+        function getTranslateCombo() {
+          return document.querySelector('.goog-te-combo');
+        }
+
+        function triggerComboChange(combo, value) {
+          combo.value = value;
+
+          const event = new Event('change', {
+            bubbles: true,
+            cancelable: true
+          });
+
+          combo.dispatchEvent(event);
+        }
+
+        function waitForTranslateCombo(callback, tries) {
+          let attempts = 0;
+          const maxTries = tries || 30;
+
+          const timer = setInterval(function () {
+            attempts += 1;
+            const combo = getTranslateCombo();
+
+            if (combo) {
+              clearInterval(timer);
+              callback(combo);
+              return;
+            }
+
+            if (attempts >= maxTries) {
+              clearInterval(timer);
+              callback(null);
+            }
+          }, 300);
+        }
+
+        function applyLanguage(lang) {
+          if (!allowedLanguages[lang]) return;
+
+          updateActiveLanguageButtons(lang);
+
+          if (lang === 'en') {
+            clearGoogTransCookie();
+            startAggressiveCleanup(3000);
+            setTimeout(function () {
+              window.location.reload();
+            }, 150);
+            return;
+          }
+
+          setGoogTransCookie(lang);
+
+          waitForTranslateCombo(function (combo) {
+            if (combo) {
+              triggerComboChange(combo, lang);
+              startAggressiveCleanup(10000);
+
+              setTimeout(function () {
+                cleanupGoogleTranslateUI();
+                closePanel();
+              }, 700);
+
+              setTimeout(cleanupGoogleTranslateUI, 1500);
+              setTimeout(cleanupGoogleTranslateUI, 2500);
+              setTimeout(cleanupGoogleTranslateUI, 4000);
+              setTimeout(cleanupGoogleTranslateUI, 6000);
+            } else {
+              window.location.reload();
+            }
+          });
+        }
+
+        langButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const lang = btn.dataset.lang;
+            applyLanguage(lang);
+          });
+        });
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            if (panel.classList.contains('is-open')) {
+              closePanel();
+            } else {
+              openPanel();
+            }
+          });
+        }
+
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function () {
+            closePanel();
+          });
+        }
+
+        document.addEventListener('click', function (e) {
+          if (!panel || !toggleBtn) return;
+          if (!panel.contains(e.target) && !toggleBtn.contains(e.target)) {
+            closePanel();
+          }
+        });
+
+        if ('MutationObserver' in window) {
+          const observer = new MutationObserver(function () {
+            cleanupGoogleTranslateUI();
+            updateActiveLanguageButtons(getCurrentLanguage());
+          });
+
+          document.addEventListener('DOMContentLoaded', function () {
+            observer.observe(document.body, {
+              childList: true,
+              subtree: true,
+              attributes: true,
+              attributeFilter: ['style', 'class']
+            });
+          });
+        }
+
+        window.googleTranslateElementInit = function () {
+          new google.translate.TranslateElement(
+            {
+              pageLanguage: 'en',
+              includedLanguages: 'sw,fr',
+              autoDisplay: false,
+              layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            },
+            'google_translate_element'
+          );
+
+          startAggressiveCleanup(5000);
+
+          setTimeout(cleanupGoogleTranslateUI, 500);
+          setTimeout(cleanupGoogleTranslateUI, 1200);
+          setTimeout(cleanupGoogleTranslateUI, 2500);
+
+          setTimeout(function () {
+            updateActiveLanguageButtons(getCurrentLanguage());
+          }, 500);
+
+          setTimeout(function () {
+            updateActiveLanguageButtons(getCurrentLanguage());
+          }, 1200);
+
+          setTimeout(function () {
+            updateActiveLanguageButtons(getCurrentLanguage());
+          }, 2500);
+        };
+
+        window.addEventListener('load', function () {
+          startAggressiveCleanup(4000);
+          setTimeout(cleanupGoogleTranslateUI, 500);
+          setTimeout(cleanupGoogleTranslateUI, 1500);
+          setTimeout(cleanupGoogleTranslateUI, 3000);
+
+          setTimeout(function () {
+            updateActiveLanguageButtons(getCurrentLanguage());
+          }, 700);
+        });
+      })();
+    </script>
+
+    <script
+      src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+      type="text/javascript"
+    ></script>
+
+    <script>
+      (function () {
+        const BODY = document.body;
+        const KEY = 'sidebarDesktopState';
+        const mq = window.matchMedia('(max-width:1023px)');
+
+        function isMobile() {
+          return mq.matches;
+        }
+
+        function setAria() {
+          const expanded = isMobile()
+            ? BODY.classList.contains('sidebar-open-mobile')
+            : !BODY.classList.contains('sidebar-collapsed');
+
+          document.querySelectorAll('[data-sidebar-toggle]').forEach(function (btn) {
+            btn.setAttribute('aria-expanded', String(expanded));
+          });
+        }
+
+        function applyInitialState() {
+          if (isMobile()) {
+            BODY.classList.remove('sidebar-collapsed');
+            BODY.classList.remove('sidebar-open-mobile');
+          } else {
+            BODY.classList.remove('sidebar-open-mobile');
+
+            const saved = localStorage.getItem(KEY);
+            if (saved === 'closed') {
+              BODY.classList.add('sidebar-collapsed');
+            } else {
+              BODY.classList.remove('sidebar-collapsed');
+            }
+          }
+
+          setAria();
+        }
+
+        function saveDesktopState() {
+          if (isMobile()) return;
+
+          localStorage.setItem(
+            KEY,
+            BODY.classList.contains('sidebar-collapsed') ? 'closed' : 'open'
+          );
+        }
+
+        document.addEventListener('click', function (e) {
+          const toggle = e.target.closest('[data-sidebar-toggle]');
+          const menuLink = e.target.closest('.sidebar a');
+          const backdrop = e.target.closest('[data-sidebar-backdrop]');
+
+          if (toggle) {
+            e.preventDefault();
+
+            if (isMobile()) {
+              BODY.classList.toggle('sidebar-open-mobile');
+            } else {
+              BODY.classList.toggle('sidebar-collapsed');
+              saveDesktopState();
+            }
+
+            setAria();
+            return;
+          }
+
+          if (menuLink && isMobile()) {
+            BODY.classList.remove('sidebar-open-mobile');
+            setAria();
+            return;
+          }
+
+          if (backdrop && isMobile()) {
+            BODY.classList.remove('sidebar-open-mobile');
+            setAria();
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && isMobile()) {
+            BODY.classList.remove('sidebar-open-mobile');
+            setAria();
+          }
+        });
+
+        if (mq.addEventListener) {
+          mq.addEventListener('change', applyInitialState);
+        } else if (mq.addListener) {
+          mq.addListener(applyInitialState);
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', applyInitialState);
+        } else {
+          applyInitialState();
+        }
+      })();
+    </script>
+
+    <script>
+      (function () {
+        const KEY = 'appTheme';
+        const MAIN = document.getElementById('appMain');
+
+        function applyTheme(theme) {
+          if (!MAIN) return;
+
+          if (theme === 'dark') {
+            MAIN.classList.add('is-dark');
+          } else {
+            MAIN.classList.remove('is-dark');
+          }
+
+          localStorage.setItem(KEY, theme);
+        }
+
+        window.setTheme = applyTheme;
+        applyTheme(localStorage.getItem(KEY) || 'light');
+
+        document.addEventListener('click', function (e) {
+          const t = e.target.closest('[data-theme-toggle]');
+          if (!t || !MAIN) return;
+
+          const isDark = MAIN.classList.contains('is-dark');
+          applyTheme(isDark ? 'light' : 'dark');
+        });
+      })();
+    </script>
+
+    <script>
+      (function () {
+        const html = document.documentElement;
+        const body = document.body;
+        const topbarGuard =
+          document.querySelector('.topbar-guard') ||
+          document.querySelector('.topbar');
+
+        const badBodyClasses = ['dark', 'theme-dark'];
+        const badHtmlClasses = ['dark', 'theme-dark'];
+        const badTopbarClasses = ['navbar-dark', 'bg-dark', 'text-white', 'bg-black'];
+        const badAttrs = [
+          { node: html, name: 'data-theme' },
+          { node: html, name: 'data-bs-theme' },
+          { node: body, name: 'data-theme' },
+          { node: body, name: 'data-bs-theme' }
+        ];
+
+        function cleanOnce() {
+          badBodyClasses.forEach(function (c) {
+            body.classList.remove(c);
+          });
+
+          badHtmlClasses.forEach(function (c) {
+            html.classList.remove(c);
+          });
+
+          badAttrs.forEach(function (item) {
+            if (item.node) item.node.removeAttribute(item.name);
+          });
+
+          if (topbarGuard) {
+            badTopbarClasses.forEach(function (c) {
+              topbarGuard.classList.remove(c);
+            });
+          }
+        }
+
+        cleanOnce();
+
+        document.addEventListener('click', function (e) {
+          if (e.target.closest('[data-theme-toggle]')) {
+            setTimeout(cleanOnce, 0);
+          }
+        });
+
+        const originalSetTheme = window.setTheme;
+        window.setTheme = function (theme) {
+          if (originalSetTheme) originalSetTheme(theme);
+          cleanOnce();
+        };
+      })();
+    </script>
+  {% endblock scripts %}
+</body>
+</html>

@@ -1,0 +1,444 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="asset-update-page">
+  <div class="asset-update-shell">
+
+    <!-- Header -->
+    <div class="asset-update-header">
+      <div class="asset-update-top">
+        <button type="button" onclick="window.history.back()" class="asset-back-btn" title="Go Back">
+          <span class="asset-back-icon">←</span>
+          <span>Back</span>
+        </button>
+
+        <div class="asset-update-title-wrap">
+          <div class="asset-update-badge">Church Assets</div>
+          <h2 class="asset-update-title">Update Church Asset</h2>
+          <p class="asset-update-subtitle">
+            Edit and save church asset information in a clean, modern layout.
+          </p>
+        </div>
+
+        <div class="asset-update-menu">
+          {% include 'accounts/partials/menu_button_partial.html' %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="asset-form-card">
+      <form method="post" class="update-form">
+        {% csrf_token %}
+
+        {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+        {% endfor %}
+
+        <div class="form-grid">
+          {% for field in form.visible_fields %}
+            <div class="form-group {% if field.field.widget.input_type == 'textarea' %}form-group-full{% endif %}">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+              <div class="field-wrap">
+                {{ field }}
+              </div>
+
+              {% if field.help_text %}
+                <small class="field-help">{{ field.help_text }}</small>
+              {% endif %}
+
+              {% if field.errors %}
+                <div class="error-message">
+                  {{ field.errors|join:", " }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="button-group">
+          <button type="submit" class="submit-button">
+            <span>💾</span>
+            <span>Update Asset</span>
+          </button>
+
+          <a href="{% url 'church_assets_list' %}" class="cancel-button">
+            <span>✕</span>
+            <span>Cancel</span>
+          </a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --card:#ffffff;
+    --soft:#f8fafc;
+
+    --blue:#2563eb;
+    --blue-dark:#1d4ed8;
+    --blue-soft:#eff6ff;
+
+    --green:#16a34a;
+    --green-dark:#15803d;
+    --green-soft:#ecfdf5;
+
+    --red:#dc2626;
+    --red-dark:#b91c1c;
+    --red-soft:#fef2f2;
+
+    --shadow:0 12px 30px rgba(15,23,42,.06);
+    --shadow-soft:0 8px 18px rgba(15,23,42,.05);
+
+    --radius-xl:24px;
+    --radius-lg:18px;
+    --radius-md:14px;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  .asset-update-page{
+    width:100%;
+    padding:16px 14px 28px;
+  }
+
+  .asset-update-shell{
+    max-width:1080px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+
+  .asset-update-header,
+  .asset-form-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius-xl);
+    box-shadow:var(--shadow);
+  }
+
+  .asset-update-header{
+    padding:20px;
+  }
+
+  .asset-update-top{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:14px;
+  }
+
+  .asset-back-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:10px 16px;
+    border:none;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+
+  .asset-back-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+    background:#dbeafe;
+  }
+
+  .asset-back-icon{
+    font-size:16px;
+    line-height:1;
+  }
+
+  .asset-update-title-wrap{
+    min-width:0;
+    text-align:center;
+    padding:0 10px;
+  }
+
+  .asset-update-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:11px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:8px;
+  }
+
+  .asset-update-title{
+    margin:0;
+    font-size:clamp(1.35rem, 2.6vw, 2rem);
+    font-weight:900;
+    line-height:1.1;
+    color:var(--ink);
+    word-break:break-word;
+  }
+
+  .asset-update-subtitle{
+    margin:8px 0 0;
+    color:var(--mut);
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  .asset-update-menu{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+  }
+
+  .asset-form-card{
+    padding:20px;
+  }
+
+  .update-form{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  .form-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:16px 18px;
+  }
+
+  .form-group{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:0;
+  }
+
+  .form-group-full{
+    grid-column:1 / -1;
+  }
+
+  .form-label{
+    margin:0;
+    font-size:12px;
+    font-weight:900;
+    color:#475569;
+    letter-spacing:.02em;
+  }
+
+  .field-wrap{
+    width:100%;
+  }
+
+  .field-wrap input:not([type="checkbox"]):not([type="radio"]),
+  .field-wrap select,
+  .field-wrap textarea{
+    width:100%;
+    min-height:48px;
+    padding:0 14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+    color:var(--ink);
+    font-size:14px;
+    font-weight:700;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+
+  .field-wrap textarea{
+    min-height:120px;
+    padding:12px 14px;
+    resize:vertical;
+    border-radius:16px;
+  }
+
+  .field-wrap input:focus,
+  .field-wrap select:focus,
+  .field-wrap textarea:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+    background:#fff;
+  }
+
+  .field-wrap input[type="date"]{
+    text-align:left;
+  }
+
+  .field-wrap input[type="checkbox"],
+  .field-wrap input[type="radio"]{
+    transform:scale(1.05);
+    accent-color:var(--blue);
+  }
+
+  .field-help{
+    font-size:12px;
+    color:var(--mut);
+    line-height:1.5;
+  }
+
+  .error-message{
+    padding:9px 10px;
+    border-radius:10px;
+    background:var(--red-soft);
+    border:1px solid #fecaca;
+    color:var(--red-dark);
+    font-size:12px;
+    font-weight:800;
+    line-height:1.5;
+  }
+
+  .button-group{
+    display:flex;
+    justify-content:flex-end;
+    gap:12px;
+    flex-wrap:wrap;
+    padding-top:4px;
+  }
+
+  .submit-button,
+  .cancel-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:46px;
+    padding:12px 18px;
+    border:none;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:900;
+    text-decoration:none;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+
+  .submit-button{
+    background:linear-gradient(135deg, var(--green), var(--green-dark));
+    color:#fff;
+    box-shadow:0 10px 18px rgba(22,163,74,.16);
+  }
+
+  .cancel-button{
+    background:linear-gradient(135deg, var(--red), var(--red-dark));
+    color:#fff;
+    box-shadow:0 10px 18px rgba(220,38,38,.16);
+  }
+
+  .submit-button:hover,
+  .cancel-button:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+    text-decoration:none;
+    color:#fff;
+  }
+
+  @media (max-width: 900px){
+    .asset-update-top{
+      grid-template-columns:1fr;
+      justify-items:center;
+      text-align:center;
+    }
+
+    .asset-update-title-wrap{
+      padding:0;
+    }
+
+    .asset-update-menu{
+      width:100%;
+      justify-content:center;
+    }
+
+    .form-grid{
+      grid-template-columns:1fr;
+    }
+
+    .form-group-full{
+      grid-column:auto;
+    }
+  }
+
+  @media (max-width: 768px){
+    .asset-update-page{
+      padding:10px 10px 22px;
+    }
+
+    .asset-update-shell{
+      gap:12px;
+    }
+
+    .asset-update-header,
+    .asset-form-card{
+      border-radius:20px;
+    }
+
+    .asset-update-header,
+    .asset-form-card{
+      padding:14px;
+    }
+
+    .asset-update-title{
+      font-size:1.5rem;
+    }
+
+    .asset-update-subtitle{
+      font-size:12.5px;
+    }
+
+    .field-wrap input:not([type="checkbox"]):not([type="radio"]),
+    .field-wrap select,
+    .field-wrap textarea{
+      min-height:44px;
+      font-size:14px;
+      border-radius:12px;
+    }
+
+    .field-wrap textarea{
+      min-height:110px;
+    }
+
+    .button-group{
+      flex-direction:column;
+    }
+
+    .submit-button,
+    .cancel-button{
+      width:100%;
+      border-radius:12px;
+      box-shadow:none;
+    }
+  }
+
+  @media (max-width: 480px){
+    .asset-back-btn{
+      width:100%;
+    }
+
+    .asset-update-title{
+      font-size:1.35rem;
+    }
+  }
+</style>
+{% endblock %}

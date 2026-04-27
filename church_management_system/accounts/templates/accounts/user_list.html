@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width: 1100px; margin: auto; padding: 24px;">
+  <div style="text-align: center; margin-bottom: 24px;">
+    <h2 style="margin: 0; color: #007bff; font-size: 28px;">👥 All User Accounts</h2>
+    <p style="margin-top: 8px; color: #666; font-size: 15px;">
+      View and manage all registered user accounts.
+    </p>
+  </div>
+
+  <div style="overflow-x: auto;">
+    <table style="
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1100px;
+        font-size: 15px;
+      ">
+      <thead>
+        <tr style="background: #f8f9fc; color: #333;">
+          <th style="padding: 16px; text-align: left; border-bottom: 1px solid #e5e7eb;">Username</th>
+          <th style="padding: 16px; text-align: left; border-bottom: 1px solid #e5e7eb;">Email</th>
+          <th style="padding: 16px; text-align: left; border-bottom: 1px solid #e5e7eb; white-space: nowrap;">Phone</th>
+          <th style="padding: 16px; text-align: left; border-bottom: 1px solid #e5e7eb;">Role</th>
+          <th style="padding: 16px; text-align: left; border-bottom: 1px solid #e5e7eb; white-space: nowrap;">Date Created</th>
+          <th style="padding: 16px; text-align: left; border-bottom: 1px solid #e5e7eb; white-space: nowrap;">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for u in users %}
+        <tr style="border-bottom: 1px solid #f1f1f1;">
+          <td style="padding: 14px 16px; font-weight: 600; color: #222;">
+            {{ u.username }}
+          </td>
+
+          <td style="padding: 14px 16px; color: #555;">
+            {% if u.email %}
+              <a href="mailto:{{ u.email }}" style="color: #007bff; text-decoration: none;">
+                {{ u.email }}
+              </a>
+            {% else %}
+              <span style="color: #999;">-</span>
+            {% endif %}
+          </td>
+
+          <td style="padding: 14px 16px; white-space: nowrap;">
+            {% if u.phone_number %}
+              <a href="tel:{{ u.phone_number }}" style="
+                  display: inline-block;
+                  color: #198754;
+                  text-decoration: none;
+                  font-weight: 600;
+                  background: #eefaf2;
+                  padding: 6px 12px;
+                  border-radius: 999px;
+                  border: 1px solid #d6f0df;
+                ">
+                {{ u.phone_number }}
+              </a>
+            {% else %}
+              <span style="
+                  display: inline-block;
+                  color: #999;
+                  background: #f5f5f5;
+                  padding: 6px 12px;
+                  border-radius: 999px;
+                ">
+                No phone
+              </span>
+            {% endif %}
+          </td>
+
+          <td style="padding: 14px 16px;">
+            <span style="
+                display: inline-block;
+                background: #eef4ff;
+                color: #0056b3;
+                padding: 6px 12px;
+                border-radius: 999px;
+                font-size: 14px;
+                font-weight: 600;
+              ">
+              {{ u.get_user_type_display }}
+            </span>
+          </td>
+
+          <td style="padding: 14px 16px; color: #666; white-space: nowrap;">
+            {{ u.date_created|date:"Y-m-d H:i" }}
+          </td>
+
+          <td style="padding: 14px 16px; white-space: nowrap;">
+            <a href="{% url 'edit_user_view' u.pk %}" style="
+                display: inline-block;
+                color: #f0ad00;
+                text-decoration: none;
+                font-size: 20px;
+                margin-right: 12px;
+                vertical-align: middle;
+              " title="Edit">
+              ✏️
+            </a>
+
+            <a href="{% url 'delete_user_view' u.pk %}" style="
+                display: inline-block;
+                color: #dc3545;
+                text-decoration: none;
+                font-size: 20px;
+                vertical-align: middle;
+              " title="Delete">
+              🗑️
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" style="padding: 30px; text-align: center; color: #777;">
+            No users found.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <a href="{% url 'create_user_view' %}" style="
+      display: inline-block;
+      margin-top: 22px;
+      background: #007bff;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,123,255,0.2);
+    ">
+    ➕ Add New User
+  </a>
+</div>
+{% endblock %}

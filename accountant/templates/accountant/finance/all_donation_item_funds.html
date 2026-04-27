@@ -1,0 +1,251 @@
+{% extends 'accountant_base.html' %}
+
+{% block content %}
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:#e2e8f0;
+    --bg:#f8fafc;
+
+    --blue:#2563eb;
+    --green:#16a34a;
+    --amber:#f59e0b;
+
+    --shadow:0 10px 24px rgba(15,23,42,.06);
+    --r:18px;
+  }
+
+  .aidf-wrap{
+    max-width:1200px;
+    margin:18px auto 30px;
+    padding:0 14px 30px;
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .aidf-head{
+    margin-bottom:14px;
+  }
+
+  .aidf-title{
+    margin:0;
+    font-size:1.45rem;
+    font-weight:900;
+    line-height:1.2;
+    color:var(--ink);
+    letter-spacing:.2px;
+  }
+
+  .aidf-sub{
+    margin:8px 0 0;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--mut);
+    font-weight:600;
+    max-width:760px;
+  }
+
+  .aidf-stack{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .aidf-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .aidf-card-body{
+    padding:16px;
+  }
+
+  .aidf-card :is(h1,h2,h3,h4){
+    color:var(--ink);
+  }
+
+  .aidf-card :is(p,small,span,label,li){
+    color:inherit;
+  }
+
+  .aidf-card a{
+    text-decoration:none;
+  }
+
+  .aidf-card input[type="text"],
+  .aidf-card input[type="number"],
+  .aidf-card input[type="date"],
+  .aidf-card select,
+  .aidf-card textarea{
+    border-radius:14px !important;
+    border:1px solid var(--line) !important;
+    min-height:42px;
+    padding:10px 12px !important;
+    font-weight:700;
+    color:var(--ink);
+    outline:none;
+    background:#fff;
+    transition:border-color .15s ease, box-shadow .15s ease;
+    max-width:100%;
+    box-sizing:border-box;
+  }
+
+  .aidf-card input:focus,
+  .aidf-card select:focus,
+  .aidf-card textarea:focus{
+    border-color:rgba(37,99,235,.55) !important;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10) !important;
+  }
+
+  .aidf-card :is(a,button).btn,
+  .aidf-card button,
+  .aidf-card a[role="button"]{
+    border-radius:14px !important;
+  }
+
+  .table-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .table-scroll::-webkit-scrollbar{
+    height:10px;
+  }
+
+  .table-scroll::-webkit-scrollbar-thumb{
+    background:rgba(15,23,42,.18);
+    border-radius:999px;
+  }
+
+  .aidf-card table{
+    width:100%;
+    border-collapse:collapse;
+  }
+
+  .aidf-card thead tr{
+    background:#f8fafc;
+  }
+
+  .aidf-card th,
+  .aidf-card td{
+    padding:10px 10px;
+    border-bottom:1px solid rgba(15,23,42,.08);
+    font-size:13px;
+    vertical-align:middle;
+    white-space:nowrap;
+  }
+
+  .aidf-card tbody tr:nth-child(even){
+    background:#fcfdff;
+  }
+
+  .aidf-card tbody tr:hover{
+    background:rgba(37,99,235,.04);
+  }
+
+  .aidf-card tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  .aidf-summary{
+    border-color:rgba(22,163,74,.16);
+  }
+
+  .aidf-contrib{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .aidf-contrib-head{
+    padding:14px 16px;
+    border-bottom:1px solid var(--line);
+    background:#fff;
+  }
+
+  .aidf-contrib-body{
+    padding:0 16px 16px;
+  }
+
+  @media (max-width: 768px){
+    .aidf-wrap{
+      padding:0 10px 24px;
+    }
+
+    .aidf-title{
+      font-size:1.2rem;
+    }
+
+    .aidf-sub{
+      font-size:12.5px;
+    }
+
+    .aidf-card-body,
+    .aidf-contrib-head{
+      padding:14px;
+    }
+
+    .aidf-contrib-body{
+      padding:0 14px 14px;
+    }
+  }
+</style>
+
+<div class="aidf-wrap">
+
+  <div class="aidf-head">
+    <h2 class="aidf-title">All Donation Item Funds</h2>
+    <p class="aidf-sub">
+      Browse all contributions, apply filters, and view grouped records by contribution.
+    </p>
+  </div>
+
+  <div class="aidf-stack">
+
+    <div class="aidf-card">
+      <div class="aidf-card-body">
+        {% include 'accountant/finance/all_donation_item_funds/_header.html' %}
+      </div>
+    </div>
+
+    <div class="aidf-card">
+      <div class="aidf-card-body">
+        {% include 'accountant/finance/all_donation_item_funds/_filters.html' %}
+      </div>
+    </div>
+
+    <div class="aidf-card aidf-summary">
+      <div class="aidf-card-body">
+        {% include 'accountant/finance/all_donation_item_funds/_summary_table.html' %}
+      </div>
+    </div>
+
+    {% for contribution, donation_items in contribution_data.items %}
+      <div class="aidf-contrib">
+        <div class="aidf-contrib-head">
+          {% include 'accountant/finance/all_donation_item_funds/_contribution_header.html' with contribution=contribution %}
+        </div>
+
+        <div class="aidf-contrib-body">
+          {% if donation_items %}
+            <div class="table-scroll">
+              {% include 'accountant/finance/all_donation_item_funds/_table.html' with donation_items=donation_items %}
+            </div>
+          {% else %}
+            {% include 'accountant/finance/all_donation_item_funds/_no_data.html' %}
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+
+  </div>
+</div>
+{% endblock %}

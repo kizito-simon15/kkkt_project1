@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .baptized-page {
+        width: 100%;
+        max-width: 1100px;
+        margin: 22px auto;
+        padding: 0 14px;
+    }
+
+    .baptized-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .nav-btn {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 800;
+        transition: 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+        color: #ffffff;
+        text-decoration: none;
+        transform: translateY(-1px);
+        filter: brightness(0.95);
+    }
+
+    .home-btn {
+        background: #0d6efd;
+    }
+
+    .add-btn {
+        background: #28a745;
+    }
+
+    .baptized-content {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .baptized-section {
+        width: 100%;
+    }
+
+    /*
+      Hizi zinaweka spacing safi bila kuingilia sana
+      styles zilizopo kwenye partials zako.
+    */
+    .baptized-section h1,
+    .baptized-section h2,
+    .baptized-section h3 {
+        margin-top: 0;
+    }
+
+    .baptized-section table {
+        width: 100%;
+    }
+
+    .baptized-section input,
+    .baptized-section select,
+    .baptized-section textarea {
+        max-width: 100%;
+    }
+
+    @media (max-width: 700px) {
+        .baptized-page {
+            margin: 16px auto;
+            padding: 0 8px;
+        }
+
+        .baptized-nav {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            min-height: 44px;
+        }
+
+        .baptized-content {
+            gap: 14px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .baptized-page {
+            padding: 0 5px;
+        }
+
+        .nav-btn {
+            font-size: 13px;
+            padding: 10px 13px;
+        }
+    }
+</style>
+
+<div class="baptized-page">
+
+    <div class="baptized-nav">
+        <a href="{% url 'sacraments_home' %}" class="nav-btn home-btn">
+            🏠 Home
+        </a>
+
+        <a href="{% url 'add_baptism_members' %}" class="nav-btn add-btn">
+            ➕ Add
+        </a>
+    </div>
+
+    <div class="baptized-content">
+
+        <div class="baptized-section">
+            {% include 'sacraments/_title_section.html' %}
+        </div>
+
+        <div class="baptized-section">
+            {% include 'sacraments/_baptized_members_list.html' %}
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

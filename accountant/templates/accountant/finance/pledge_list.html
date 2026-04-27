@@ -1,0 +1,358 @@
+{% extends 'accountant_base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.10);
+    --line-soft:rgba(15,23,42,.06);
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --blue3:#0f172a;
+    --green:#16a34a;
+    --amber:#f59e0b;
+    --shadow:0 16px 36px rgba(15,23,42,.08);
+  }
+
+  .plist-page{
+    max-width:1200px;
+    margin:14px auto 28px;
+    padding:0 14px;
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .plist-shell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .plist-shell::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:5px;
+    background:linear-gradient(90deg, var(--blue3) 0%, var(--blue) 55%, #60a5fa 100%);
+    z-index:1;
+  }
+
+  .plist-section{
+    position:relative;
+    padding:18px 20px;
+    background:transparent;
+  }
+
+  .plist-section + .plist-section{
+    border-top:1px solid var(--line-soft);
+  }
+
+  .plist-head{
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.10), transparent 24%),
+      linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    color:#fff;
+    padding-top:20px;
+  }
+
+  .plist-head *{
+    color:inherit;
+  }
+
+  .plist-head-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .plist-title{
+    margin:0;
+    font-size:1.35rem;
+    font-weight:900;
+    line-height:1.2;
+    color:#fff !important;
+  }
+
+  .plist-sub{
+    margin:8px 0 0;
+    font-size:13px;
+    line-height:1.6;
+    color:rgba(255,255,255,.86) !important;
+    max-width:700px;
+    font-weight:700;
+  }
+
+  .plist-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:40px;
+    padding:8px 14px;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .plist-label{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--mut);
+    margin-bottom:12px;
+  }
+
+  .plist-shell :is(h1,h2,h3,h4){
+    color:var(--ink);
+  }
+
+  .plist-shell :is(input[type="text"], input[type="number"], input[type="date"], select, textarea){
+    border-radius:14px !important;
+    border:1px solid var(--line) !important;
+    min-height:44px;
+    padding:10px 12px !important;
+    font-weight:700;
+    color:var(--ink);
+    outline:none;
+    background:#fff;
+    transition:border-color .15s ease, box-shadow .15s ease;
+    max-width:100%;
+    box-sizing:border-box;
+  }
+
+  .plist-shell :is(input, select, textarea):focus{
+    border-color:rgba(37,99,235,.55) !important;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12) !important;
+  }
+
+  .plist-shell button,
+  .plist-shell a.btn,
+  .plist-shell .btn{
+    border-radius:14px !important;
+  }
+
+  .plist-shell .card,
+  .plist-shell .box,
+  .plist-shell .panel,
+  .plist-shell .widget{
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    border-radius:0 !important;
+  }
+
+  .table-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:#fff;
+  }
+
+  .table-scroll::-webkit-scrollbar{
+    height:10px;
+  }
+
+  .table-scroll::-webkit-scrollbar-thumb{
+    background:rgba(15,23,42,.18);
+    border-radius:999px;
+  }
+
+  .plist-shell table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:1100px;
+    background:#fff;
+  }
+
+  .plist-shell thead tr{
+    background:#f8fafc;
+  }
+
+  .plist-shell th,
+  .plist-shell td{
+    padding:12px 10px;
+    border-bottom:1px solid rgba(15,23,42,.08);
+    font-size:13px;
+    vertical-align:middle;
+    white-space:nowrap;
+  }
+
+  .plist-shell th{
+    font-weight:900;
+    color:#334155;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    font-size:12px;
+  }
+
+  .plist-shell tbody tr:nth-child(even){
+    background:#fcfdff;
+  }
+
+  .plist-shell tbody tr:hover{
+    background:rgba(37,99,235,.05);
+  }
+
+  @media (max-width: 600px){
+    .plist-page{
+      padding:0 10px;
+    }
+
+    .plist-section{
+      padding:14px;
+    }
+
+    .plist-title{
+      font-size:1.15rem;
+    }
+
+    .plist-badge{
+      width:100%;
+      justify-content:center;
+    }
+  }
+</style>
+
+<div class="plist-page">
+  <div class="plist-shell">
+
+    <section class="plist-section plist-head">
+      <div class="plist-head-row">
+        <div>
+          <h2 class="plist-title">Pledge List</h2>
+          <div class="plist-sub">
+            Filter by year, member, and date range to review pledge records, reduced amounts, and remaining balances.
+          </div>
+        </div>
+
+        <div class="plist-badge">
+          <span>Accountant Pledge Access</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="plist-section">
+      <div class="plist-label">Header</div>
+      {% include 'accountant/finance/pledge/pldge_header.html' %}
+    </section>
+
+    <section class="plist-section">
+      <div class="plist-label">Filters</div>
+      {% include 'accountant/finance/pledge/pledge_filters.html' with years=years %}
+    </section>
+
+    <section class="plist-section">
+      <div class="plist-label">Pledge Records</div>
+      <div class="table-scroll" id="pledge-table-container">
+        {% include 'accountant/finance/pledge/pledge_table.html' %}
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+      const yearFilter = document.getElementById('year-filter');
+      const memberFilter = document.getElementById('member-filter');
+      const fromDate = document.getElementById('from-date');
+      const toDate = document.getElementById('to-date');
+      const totalAmountDisplay = document.getElementById('total-amount');
+
+      if (!yearFilter || !memberFilter || !fromDate || !toDate) return;
+
+      function filterPledges() {
+          const rows = document.querySelectorAll(
+              '#pledge-table-body tr, #pledge-table-container tbody tr[data-year], #pledge-table-container tr[data-year]'
+          );
+
+          const year = (yearFilter.value || '').trim();
+          const member = (memberFilter.value || '').toLowerCase().trim();
+          const from = fromDate.value ? new Date(fromDate.value) : null;
+          const to = toDate.value ? new Date(toDate.value) : null;
+
+          let totalAmount = 0;
+          let visibleRows = 0;
+
+          rows.forEach(row => {
+              const rowYear = (row.getAttribute('data-year') || '').trim();
+              const rowMember = (row.getAttribute('data-member') || '').toLowerCase();
+              const rowDateValue = row.getAttribute('data-date');
+              const rowDate = rowDateValue ? new Date(rowDateValue) : null;
+              const amount = parseFloat(row.getAttribute('data-amount')) || 0;
+
+              let showRow = true;
+
+              if (year && rowYear !== year) showRow = false;
+              if (member && !rowMember.includes(member)) showRow = false;
+              if (from && rowDate && rowDate < from) showRow = false;
+              if (to && rowDate && rowDate > to) showRow = false;
+
+              row.style.display = showRow ? '' : 'none';
+
+              if (showRow) {
+                  totalAmount += amount;
+                  visibleRows++;
+              }
+          });
+
+          if (totalAmountDisplay) {
+              totalAmountDisplay.textContent = `${totalAmount.toLocaleString()} TZS`;
+          }
+
+          const noResultsMessage = document.getElementById('no-results-message');
+          const table = document.querySelector('#pledge-table-container table');
+          const container = document.getElementById('pledge-table-container');
+
+          if (!container) return;
+
+          if (!table) {
+              return;
+          }
+
+          if (rows.length > 0 && visibleRows === 0) {
+              if (!noResultsMessage) {
+                  const message = document.createElement('p');
+                  message.id = 'no-results-message';
+                  message.textContent = 'No pledge records found in the current filtering.';
+                  message.style.textAlign = 'center';
+                  message.style.padding = '20px';
+                  message.style.fontWeight = '800';
+                  container.appendChild(message);
+              }
+              table.style.display = 'none';
+          } else {
+              if (noResultsMessage) noResultsMessage.remove();
+              table.style.display = 'table';
+          }
+      }
+
+      yearFilter.addEventListener('change', filterPledges);
+      memberFilter.addEventListener('input', filterPledges);
+      fromDate.addEventListener('change', filterPledges);
+      toDate.addEventListener('change', filterPledges);
+
+      filterPledges();
+  });
+</script>
+
+{% endblock %}

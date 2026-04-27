@@ -1,0 +1,119 @@
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --card:#ffffff;
+    --green:#16a34a;
+    --green-2:#22c55e;
+    --r:22px;
+  }
+
+  .of-hero{
+    background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:var(--r);
+    padding:20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+    color:#fff;
+  }
+
+  .of-hero-content{
+    min-width:0;
+  }
+
+  .of-title{
+    margin:0;
+    font-size:clamp(1.1rem, 2vw, 1.45rem);
+    font-weight:900;
+    letter-spacing:-.02em;
+    line-height:1.2;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .of-sub{
+    margin:8px 0 0;
+    font-size:13px;
+    line-height:1.6;
+    color:rgba(255,255,255,.88);
+    font-weight:500;
+    max-width:680px;
+  }
+
+  .of-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .btn-green{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:10px 16px;
+    background:linear-gradient(135deg, var(--green) 0%, var(--green-2) 100%);
+    color:#fff;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:800;
+    font-size:13px;
+    border:none;
+    transition:transform .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+
+  .btn-green:hover{
+    transform:translateY(-1px);
+    opacity:.96;
+    color:#fff;
+    text-decoration:none;
+  }
+
+  @media (max-width: 720px){
+    .of-hero{
+      padding:16px 14px;
+      border-radius:18px;
+    }
+
+    .of-actions{
+      width:100%;
+    }
+
+    .btn-green{
+      width:100%;
+    }
+
+    .of-title{
+      font-size:1.05rem;
+    }
+
+    .of-sub{
+      font-size:12.5px;
+    }
+  }
+</style>
+
+<div class="of-hero">
+  <div class="of-hero-content">
+    <h2 class="of-title">💰 Church Offerings</h2>
+    <div class="of-sub">Manage, review, and record church offerings.</div>
+  </div>
+
+  <div class="of-actions">
+    <a class="btn-green" href="{% url 'accountant_offerings_create' %}">
+      <i class="bi bi-plus-circle"></i> Create Offering
+    </a>
+  </div>
+</div>

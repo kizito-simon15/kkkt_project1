@@ -1,0 +1,543 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="leader-form-page">
+  <div class="leader-form-shell">
+
+    <!-- Header -->
+    <div class="leader-form-header">
+      <div class="leader-form-top">
+        <button type="button" onclick="window.history.back()" class="leader-back-btn" title="Go Back">
+          <span class="leader-back-icon">←</span>
+          <span>Back</span>
+        </button>
+
+        <div class="leader-form-title-wrap">
+          <div class="leader-form-badge">Church Leaders</div>
+          <h2 class="leader-form-title">
+            {% if action == 'Create' %}
+              Create Church Leader
+            {% else %}
+              Update Church Leader
+            {% endif %}
+          </h2>
+          <p class="leader-form-subtitle">
+            {% if action == 'Create' %}
+              Add a new church leader using a clean and modern form layout.
+            {% else %}
+              Edit church leader information in a clean and modern form layout.
+            {% endif %}
+          </p>
+        </div>
+
+        <div class="leader-form-menu">
+          {% include 'accounts/partials/menu_button_partial.html' %}
+        </div>
+      </div>
+    </div>
+
+    {% if messages %}
+      <div class="leader-form-messages">
+        {% for message in messages %}
+          <div class="leader-success-message">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Form Card -->
+    <div class="leader-form-card">
+      <form method="POST" class="leader-main-form">
+        {% csrf_token %}
+
+        {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+        {% endfor %}
+
+        <!-- Search Field -->
+        <div class="leader-search-box">
+          <label for="search-member" class="leader-label">Search Church Member</label>
+          <div class="leader-search-input-wrap">
+            <span class="leader-search-icon">🔍</span>
+            <input
+              type="text"
+              id="search-member"
+              class="leader-search-input"
+              placeholder="Search church member..."
+              onkeyup="filterChurchMembers()"
+            >
+          </div>
+        </div>
+
+        <!-- Form Fields -->
+        <div class="leader-fields-grid">
+          {% for field in form.visible_fields %}
+            {% if field.name == 'outstation' %}
+              <div id="outstation-container" class="leader-field-box leader-field-full">
+                <label for="{{ field.id_for_label }}" class="leader-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                  <small class="leader-help-text">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                  <div class="leader-error-message">{{ field.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+            {% else %}
+              <div class="leader-field-box {% if field.field.widget.input_type == 'textarea' %}leader-field-full{% endif %}">
+                <label for="{{ field.id_for_label }}" class="leader-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                  <small class="leader-help-text">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                  <div class="leader-error-message">{{ field.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <!-- Submit -->
+        <div class="leader-form-actions">
+          <button type="submit" class="leader-submit-btn">
+            <span>💾</span>
+            <span>
+              {% if action == 'Create' %}
+                Create Leader
+              {% else %}
+                Update Leader
+              {% endif %}
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --card:#ffffff;
+    --soft:#f8fafc;
+
+    --blue:#2563eb;
+    --blue-dark:#1d4ed8;
+    --blue-soft:#eff6ff;
+
+    --green:#16a34a;
+    --green-dark:#15803d;
+    --green-soft:#ecfdf5;
+
+    --red:#dc2626;
+    --red-soft:#fef2f2;
+
+    --shadow:0 12px 30px rgba(15,23,42,.06);
+    --radius-xl:24px;
+    --radius-lg:18px;
+    --radius-md:14px;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  .leader-form-page{
+    width:100%;
+    padding:16px 14px 28px;
+  }
+
+  .leader-form-shell{
+    max-width:1080px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+
+  .leader-form-header,
+  .leader-form-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius-xl);
+    box-shadow:var(--shadow);
+  }
+
+  .leader-form-header{
+    padding:20px;
+  }
+
+  .leader-form-top{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:14px;
+  }
+
+  .leader-back-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:10px 16px;
+    border:none;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+
+  .leader-back-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+    background:#dbeafe;
+  }
+
+  .leader-back-icon{
+    font-size:16px;
+    line-height:1;
+  }
+
+  .leader-form-title-wrap{
+    min-width:0;
+    text-align:center;
+    padding:0 10px;
+  }
+
+  .leader-form-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:11px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:8px;
+  }
+
+  .leader-form-title{
+    margin:0;
+    font-size:clamp(1.35rem, 2.8vw, 2rem);
+    font-weight:900;
+    line-height:1.1;
+    color:var(--ink);
+    word-break:break-word;
+  }
+
+  .leader-form-subtitle{
+    margin:8px 0 0;
+    color:var(--mut);
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  .leader-form-menu{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+  }
+
+  .leader-form-messages{
+    display:grid;
+    gap:10px;
+  }
+
+  .leader-success-message{
+    padding:12px 14px;
+    border-radius:14px;
+    background:var(--green-soft);
+    border:1px solid #bbf7d0;
+    color:#166534;
+    font-size:14px;
+    font-weight:800;
+  }
+
+  .leader-form-card{
+    padding:20px;
+  }
+
+  .leader-main-form{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  .leader-search-box{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+
+  .leader-label{
+    margin:0;
+    font-size:12px;
+    font-weight:900;
+    color:#475569;
+    letter-spacing:.02em;
+  }
+
+  .leader-search-input-wrap{
+    position:relative;
+  }
+
+  .leader-search-icon{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:15px;
+    pointer-events:none;
+  }
+
+  .leader-search-input{
+    width:100%;
+    min-height:48px;
+    padding:0 14px 0 42px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+    color:var(--ink);
+    font-size:14px;
+    font-weight:700;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .leader-search-input:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .leader-fields-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:16px 18px;
+  }
+
+  .leader-field-box{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:0;
+  }
+
+  .leader-field-full{
+    grid-column:1 / -1;
+  }
+
+  .leader-field-box input:not([type="checkbox"]):not([type="radio"]),
+  .leader-field-box select,
+  .leader-field-box textarea{
+    width:100%;
+    min-height:48px;
+    padding:0 14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+    color:var(--ink);
+    font-size:14px;
+    font-weight:700;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .leader-field-box textarea{
+    min-height:120px;
+    padding:12px 14px;
+    resize:vertical;
+    border-radius:16px;
+  }
+
+  .leader-field-box input:focus,
+  .leader-field-box select:focus,
+  .leader-field-box textarea:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .leader-field-box input[type="date"]{
+    text-align:left;
+  }
+
+  .leader-help-text{
+    font-size:12px;
+    color:var(--mut);
+    line-height:1.5;
+  }
+
+  .leader-error-message{
+    padding:9px 10px;
+    border-radius:10px;
+    background:var(--red-soft);
+    border:1px solid #fecaca;
+    color:#b91c1c;
+    font-size:12px;
+    font-weight:800;
+    line-height:1.5;
+  }
+
+  #outstation-container{
+    display:none;
+  }
+
+  .leader-form-actions{
+    display:flex;
+    justify-content:flex-end;
+    padding-top:4px;
+  }
+
+  .leader-submit-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:46px;
+    padding:12px 18px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg, var(--green), var(--green-dark));
+    color:#fff;
+    font-size:14px;
+    font-weight:900;
+    cursor:pointer;
+    white-space:nowrap;
+    box-shadow:0 10px 18px rgba(22,163,74,.16);
+    transition:transform .15s ease, opacity .15s ease;
+  }
+
+  .leader-submit-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+  }
+
+  @media (max-width:900px){
+    .leader-form-top{
+      grid-template-columns:1fr;
+      justify-items:center;
+      text-align:center;
+    }
+
+    .leader-form-title-wrap{
+      padding:0;
+    }
+
+    .leader-form-menu{
+      width:100%;
+      justify-content:center;
+    }
+
+    .leader-fields-grid{
+      grid-template-columns:1fr;
+    }
+
+    .leader-field-full{
+      grid-column:auto;
+    }
+  }
+
+  @media (max-width:768px){
+    .leader-form-page{
+      padding:10px 10px 22px;
+    }
+
+    .leader-form-shell{
+      gap:12px;
+    }
+
+    .leader-form-header,
+    .leader-form-card{
+      border-radius:20px;
+    }
+
+    .leader-form-header,
+    .leader-form-card{
+      padding:14px;
+    }
+
+    .leader-form-title{
+      font-size:1.5rem;
+    }
+
+    .leader-form-subtitle{
+      font-size:12.5px;
+    }
+
+    .leader-search-input,
+    .leader-field-box input:not([type="checkbox"]):not([type="radio"]),
+    .leader-field-box select,
+    .leader-field-box textarea{
+      min-height:44px;
+      font-size:14px;
+      border-radius:12px;
+    }
+
+    .leader-field-box textarea{
+      min-height:110px;
+    }
+
+    .leader-form-actions{
+      justify-content:stretch;
+    }
+
+    .leader-submit-btn{
+      width:100%;
+      border-radius:12px;
+      box-shadow:none;
+    }
+  }
+
+  @media (max-width:480px){
+    .leader-back-btn{
+      width:100%;
+    }
+
+    .leader-form-title{
+      font-size:1.35rem;
+    }
+  }
+</style>
+
+<script>
+  function filterChurchMembers() {
+    const searchInput = document.getElementById("search-member");
+    const dropdown = document.getElementById("id_church_member");
+    if (!searchInput || !dropdown) return;
+
+    const searchValue = searchInput.value.toLowerCase();
+    const options = dropdown.options;
+
+    for (let i = 0; i < options.length; i++) {
+      const optionText = options[i].text.toLowerCase();
+      options[i].style.display = optionText.includes(searchValue) ? "block" : "none";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const occupationField = document.getElementById("id_occupation");
+    const outstationContainer = document.getElementById("outstation-container");
+
+    function toggleOutstation() {
+      if (!occupationField || !outstationContainer) return;
+      outstationContainer.style.display = occupationField.value === "Evangelist" ? "flex" : "none";
+    }
+
+    toggleOutstation();
+    occupationField?.addEventListener("change", toggleOutstation);
+  });
+</script>
+
+{% endblock %}

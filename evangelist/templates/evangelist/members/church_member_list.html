@@ -1,0 +1,655 @@
+{% extends 'evangelist_base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  .rep-wrap{
+    --ink:#0f172a;
+    --muted:#64748b;
+    --card:#ffffff;
+    --soft:#f8fafc;
+    --line:#e2e8f0;
+    --primary:#0f766e;
+    --primary-dark:#0b5e57;
+    --blue:#2563eb;
+    --green:#16a34a;
+    --shadow:0 10px 28px rgba(15,23,42,.06);
+    --shadow-hover:0 16px 34px rgba(15,23,42,.10);
+
+    max-width:1240px;
+    margin:0 auto;
+    padding:20px 16px 32px;
+    color:var(--ink);
+  }
+
+  /* ================= HERO ================= */
+  .rep-hero{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    flex-wrap:wrap;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:24px;
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+
+  .rep-hero-left{
+    flex:1 1 520px;
+    min-width:0;
+  }
+
+  .rep-hero-right{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .rep-hero .header-section,
+  .rep-hero .cmhead{
+    margin:0 !important;
+    padding:0 !important;
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    border-radius:0 !important;
+  }
+
+  .rep-hero .header-section h1,
+  .rep-hero .header-section h2,
+  .rep-hero .header-section h3,
+  .rep-hero .cmhead h1,
+  .rep-hero .cmhead h2,
+  .rep-hero .cmhead h3{
+    margin-top:0 !important;
+    color:var(--ink) !important;
+    font-weight:900 !important;
+    letter-spacing:-.035em !important;
+    line-height:1.08 !important;
+  }
+
+  .rep-hero .header-section p,
+  .rep-hero .cmhead p{
+    color:var(--muted) !important;
+    font-weight:600 !important;
+    line-height:1.65 !important;
+  }
+
+  .rep-hero .header-section .badge,
+  .rep-hero .cmhead .badge{
+    background:#ecfeff !important;
+    border:1px solid #bae6fd !important;
+    color:var(--primary) !important;
+    border-radius:999px !important;
+    font-weight:900 !important;
+  }
+
+  /* ================= BUTTONS ================= */
+  .btn-blue,
+  .btn-soft,
+  .btn-green{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-height:42px;
+    padding:0 15px;
+    border-radius:14px;
+    text-decoration:none;
+    font-weight:900;
+    font-size:13px;
+    white-space:nowrap;
+    border:1px solid transparent;
+    transition:.16s ease;
+  }
+
+  .btn-green{
+    background:var(--primary);
+    color:#ffffff !important;
+    border-color:var(--primary);
+    box-shadow:0 8px 18px rgba(15,118,110,.18);
+  }
+
+  .btn-green:hover{
+    background:var(--primary-dark);
+    border-color:var(--primary-dark);
+    color:#ffffff !important;
+    transform:translateY(-1px);
+    text-decoration:none;
+  }
+
+  .btn-blue{
+    background:var(--blue);
+    color:#ffffff !important;
+    border-color:var(--blue);
+  }
+
+  .btn-blue:hover{
+    background:#1d4ed8;
+    color:#ffffff !important;
+    transform:translateY(-1px);
+    text-decoration:none;
+  }
+
+  .btn-soft{
+    background:var(--soft);
+    color:var(--ink) !important;
+    border-color:var(--line);
+  }
+
+  .btn-soft:hover{
+    background:#eef2f7;
+    color:var(--ink) !important;
+    transform:translateY(-1px);
+    text-decoration:none;
+  }
+
+  /* ================= MAIN STACK LAYOUT ================= */
+  .rep-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:18px;
+  }
+
+  .rep-card{
+    width:100%;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .rep-card-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    padding:18px 22px 14px;
+    border-bottom:1px solid var(--line);
+    background:#ffffff;
+  }
+
+  .rep-card-title{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    min-width:0;
+  }
+
+  .rep-card-icon{
+    width:42px;
+    height:42px;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#ecfeff;
+    border:1px solid #bae6fd;
+    color:var(--primary);
+    flex:0 0 auto;
+    font-size:1.05rem;
+  }
+
+  .rep-card-head h3{
+    margin:0;
+    font-size:1.05rem;
+    font-weight:900;
+    color:var(--ink);
+    letter-spacing:-.02em;
+    line-height:1.25;
+  }
+
+  .rep-card-head p{
+    margin:5px 0 0;
+    font-size:.86rem;
+    color:var(--muted);
+    font-weight:600;
+    line-height:1.55;
+  }
+
+  .rep-card-body{
+    padding:18px 22px 22px;
+    background:#ffffff;
+  }
+
+  /* ================= FILTER CARD ================= */
+  .filters-card{
+    order:1;
+  }
+
+  .filters-card .rep-card-body{
+    padding:20px 22px 22px;
+  }
+
+  .filters-card .filter-form{
+    max-width:none !important;
+    width:100% !important;
+  }
+
+  /* Kama filter partial ina card yake ndani, hii inapunguza double layer */
+  .filters-card .filter-form{
+    box-shadow:none !important;
+    border:0 !important;
+    padding:0 !important;
+    background:transparent !important;
+    border-radius:0 !important;
+  }
+
+  .filters-card label{
+    display:block;
+    margin:0 0 6px;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:900;
+  }
+
+  .filters-card input,
+  .filters-card select,
+  .filters-card textarea{
+    min-height:44px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#ffffff;
+    color:var(--ink);
+    outline:none;
+  }
+
+  .filters-card input:focus,
+  .filters-card select:focus,
+  .filters-card textarea:focus{
+    border-color:rgba(15,118,110,.45);
+    box-shadow:0 0 0 4px rgba(15,118,110,.10);
+  }
+
+  /* ================= SUMMARY CARD ================= */
+  .summary-card{
+    order:2;
+  }
+
+  .summary-card .rep-card-body{
+    padding:20px 22px 22px;
+  }
+
+  .summary-card .cms2-wrap{
+    margin:0 !important;
+  }
+
+  .summary-card .cms2-stats{
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+  }
+
+  .summary-card .cms2-sort-panel{
+    margin-top:14px;
+  }
+
+  /* ================= TABLE CARD ================= */
+  .table-card{
+    order:3;
+  }
+
+  .table-card .rep-card-body{
+    padding:16px;
+  }
+
+  .table-card .table-container,
+  .table-card .table-responsive,
+  .table-card .evtbl-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border-radius:18px;
+  }
+
+  .table-card .table-container::-webkit-scrollbar,
+  .table-card .table-responsive::-webkit-scrollbar,
+  .table-card .evtbl-scroll::-webkit-scrollbar{
+    height:8px;
+  }
+
+  .table-card .table-container::-webkit-scrollbar-thumb,
+  .table-card .table-responsive::-webkit-scrollbar-thumb,
+  .table-card .evtbl-scroll::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:999px;
+  }
+
+  .table-card .styled-table,
+  .table-card .evtbl-table{
+    width:100%;
+    min-width:980px;
+    border-collapse:separate;
+    border-spacing:0;
+    font-size:13px;
+    background:#ffffff;
+  }
+
+  .table-card .styled-table thead tr,
+  .table-card .evtbl-table thead tr{
+    background:#0f172a;
+    color:#ffffff;
+  }
+
+  .table-card .styled-table th,
+  .table-card .evtbl-table th{
+    padding:14px 12px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.04em;
+    text-align:left;
+    white-space:nowrap;
+    color:#ffffff;
+  }
+
+  .table-card .styled-table td,
+  .table-card .evtbl-table td{
+    padding:13px 12px;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+    color:var(--ink);
+    font-weight:700;
+    vertical-align:middle;
+  }
+
+  .table-card .styled-table tbody tr:nth-child(even),
+  .table-card .evtbl-table tbody tr:nth-child(even){
+    background:#f8fafc;
+  }
+
+  .table-card .styled-table tbody tr:hover,
+  .table-card .evtbl-table tbody tr:hover{
+    background:#f1f5f9;
+  }
+
+  .table-card .profile-pic{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    object-fit:cover;
+    border:1px solid var(--line);
+    background:#ffffff;
+  }
+
+  .table-card .no-results{
+    padding:18px;
+    color:#ef4444;
+    font-weight:900;
+    text-align:center;
+  }
+
+  /* ================= DARK MODE ================= */
+  html[data-theme="dark"] .rep-wrap{
+    --ink:#e5e7eb;
+    --muted:#94a3b8;
+    --card:rgba(15,23,42,.96);
+    --soft:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.12);
+    --shadow:0 16px 34px rgba(0,0,0,.32);
+    --shadow-hover:0 18px 40px rgba(0,0,0,.42);
+  }
+
+  html[data-theme="dark"] .rep-card-head,
+  html[data-theme="dark"] .rep-card-body,
+  html[data-theme="dark"] .rep-hero{
+    background:var(--card);
+  }
+
+  html[data-theme="dark"] .filters-card input,
+  html[data-theme="dark"] .filters-card select,
+  html[data-theme="dark"] .filters-card textarea{
+    background:rgba(255,255,255,.05);
+    color:var(--ink);
+    border-color:var(--line);
+  }
+
+  /* ================= TABLET ================= */
+  @media (max-width:1099px){
+    .rep-wrap{
+      padding:16px 12px 28px;
+    }
+
+    .rep-hero{
+      border-radius:24px;
+      padding:22px;
+    }
+
+    .rep-card{
+      border-radius:22px;
+    }
+
+    .rep-card-head{
+      padding:17px 18px 14px;
+    }
+
+    .rep-card-body,
+    .filters-card .rep-card-body,
+    .summary-card .rep-card-body{
+      padding:18px;
+    }
+
+    .summary-card .cms2-stats{
+      grid-template-columns:1fr;
+    }
+  }
+
+  /* ================= MOBILE ================= */
+  @media (max-width:640px){
+    .rep-wrap{
+      padding:12px 10px 24px;
+    }
+
+    .rep-hero{
+      padding:18px 14px;
+      border-radius:20px;
+      gap:14px;
+    }
+
+    .rep-hero-left{
+      flex:1 1 100%;
+    }
+
+    .rep-hero-right{
+      width:100%;
+      display:grid;
+      grid-template-columns:1fr;
+      gap:8px;
+    }
+
+    .btn-blue,
+    .btn-soft,
+    .btn-green{
+      width:100%;
+      min-height:42px;
+      border-radius:14px;
+      font-size:12.5px;
+    }
+
+    .rep-grid{
+      gap:14px;
+    }
+
+    .rep-card{
+      border-radius:18px;
+    }
+
+    .rep-card-head{
+      padding:15px 14px 12px;
+    }
+
+    .rep-card-title{
+      gap:10px;
+    }
+
+    .rep-card-icon{
+      width:38px;
+      height:38px;
+      border-radius:13px;
+      font-size:.95rem;
+    }
+
+    .rep-card-head h3{
+      font-size:1rem;
+    }
+
+    .rep-card-head p{
+      font-size:.8rem;
+    }
+
+    .rep-card-body,
+    .filters-card .rep-card-body,
+    .summary-card .rep-card-body{
+      padding:14px;
+    }
+
+    .table-card .rep-card-body{
+      padding:10px;
+    }
+
+    .table-card .styled-table,
+    .table-card .evtbl-table{
+      min-width:860px;
+      font-size:12.5px;
+    }
+
+    .table-card .styled-table th,
+    .table-card .styled-table td,
+    .table-card .evtbl-table th,
+    .table-card .evtbl-table td{
+      padding:11px 10px;
+    }
+
+    .table-card .profile-pic{
+      width:38px;
+      height:38px;
+    }
+  }
+
+  @media (max-width:420px){
+    .rep-wrap{
+      padding-left:8px;
+      padding-right:8px;
+    }
+
+    .rep-hero{
+      padding:16px 12px;
+      border-radius:18px;
+    }
+
+    .rep-card{
+      border-radius:16px;
+    }
+
+    .rep-card-head{
+      padding:14px 12px 11px;
+    }
+
+    .rep-card-body,
+    .filters-card .rep-card-body,
+    .summary-card .rep-card-body{
+      padding:12px;
+    }
+
+    .table-card .rep-card-body{
+      padding:8px;
+    }
+
+    .table-card .styled-table,
+    .table-card .evtbl-table{
+      min-width:800px;
+    }
+  }
+</style>
+
+<div class="rep-wrap">
+
+  <div class="rep-hero">
+    <div class="rep-hero-left">
+      {% include 'evangelist/members/partials/_church_member_header.html' %}
+    </div>
+
+    <div class="rep-hero-right">
+      {% if can_add_member %}
+        <a href="{% url 'evangelist_create_church_member' %}" class="btn-green">
+          <i class="bi bi-person-plus-fill"></i>
+          Add Member
+        </a>
+      {% endif %}
+
+      <span class="btn-soft">
+        <i class="bi bi-funnel-fill"></i>
+        Filters
+      </span>
+
+      <span class="btn-soft">
+        <i class="bi bi-table"></i>
+        Members Table
+      </span>
+    </div>
+  </div>
+
+  <div class="rep-grid">
+
+    <div class="rep-card filters-card">
+      <div class="rep-card-head">
+        <div class="rep-card-title">
+          <span class="rep-card-icon">
+            <i class="bi bi-funnel-fill"></i>
+          </span>
+          <div>
+            <h3>Filters & Search</h3>
+            <p>Chuja members kwa vigezo mbalimbali kwa haraka na kwa muonekano safi.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rep-card-body">
+        {% include 'evangelist/members/partials/_church_member_filter.html' %}
+      </div>
+    </div>
+
+    <div class="rep-card summary-card">
+      <div class="rep-card-head">
+        <div class="rep-card-title">
+          <span class="rep-card-icon">
+            <i class="bi bi-bar-chart-fill"></i>
+          </span>
+          <div>
+            <h3>Quick Summary</h3>
+            <p>Muhtasari wa takwimu muhimu za members waliopo kwenye list hii.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rep-card-body">
+        {% include 'evangelist/members/partials/_church_member_summary.html' %}
+      </div>
+    </div>
+
+    <div class="rep-card table-card">
+      <div class="rep-card-head">
+        <div class="rep-card-title">
+          <span class="rep-card-icon">
+            <i class="bi bi-table"></i>
+          </span>
+          <div>
+            <h3>Members Table</h3>
+            <p>Orodha kuu ya members, imeboreshwa kwa desktop na mobile scrolling.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rep-card-body">
+        {% include 'evangelist/members/partials/_church_member_table.html' %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

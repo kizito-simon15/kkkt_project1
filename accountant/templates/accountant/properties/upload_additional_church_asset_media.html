@@ -1,0 +1,645 @@
+{% extends 'accountant_base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Bootstrap Icons (toa kama tayari zipo kwenye base) -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.10);
+    --line-soft:rgba(15,23,42,.06);
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --blue3:#0f172a;
+    --green:#16a34a;
+    --green2:#166534;
+    --red:#ef4444;
+    --red2:#b91c1c;
+    --shadow:0 16px 36px rgba(2,8,23,.08);
+  }
+
+  .cam-page{
+    width:100%;
+    max-width:980px;
+    margin:14px auto 28px;
+    padding:0 12px;
+    color:var(--ink);
+  }
+
+  /* ONE MAIN SHELL */
+  .cam-shell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .cam-shell::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:5px;
+    background:linear-gradient(90deg, var(--blue3) 0%, var(--blue) 55%, #60a5fa 100%);
+    z-index:1;
+  }
+
+  .cam-section{
+    position:relative;
+    padding:18px 20px;
+    background:transparent;
+  }
+
+  .cam-section + .cam-section{
+    border-top:1px solid var(--line-soft);
+  }
+
+  /* HEADER */
+  .cam-head{
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.10), transparent 24%),
+      linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    color:#fff;
+    padding-top:20px;
+  }
+
+  .cam-head *{
+    color:inherit;
+  }
+
+  .cam-head-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .cam-title{
+    margin:0;
+    font-size:1.3rem;
+    font-weight:900;
+    line-height:1.2;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#fff !important;
+  }
+
+  .cam-icon{
+    width:36px;
+    height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.18);
+    flex:0 0 auto;
+  }
+
+  .cam-sub{
+    margin:8px 0 0;
+    color:rgba(255,255,255,.84) !important;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  .cam-asset-name{
+    color:#e0e7ff !important;
+    font-weight:900;
+  }
+
+  .cam-top-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .cam-top-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 16px;
+    border-radius:999px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:900;
+    color:#fff;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    white-space:nowrap;
+    transition:transform .14s ease, background .14s ease;
+  }
+
+  .cam-top-link:hover{
+    transform:translateY(-1px);
+    background:rgba(255,255,255,.16);
+  }
+
+  .cam-section-label{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--mut);
+    margin-bottom:12px;
+  }
+
+  /* EXISTING MEDIA */
+  .cam-gallery{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:12px;
+  }
+
+  .cam-item{
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    background:#fff;
+  }
+
+  .cam-img{
+    width:100%;
+    height:190px;
+    object-fit:cover;
+    display:block;
+    background:#f8fafc;
+  }
+
+  .cam-item-foot{
+    padding:10px;
+    border-top:1px solid var(--line-soft);
+    background:#fff;
+  }
+
+  .cam-del-btn{
+    width:100%;
+    min-height:40px;
+    border:1px solid rgba(239,68,68,.14);
+    cursor:pointer;
+    padding:10px 12px;
+    font-weight:900;
+    font-size:13px;
+    background:rgba(239,68,68,.08);
+    color:var(--red2);
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:transform .14s ease, background .14s ease;
+  }
+
+  .cam-del-btn:hover{
+    background:rgba(239,68,68,.12);
+    transform:translateY(-1px);
+  }
+
+  .cam-empty{
+    padding:16px;
+    text-align:center;
+    color:var(--mut);
+    font-weight:800;
+    border:1px dashed rgba(15,23,42,.14);
+    border-radius:16px;
+    background:#f8fafc;
+  }
+
+  .cam-empty i{
+    font-size:24px;
+    display:block;
+    margin-bottom:8px;
+    color:rgba(100,116,139,.9);
+  }
+
+  .cam-empty p{
+    margin:0;
+  }
+
+  /* UPLOAD AREA */
+  .cam-form{
+    display:block;
+  }
+
+  .cam-formset{
+    display:grid;
+    gap:12px;
+  }
+
+  .cam-upload-block{
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px;
+    background:#fff;
+  }
+
+  .cam-upload-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+  }
+
+  .cam-upload-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 10px;
+    border-radius:999px;
+    font-weight:900;
+    font-size:12px;
+    background:rgba(37,99,235,.10);
+    color:#1d4ed8;
+    border:1px solid rgba(37,99,235,.16);
+  }
+
+  .cam-file input{
+    display:none;
+  }
+
+  .cam-file-ui{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border-radius:16px;
+    border:1px dashed rgba(15,23,42,.18);
+    background:#fff;
+    padding:12px;
+    cursor:pointer;
+    transition:border-color .14s ease, box-shadow .14s ease;
+    box-sizing:border-box;
+  }
+
+  .cam-file-ui:hover{
+    border-color:rgba(37,99,235,.45);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .cam-file-ui i{
+    font-size:18px;
+    color:#2563eb;
+  }
+
+  .cam-file-txt{
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .cam-file-sub{
+    margin-left:auto;
+    font-size:12px;
+    font-weight:800;
+    color:#64748b;
+    white-space:nowrap;
+  }
+
+  .preview-container{
+    margin-top:12px;
+  }
+
+  .cam-preview{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+    border-radius:16px;
+    border:1px solid var(--line);
+    background:#f8fafc;
+    display:none;
+  }
+
+  /* ACTIONS */
+  .cam-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:16px;
+    justify-content:flex-end;
+  }
+
+  .cam-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:11px 16px;
+    border-radius:14px;
+    text-decoration:none;
+    font-weight:900;
+    font-size:13px;
+    border:1px solid transparent;
+    transition:transform .14s ease, opacity .14s ease, background .14s ease;
+    white-space:nowrap;
+    cursor:pointer;
+  }
+
+  .cam-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+  }
+
+  .cam-btn-primary{
+    background:linear-gradient(135deg, var(--blue), var(--blue2));
+    color:#fff;
+  }
+
+  .cam-btn-secondary{
+    background:#f0fdf4;
+    color:var(--green2);
+    border-color:#bbf7d0;
+  }
+
+  .cam-btn-ghost{
+    background:#fff;
+    color:#64748b;
+    border-color:rgba(100,116,139,.18);
+  }
+
+  .cam-inline-remove{
+    min-height:38px;
+    padding:8px 12px;
+    border-radius:12px;
+    font-size:12px;
+  }
+
+  .cam-page,
+  .cam-shell,
+  .cam-form,
+  .cam-form *{
+    max-width:100%;
+  }
+
+  @media (max-width: 900px){
+    .cam-gallery{
+      grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 520px){
+    .cam-page{
+      padding:0 10px 22px;
+    }
+
+    .cam-section{
+      padding:14px;
+    }
+
+    .cam-gallery{
+      grid-template-columns:1fr;
+    }
+
+    .cam-img{
+      height:220px;
+    }
+
+    .cam-actions,
+    .cam-top-actions{
+      justify-content:stretch;
+    }
+
+    .cam-btn,
+    .cam-top-link{
+      width:100%;
+    }
+  }
+</style>
+
+<div class="cam-page">
+  <div class="cam-shell">
+
+    <section class="cam-section cam-head">
+      <div class="cam-head-row">
+        <div>
+          <h2 class="cam-title">
+            <span class="cam-icon">📸</span>
+            Upload Media
+          </h2>
+          <p class="cam-sub">
+            Additional media for <span class="cam-asset-name">“{{ church_asset.name }}”</span>
+          </p>
+        </div>
+
+        <div class="cam-top-actions">
+          <a href="{% url 'accountant_church_asset_detail' church_asset.id %}" class="cam-top-link">
+            <i class="bi bi-arrow-left-circle"></i>
+            Back to Asset
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="cam-section">
+      <div class="cam-section-label">Existing Media</div>
+
+      {% if existing_media %}
+        <div class="cam-gallery">
+          {% for media in existing_media %}
+            <div class="cam-item" id="media-{{ media.id }}">
+              <img src="{{ media.image.url }}" alt="Asset Media" class="cam-img">
+              <div class="cam-item-foot">
+                <button
+                  type="button"
+                  class="cam-del-btn delete-button"
+                  data-media-id="{{ media.id }}"
+                  aria-label="Delete media"
+                  title="Delete"
+                >
+                  <i class="bi bi-trash3"></i>
+                  Delete
+                </button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="cam-empty">
+          <i class="bi bi-image"></i>
+          <p>No media available for this asset.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="cam-section">
+      <div class="cam-section-label">Upload Additional Media</div>
+
+      <form method="POST" enctype="multipart/form-data" class="cam-form">
+        {% csrf_token %}
+
+        <div id="formset-container" class="cam-formset">
+          <div class="cam-upload-block media-form">
+            <div class="cam-upload-top">
+              <div class="cam-upload-badge">
+                <i class="bi bi-camera"></i>
+                Image
+              </div>
+            </div>
+
+            <label class="cam-file">
+              <input type="file" name="image" class="image-upload" accept="image/*">
+              <span class="cam-file-ui">
+                <i class="bi bi-upload"></i>
+                <span class="cam-file-txt">Choose image</span>
+                <span class="cam-file-sub">PNG / JPG / WEBP</span>
+              </span>
+            </label>
+
+            <div class="preview-container">
+              <img class="image-preview cam-preview" alt="Preview">
+            </div>
+          </div>
+        </div>
+
+        <div class="cam-actions">
+          <button type="button" id="add-more-button" class="cam-btn cam-btn-secondary">
+            <i class="bi bi-plus-circle"></i>
+            Add More
+          </button>
+
+          <button type="submit" class="cam-btn cam-btn-primary">
+            <i class="bi bi-cloud-upload"></i>
+            Upload
+          </button>
+
+          <a href="{% url 'accountant_church_asset_detail' church_asset.id %}" class="cam-btn cam-btn-ghost">
+            <i class="bi bi-x-circle"></i>
+            Cancel
+          </a>
+        </div>
+      </form>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const formsetContainer = document.getElementById('formset-container');
+    const addMoreButton = document.getElementById('add-more-button');
+    const csrf = (document.querySelector('input[name="csrfmiddlewaretoken"]') || {}).value || "";
+
+    function handleImagePreview(input) {
+      const wrapper = input.closest('.media-form');
+      if (!wrapper) return;
+
+      const preview = wrapper.querySelector('.image-preview');
+      const txt = wrapper.querySelector('.cam-file-txt');
+
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        if (txt) txt.textContent = file.name;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          preview.src = e.target.result;
+          preview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      } else {
+        if (txt) txt.textContent = "Choose image";
+        preview.src = "";
+        preview.style.display = "none";
+      }
+    }
+
+    document.querySelectorAll('.image-upload').forEach(input => {
+      input.addEventListener('change', function () {
+        handleImagePreview(this);
+      });
+    });
+
+    if (addMoreButton) {
+      addMoreButton.addEventListener('click', function () {
+        const newForm = document.createElement("div");
+        newForm.classList.add("cam-upload-block", "media-form");
+
+        newForm.innerHTML = `
+          <div class="cam-upload-top">
+            <div class="cam-upload-badge">
+              <i class="bi bi-camera"></i>
+              Image
+            </div>
+
+            <button type="button" class="cam-btn cam-btn-ghost cam-inline-remove cam-remove-btn">
+              <i class="bi bi-x-circle"></i>
+              Remove
+            </button>
+          </div>
+
+          <label class="cam-file">
+            <input type="file" name="image" class="image-upload" accept="image/*">
+            <span class="cam-file-ui">
+              <i class="bi bi-upload"></i>
+              <span class="cam-file-txt">Choose image</span>
+              <span class="cam-file-sub">PNG / JPG / WEBP</span>
+            </span>
+          </label>
+
+          <div class="preview-container">
+            <img class="image-preview cam-preview" alt="Preview">
+          </div>
+        `;
+
+        formsetContainer.appendChild(newForm);
+
+        const input = newForm.querySelector('.image-upload');
+        input.addEventListener('change', function () {
+          handleImagePreview(this);
+        });
+
+        newForm.querySelector('.cam-remove-btn').addEventListener('click', function () {
+          newForm.remove();
+        });
+      });
+    }
+
+    document.querySelectorAll('.delete-button').forEach(button => {
+      button.addEventListener('click', async function () {
+        const mediaId = this.dataset.mediaId;
+        if (!mediaId) return;
+
+        if (!confirm("Delete this media?")) return;
+
+        try {
+          const res = await fetch(`/properties/delete-media/${mediaId}/`, {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': csrf,
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          });
+
+          const data = await res.json();
+          if (data && data.success) {
+            const node = document.getElementById(`media-${mediaId}`);
+            if (node) node.remove();
+          } else {
+            alert("Failed to delete media. Please refresh and try again.");
+          }
+        } catch (err) {
+          alert("Network error. Please refresh and try again.");
+        }
+      });
+    });
+  });
+</script>
+
+{% endblock %}

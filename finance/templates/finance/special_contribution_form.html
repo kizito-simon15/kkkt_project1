@@ -1,0 +1,485 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  .sc-form-page{
+    --ink:#0f172a;
+    --muted:#64748b;
+    --card:#ffffff;
+    --soft:#f8fafc;
+    --line:#e2e8f0;
+    --primary:#0f766e;
+    --primary-dark:#0b5e57;
+    --blue:#2563eb;
+    --sky:#0ea5e9;
+    --green:#16a34a;
+    --red:#dc2626;
+    --danger-bg:#fef2f2;
+    --danger-line:#fecaca;
+    --shadow:0 10px 28px rgba(15,23,42,.06);
+
+    width:100%;
+    max-width:760px;
+    margin:0 auto;
+    padding:18px 14px 32px;
+    color:var(--ink);
+  }
+
+  .sc-form-page,
+  .sc-form-page *{
+    box-sizing:border-box;
+  }
+
+  .sc-svg{
+    width:100%;
+    height:100%;
+    display:block;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2.2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  .sc-form-topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .sc-back-btn{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--primary);
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:.16s ease;
+    flex:0 0 auto;
+  }
+
+  .sc-back-btn svg{
+    width:18px;
+    height:18px;
+  }
+
+  .sc-back-btn:hover{
+    background:#f0fdfa;
+    border-color:#ccfbf1;
+    color:var(--primary-dark);
+    transform:translateY(-1px);
+  }
+
+  .sc-menu-holder{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    flex:0 0 auto;
+  }
+
+  .sc-form-hero{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:22px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+  }
+
+  .sc-form-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:32px;
+    padding:0 12px;
+    border-radius:999px;
+    background:#ecfeff;
+    border:1px solid #bae6fd;
+    color:var(--primary);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+
+  .sc-form-badge svg{
+    width:15px;
+    height:15px;
+  }
+
+  .sc-form-title{
+    margin:12px 0 6px;
+    font-size:clamp(1.55rem, 4vw, 2.2rem);
+    line-height:1.08;
+    font-weight:950;
+    letter-spacing:-.04em;
+    color:var(--ink);
+  }
+
+  .sc-form-subtitle{
+    margin:0;
+    max-width:620px;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.65;
+    font-weight:600;
+  }
+
+  .sc-form-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:22px;
+    box-shadow:var(--shadow);
+  }
+
+  .sc-error-box{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:var(--danger-bg);
+    border:1px solid var(--danger-line);
+    color:#991b1b;
+    padding:13px 14px;
+    border-radius:16px;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.5;
+    margin-bottom:14px;
+  }
+
+  .sc-error-box svg{
+    width:18px;
+    height:18px;
+    flex:0 0 auto;
+    margin-top:1px;
+  }
+
+  .sc-form-fields{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+
+  .sc-field{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+
+  .sc-field label{
+    color:#334155;
+    font-size:13px;
+    font-weight:900;
+  }
+
+  .sc-field input,
+  .sc-field select,
+  .sc-field textarea{
+    width:100%;
+    min-height:46px;
+    border-radius:15px;
+    border:1px solid var(--line);
+    background:#ffffff;
+    color:var(--ink);
+    padding:0 14px;
+    font-size:14px;
+    font-weight:700;
+    outline:none;
+    transition:.16s ease;
+  }
+
+  .sc-field textarea{
+    min-height:110px;
+    padding-top:12px;
+    resize:vertical;
+    line-height:1.55;
+  }
+
+  .sc-field input[type="checkbox"],
+  .sc-field input[type="radio"]{
+    width:auto;
+    min-height:auto;
+    margin-right:8px;
+  }
+
+  .sc-field input[type="file"]{
+    padding:11px 14px;
+    height:auto;
+  }
+
+  .sc-field input:focus,
+  .sc-field select:focus,
+  .sc-field textarea:focus{
+    border-color:rgba(15,118,110,.45);
+    box-shadow:0 0 0 4px rgba(15,118,110,.10);
+  }
+
+  .sc-help-text{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.5;
+    font-weight:600;
+  }
+
+  .sc-field-error{
+    color:var(--red);
+    font-size:12.5px;
+    font-weight:800;
+    line-height:1.5;
+  }
+
+  .sc-actions{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:10px;
+    margin-top:20px;
+  }
+
+  .sc-btn{
+    min-height:46px;
+    border-radius:15px;
+    border:1px solid transparent;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:0 14px;
+    font-size:13px;
+    font-weight:950;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.16s ease;
+    white-space:nowrap;
+  }
+
+  .sc-btn svg{
+    width:16px;
+    height:16px;
+    flex:0 0 auto;
+  }
+
+  .sc-btn:hover{
+    text-decoration:none;
+    transform:translateY(-1px);
+  }
+
+  .sc-btn-green{
+    background:var(--green);
+    border-color:var(--green);
+    color:#ffffff;
+  }
+
+  .sc-btn-green:hover{
+    background:#15803d;
+    border-color:#15803d;
+    color:#ffffff;
+  }
+
+  .sc-btn-sky{
+    background:var(--sky);
+    border-color:var(--sky);
+    color:#ffffff;
+  }
+
+  .sc-btn-sky:hover{
+    background:#0284c7;
+    border-color:#0284c7;
+    color:#ffffff;
+  }
+
+  .sc-btn-blue{
+    background:var(--blue);
+    border-color:var(--blue);
+    color:#ffffff;
+  }
+
+  .sc-btn-blue:hover{
+    background:#1d4ed8;
+    border-color:#1d4ed8;
+    color:#ffffff;
+  }
+
+  .sc-btn-light{
+    background:var(--soft);
+    border-color:var(--line);
+    color:var(--ink);
+  }
+
+  .sc-btn-light:hover{
+    background:#eef2f7;
+    color:var(--ink);
+  }
+
+  html[data-theme="dark"] .sc-form-page{
+    --ink:#e5e7eb;
+    --muted:#94a3b8;
+    --card:#111827;
+    --soft:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.12);
+    --shadow:none;
+  }
+
+  html[data-theme="dark"] .sc-field label{
+    color:#e5e7eb;
+  }
+
+  html[data-theme="dark"] .sc-field input,
+  html[data-theme="dark"] .sc-field select,
+  html[data-theme="dark"] .sc-field textarea{
+    background:rgba(255,255,255,.05);
+    border-color:var(--line);
+    color:var(--ink);
+  }
+
+  html[data-theme="dark"] .sc-btn-light{
+    background:rgba(255,255,255,.06);
+    color:var(--ink);
+    border-color:var(--line);
+  }
+
+  @media (max-width:640px){
+    .sc-form-page{
+      padding:12px 10px 24px;
+    }
+
+    .sc-form-topbar{
+      margin-bottom:12px;
+    }
+
+    .sc-form-hero,
+    .sc-form-card{
+      border-radius:20px;
+      padding:18px 14px;
+    }
+
+    .sc-form-title{
+      font-size:1.45rem;
+    }
+
+    .sc-form-subtitle{
+      font-size:13.5px;
+    }
+
+    .sc-actions{
+      grid-template-columns:1fr;
+      gap:8px;
+    }
+
+    .sc-btn{
+      min-height:44px;
+      border-radius:14px;
+      font-size:12.5px;
+      white-space:normal;
+      text-align:center;
+    }
+  }
+</style>
+
+<div class="sc-form-page">
+
+  <div class="sc-form-topbar">
+    <button onclick="history.back()" class="sc-back-btn" type="button" title="Back">
+      <svg viewBox="0 0 24 24" class="sc-svg" aria-hidden="true">
+        <path d="M19 12H5" />
+        <path d="M12 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <div class="sc-menu-holder">
+      {% include 'accounts/partials/menu_button_partial.html' %}
+    </div>
+  </div>
+
+  <section class="sc-form-hero">
+    <span class="sc-form-badge">
+      <svg viewBox="0 0 24 24" class="sc-svg" aria-hidden="true">
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </svg>
+      Contribution Form
+    </span>
+
+    <h1 class="sc-form-title">{{ title }}</h1>
+    <p class="sc-form-subtitle">
+      Jaza taarifa muhimu za contribution hapa chini kisha chagua hatua unayotaka kufanya baada ya kuhifadhi.
+    </p>
+  </section>
+
+  <form method="post" novalidate class="sc-form-card">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="sc-error-box">
+        <svg viewBox="0 0 24 24" class="sc-svg" aria-hidden="true">
+          <path d="M10.3 3.5h3.4L22 19H2L10.3 3.5z" />
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+        </svg>
+        <div>{{ form.non_field_errors }}</div>
+      </div>
+    {% endif %}
+
+    <div class="sc-form-fields">
+      {% for field in form %}
+        <div class="sc-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+          {{ field }}
+
+          {% if field.help_text %}
+            <small class="sc-help-text">{{ field.help_text }}</small>
+          {% endif %}
+
+          {% if field.errors %}
+            <div class="sc-field-error">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="sc-actions">
+      <button type="submit" name="save_add_donor" class="sc-btn sc-btn-green">
+        <svg viewBox="0 0 24 24" class="sc-svg" aria-hidden="true">
+          <path d="M12 5v14" />
+          <path d="M5 12h14" />
+        </svg>
+        <span>Save & Add Donor</span>
+      </button>
+
+      <button type="submit" name="save_view_donors" class="sc-btn sc-btn-sky">
+        <svg viewBox="0 0 24 24" class="sc-svg" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>Save & View Donors</span>
+      </button>
+
+      <button type="submit" name="save_only" class="sc-btn sc-btn-blue">
+        <svg viewBox="0 0 24 24" class="sc-svg" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5" />
+        </svg>
+        <span>Save Only</span>
+      </button>
+
+      <a href="{% url 'special_contribution_list' %}" class="sc-btn sc-btn-light">
+        <svg viewBox="0 0 24 24" class="sc-svg" aria-hidden="true">
+          <path d="M18 6L6 18" />
+          <path d="M6 6l12 12" />
+        </svg>
+        <span>Cancel</span>
+      </a>
+    </div>
+  </form>
+
+</div>
+
+{% endblock %}

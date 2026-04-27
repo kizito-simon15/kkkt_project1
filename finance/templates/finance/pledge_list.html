@@ -1,0 +1,657 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}Pledge List{% endblock title %}
+
+{% block styles %}
+{# styles za partials zako kama kawaida #}
+{% include 'finance/partials/_pledge_header.html' with only_styles=True %}
+{% include 'finance/partials/_pledge_button.html' with only_styles=True %}
+{% include 'finance/partials/_pledge_filters.html' with only_styles=True %}
+{% include 'finance/partials/_pledge_table.html' with only_styles=True %}
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  .pledge-list-page {
+    width: 100%;
+    max-width: 1180px;
+    margin: 24px auto;
+    padding: 0 14px;
+  }
+
+  .pledge-page-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    padding: 20px;
+  }
+
+  .pledge-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .pledge-page-title h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .pledge-page-title p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .soft-btn {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .soft-btn:hover {
+    background: #f8fafc;
+    color: #0f172a;
+  }
+
+  .print-btn {
+    border: none;
+    background: #0d6efd;
+    color: #ffffff;
+  }
+
+  .print-btn:hover {
+    background: #0b5ed7;
+    color: #ffffff;
+  }
+
+  .section-card {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #ffffff;
+  }
+
+  .filters-card {
+    background: #f8fafc;
+  }
+
+  .table-card {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .filters-card form {
+    margin: 0;
+  }
+
+  .filters-card input,
+  .filters-card select,
+  .filters-card textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .filters-card input:focus,
+  .filters-card select:focus,
+  .filters-card textarea:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+  }
+
+  .filters-card button,
+  .filters-card a {
+    border-radius: 11px;
+  }
+
+  .table-card table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+    background: #ffffff;
+  }
+
+  .table-card thead th {
+    background: linear-gradient(135deg, #e0f2fe, #eff6ff);
+    color: #1e3a8a;
+    font-size: 13px;
+    font-weight: 850;
+    text-align: left;
+    padding: 14px 16px;
+    border-bottom: 1px solid #bfdbfe;
+    white-space: nowrap;
+  }
+
+  .table-card thead th:first-child {
+    border-top-left-radius: 14px;
+  }
+
+  .table-card thead th:last-child {
+    border-top-right-radius: 14px;
+  }
+
+  .table-card tbody td {
+    color: #0f172a;
+    font-size: 14px;
+    padding: 13px 14px;
+    border-bottom: 1px solid #eef2f7;
+    vertical-align: middle;
+  }
+
+  .table-card tbody tr:hover {
+    background: #f8fafc;
+  }
+
+  .table-card tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .table-card a,
+  .table-card button {
+    border-radius: 10px;
+  }
+
+  .empty-table-note {
+    padding: 18px;
+    color: #64748b;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .print-only {
+    display: none;
+  }
+
+  .emoji {
+    display: inline;
+  }
+
+  @media (max-width: 760px) {
+    .pledge-list-page {
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+
+    .pledge-page-card {
+      padding: 10px;
+      border-radius: 16px;
+    }
+
+    .pledge-top-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .pledge-page-title {
+      text-align: left;
+      padding: 2px 4px;
+    }
+
+    .pledge-page-title h2 {
+      font-size: 21px;
+    }
+
+    .pledge-page-title p {
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      width: 100%;
+    }
+
+    .soft-btn {
+      width: 100%;
+    }
+
+    .section-card {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 14px;
+    }
+
+    .filters-card {
+      padding: 12px;
+    }
+
+    .table-card {
+      padding: 0;
+    }
+
+    .table-scroll {
+      border-radius: 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .table-card table {
+      min-width: 760px;
+    }
+
+    .table-card thead th,
+    .table-card tbody td {
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pledge-list-page {
+      padding: 0 4px;
+    }
+
+    .pledge-page-card {
+      padding: 8px;
+    }
+
+    .pledge-page-title h2 {
+      font-size: 20px;
+    }
+
+    .pledge-page-title p {
+      font-size: 13px;
+    }
+
+    .table-card table {
+      min-width: 760px;
+    }
+
+    .table-card thead th,
+    .table-card tbody td {
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 22mm 18mm;
+    }
+
+    body,
+    html,
+    main,
+    .container,
+    .wrapper,
+    .content,
+    .pledge-list-page,
+    .pledge-page-card,
+    .section-card,
+    .table-card,
+    .table-scroll {
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    .print-only {
+      display: block !important;
+    }
+
+    form,
+    input,
+    select,
+    textarea,
+    label[for],
+    .btn,
+    .button,
+    .buttons,
+    .toolbar,
+    .controls,
+    .filters,
+    .filter-bar,
+    .header-actions,
+    .actions,
+    .action-buttons,
+    .create-button,
+    .create-actions,
+    .pledge-top-row,
+    .filters-card,
+    .create-card {
+      display: none !important;
+    }
+
+    .emoji,
+    i,
+    svg,
+    .icon,
+    .fa,
+    [class*="fa-"],
+    .bi,
+    [class*="bi-"],
+    .mdi,
+    [class*="mdi-"],
+    .la,
+    [class*="la-"],
+    .ti,
+    [class*="ti-"],
+    .fe,
+    [data-icon] {
+      display: none !important;
+    }
+
+    .print-only img {
+      display: inline-block !important;
+    }
+
+    table {
+      width: 100% !important;
+      min-width: 0 !important;
+      border-collapse: separate !important;
+      border-spacing: 0 !important;
+      table-layout: auto !important;
+    }
+
+    thead {
+      display: table-header-group !important;
+    }
+
+    tfoot {
+      display: table-footer-group !important;
+    }
+
+    tbody {
+      display: table-row-group !important;
+    }
+
+    tr {
+      page-break-inside: avoid !important;
+      break-inside: avoid-page !important;
+    }
+
+    th,
+    td {
+      border: 1px solid #000 !important;
+      padding: 8px !important;
+      vertical-align: top !important;
+      word-break: break-word !important;
+      white-space: normal !important;
+      line-height: 1.25 !important;
+      color: #000 !important;
+      background: #fff !important;
+    }
+
+    thead tr,
+    thead th {
+      background: #eee !important;
+      color: #000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table thead th:has(a, button, .btn, [role="button"]),
+    table tbody td:has(a, button, .btn, [role="button"]) {
+      display: none !important;
+    }
+
+    [style*="overflow-x: auto"],
+    [style*="overflow: auto"],
+    [style*="overflow-x:auto"],
+    [style*="overflow:auto"] {
+      overflow: visible !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid-page !important;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      page-break-after: avoid !important;
+    }
+
+    * {
+      transform: none !important;
+    }
+
+    a {
+      color: #000 !important;
+      text-decoration: none !important;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block content %}
+
+<div class="pledge-list-page">
+
+  <div class="print-only" style="text-align:center; margin-bottom:10px;">
+    <img src="{% static 'images/church.png' %}" alt="Church Logo"
+         style="display:block; margin:0 auto 8px; max-height:70px; width:auto;">
+
+    <div style="font-size:20px; font-weight:700;">
+      Pledges Report
+    </div>
+
+    <div id="pledge-print-meta" style="font-size:12px; color:#333;"></div>
+
+    <div style="font-size:14px; margin-top:6px;">
+      Total Pledge: <strong id="p_print_total_pledge">—</strong> &nbsp;&nbsp;
+      Total Construction: <strong id="p_print_total_construction">—</strong> &nbsp;&nbsp;
+      Overall Total: <strong id="p_print_overall_total">—</strong>
+    </div>
+  </div>
+
+  <div class="pledge-page-card">
+
+    <div class="pledge-top-row no-print">
+      <div class="pledge-page-title">
+        <h2>Pledge List</h2>
+        <p>Angalia, chuja, chapisha, na simamia ahadi za washirika.</p>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" onclick="window.history.back()" class="soft-btn">
+          ⬅️ Back
+        </button>
+
+        <button type="button" onclick="prepareAndPrintPledges()" class="soft-btn print-btn">
+          🖨️ Print
+        </button>
+      </div>
+    </div>
+
+    <div class="section-card no-print">
+      {% include 'finance/partials/_pledge_header.html' %}
+    </div>
+
+    <div class="section-card create-card no-print">
+      {% include 'finance/partials/_pledge_button.html' %}
+    </div>
+
+    <div class="section-card filters-card no-print">
+      {% include 'finance/partials/_pledge_filters.html' %}
+    </div>
+
+    <div class="section-card table-card">
+      <div class="table-scroll">
+        {% include 'finance/partials/_pledge_table.html' %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function getNumberFromText(txt) {
+    if (!txt) return 0;
+    const n = txt.toString().replace(/[^0-9.\-]/g, '');
+    return n ? parseFloat(n) : 0;
+  }
+
+  function computeTotalsFromTable() {
+    let table = null;
+    const tables = Array.from(document.querySelectorAll('table'));
+
+    for (const t of tables) {
+      const hdr = t.querySelector('thead');
+      if (!hdr) continue;
+
+      const headerText = hdr.innerText.toLowerCase();
+      if (headerText.includes('pledge amount')) {
+        table = t;
+        break;
+      }
+    }
+
+    if (!table) {
+      return {
+        totalPledge: 0,
+        totalConstruction: 0
+      };
+    }
+
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    let totalPledge = 0;
+    let totalConstruction = 0;
+
+    const ths = Array.from(table.querySelectorAll('thead th')).map(function (th) {
+      return th.innerText.trim().toLowerCase();
+    });
+
+    const idxPledge = ths.findIndex(function (text) {
+      return text.includes('pledge amount');
+    });
+
+    const idxConstr = ths.findIndex(function (text) {
+      return text.includes('construction');
+    });
+
+    rows.forEach(function (tr) {
+      const tds = tr.querySelectorAll('td');
+
+      if (idxPledge >= 0 && tds[idxPledge]) {
+        totalPledge += getNumberFromText(tds[idxPledge].innerText);
+      }
+
+      if (idxConstr >= 0 && tds[idxConstr]) {
+        totalConstruction += getNumberFromText(tds[idxConstr].innerText);
+      }
+    });
+
+    return {
+      totalPledge: totalPledge,
+      totalConstruction: totalConstruction
+    };
+  }
+
+  function syncPledgePrintHeader() {
+    const elTP = document.getElementById('totalPledge');
+    const elTC = document.getElementById('totalConstruction');
+    const elTO = document.getElementById('overallTotal');
+
+    let totalPledge = elTP ? getNumberFromText(elTP.textContent) : null;
+    let totalConstruction = elTC ? getNumberFromText(elTC.textContent) : null;
+    let overall = elTO ? getNumberFromText(elTO.textContent) : null;
+
+    if (totalPledge === null || totalConstruction === null) {
+      const comp = computeTotalsFromTable();
+
+      if (totalPledge === null) {
+        totalPledge = comp.totalPledge;
+      }
+
+      if (totalConstruction === null) {
+        totalConstruction = comp.totalConstruction;
+      }
+    }
+
+    if (overall === null) {
+      overall = (totalPledge || 0) + (totalConstruction || 0);
+    }
+
+    const fmt = function (n) {
+      return isNaN(n)
+        ? '0.00'
+        : n.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+    };
+
+    const pP = document.getElementById('p_print_total_pledge');
+    const pC = document.getElementById('p_print_total_construction');
+    const pO = document.getElementById('p_print_overall_total');
+
+    if (pP) {
+      pP.textContent = fmt(totalPledge);
+    }
+
+    if (pC) {
+      pC.textContent = fmt(totalConstruction);
+    }
+
+    if (pO) {
+      pO.textContent = fmt(overall);
+    }
+
+    const meta = document.getElementById('pledge-print-meta');
+
+    if (meta) {
+      meta.textContent = "Printed: " + new Date().toLocaleString();
+    }
+  }
+
+  function prepareAndPrintPledges() {
+    syncPledgePrintHeader();
+    window.print();
+  }
+</script>
+{% endblock content %}

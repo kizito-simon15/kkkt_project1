@@ -1,0 +1,438 @@
+{% if only_styles %}
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  .pledge-filters {
+    width: 100%;
+    max-width: 920px;
+    margin: 14px auto;
+  }
+
+  .pledge-filter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .pledge-filter-title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .clear-pledge-filters-btn {
+    min-height: 38px;
+    padding: 8px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .clear-pledge-filters-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  .pledge-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .pledge-filter-group {
+    min-width: 0;
+  }
+
+  .pledge-filter-group.member {
+    grid-column: span 2;
+  }
+
+  .pledge-filter-group label {
+    display: block;
+    margin-bottom: 6px;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .pledge-filter-group input,
+  .pledge-filter-group select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .pledge-filter-group input::placeholder {
+    color: #94a3b8;
+  }
+
+  .pledge-filter-group input:focus,
+  .pledge-filter-group select:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+  }
+
+  .pledge-totals-container {
+    width: 100%;
+    max-width: 920px;
+    margin: 14px auto 0;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .pledge-total-item {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+  }
+
+  .pledge-total-item strong {
+    display: block;
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .pledge-total-item.pledge strong {
+    color: #1d4ed8;
+  }
+
+  .pledge-total-item.construction strong {
+    color: #15803d;
+  }
+
+  .pledge-total-item.overall strong {
+    color: #b45309;
+  }
+
+  .pledge-no-results {
+    display: none;
+    max-width: 920px;
+    margin: 12px auto 0;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 750;
+  }
+
+  @media (max-width: 760px) {
+    .pledge-filter-top {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .clear-pledge-filters-btn {
+      width: 100%;
+    }
+
+    .pledge-filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pledge-filter-group.member {
+      grid-column: auto;
+    }
+
+    .pledge-totals-container {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .pledge-total-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .pledge-total-item:last-child {
+      border-bottom: none;
+    }
+
+    .pledge-total-item strong {
+      text-align: right;
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .pledge-filters {
+      margin-top: 10px;
+    }
+
+    .pledge-filter-title {
+      font-size: 15px;
+    }
+
+    .pledge-filter-group input,
+    .pledge-filter-group select {
+      min-height: 41px;
+      font-size: 13px;
+    }
+  }
+</style>
+{% else %}
+
+<div class="pledge-filters">
+
+  <div class="pledge-filter-top">
+    <h3 class="pledge-filter-title">🔍 Filter Pledges</h3>
+
+    <button type="button" class="clear-pledge-filters-btn" onclick="clearPledgeFilters()">
+      Clear Filters
+    </button>
+  </div>
+
+  <div class="pledge-filter-grid">
+
+    <div class="pledge-filter-group member">
+      <label for="filterMember">Member Name / Phone / Address</label>
+      <input
+        type="text"
+        id="filterMember"
+        placeholder="Type any part..."
+        onkeyup="applyFilters()"
+      >
+    </div>
+
+    <div class="pledge-filter-group">
+      <label for="filterEnvelope">Envelope #</label>
+      <input
+        type="text"
+        id="filterEnvelope"
+        placeholder="e.g. 123"
+        onkeyup="applyFilters()"
+      >
+    </div>
+
+    <div class="pledge-filter-group">
+      <label for="filterYear">Year</label>
+      <select id="filterYear" onchange="applyFilters()">
+        <option value="">All Years</option>
+        {% for y in all_years %}
+          <option value="{{ y.year }}">{{ y.year }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="pledge-filter-group">
+      <label for="filterMonth">Month</label>
+      <select id="filterMonth" onchange="applyFilters()">
+        <option value="">All Months</option>
+        {% for m in months_list %}
+          <option value="{{ m }}">{{ m }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="pledge-filter-group">
+      <label for="filterFromDate">From Date</label>
+      <input
+        type="date"
+        id="filterFromDate"
+        onchange="applyFilters()"
+      >
+    </div>
+
+    <div class="pledge-filter-group">
+      <label for="filterToDate">To Date</label>
+      <input
+        type="date"
+        id="filterToDate"
+        onchange="applyFilters()"
+      >
+    </div>
+
+  </div>
+</div>
+
+<div class="pledge-totals-container">
+  <div class="pledge-total-item pledge">
+    Total Pledge
+    <strong id="totalPledge">0.00</strong>
+  </div>
+
+  <div class="pledge-total-item construction">
+    Total Construction
+    <strong id="totalConstruction">0.00</strong>
+  </div>
+
+  <div class="pledge-total-item overall">
+    Overall Total
+    <strong id="overallTotal">0.00</strong>
+  </div>
+</div>
+
+<div id="pledgeNoResults" class="pledge-no-results">
+  No pledges match the current filters.
+</div>
+
+<script>
+  var defaultYear = "{{ current_year_val|default:'' }}";
+
+  function formatAmount(value) {
+    return value.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function setTextIfExists(id, value) {
+    const el = document.getElementById(id);
+
+    if (el) {
+      el.textContent = value;
+    }
+  }
+
+  function applyFilters() {
+    const memberFilter = (document.getElementById('filterMember')?.value || '').toLowerCase();
+    const envelopeFilter = (document.getElementById('filterEnvelope')?.value || '').toLowerCase();
+    const yearFilter = document.getElementById('filterYear')?.value || '';
+    const monthFilter = (document.getElementById('filterMonth')?.value || '').toLowerCase();
+
+    const fromDateStr = document.getElementById('filterFromDate')?.value || '';
+    const toDateStr = document.getElementById('filterToDate')?.value || '';
+
+    let fromDate = fromDateStr ? new Date(fromDateStr) : null;
+    let toDate = toDateStr ? new Date(toDateStr) : null;
+
+    if (fromDate) {
+      fromDate.setHours(0, 0, 0, 0);
+    }
+
+    if (toDate) {
+      toDate.setHours(23, 59, 59, 999);
+    }
+
+    const tableBody = document.querySelector('.pledge-table tbody');
+
+    if (!tableBody) {
+      return;
+    }
+
+    const rows = tableBody.querySelectorAll('tr');
+
+    let totalPledge = 0;
+    let totalConstruction = 0;
+    let visibleRows = 0;
+
+    rows.forEach(function (row) {
+      const rowMember = (row.getAttribute('data-member') || '').toLowerCase();
+      const rowEnvelope = (row.getAttribute('data-envelope') || '').toLowerCase();
+      const rowYear = row.getAttribute('data-year') || '';
+      const rowMonth = (row.getAttribute('data-month') || '').toLowerCase();
+      const rowDateStr = row.getAttribute('data-date') || '';
+
+      const pledgeAmt = parseFloat(row.getAttribute('data-pledge-amount')) || 0;
+      const constructionAmt = parseFloat(row.getAttribute('data-pledge-construction')) || 0;
+
+      let show = true;
+
+      if (memberFilter && !rowMember.includes(memberFilter)) {
+        show = false;
+      }
+
+      if (envelopeFilter && !rowEnvelope.includes(envelopeFilter)) {
+        show = false;
+      }
+
+      if (yearFilter && rowYear !== yearFilter) {
+        show = false;
+      }
+
+      if (monthFilter && rowMonth !== monthFilter) {
+        show = false;
+      }
+
+      if (rowDateStr) {
+        const rowDate = new Date(rowDateStr);
+
+        if (fromDate && rowDate < fromDate) {
+          show = false;
+        }
+
+        if (toDate && rowDate > toDate) {
+          show = false;
+        }
+      }
+
+      row.style.display = show ? '' : 'none';
+
+      if (show) {
+        totalPledge += pledgeAmt;
+        totalConstruction += constructionAmt;
+        visibleRows++;
+      }
+    });
+
+    const overallTotal = totalPledge + totalConstruction;
+
+    setTextIfExists('totalPledge', formatAmount(totalPledge));
+    setTextIfExists('totalConstruction', formatAmount(totalConstruction));
+    setTextIfExists('overallTotal', formatAmount(overallTotal));
+    setTextIfExists('totalOverall', formatAmount(overallTotal));
+
+    const noResults = document.getElementById('pledgeNoResults');
+
+    if (noResults) {
+      noResults.style.display = visibleRows === 0 ? 'block' : 'none';
+    }
+  }
+
+  function clearPledgeFilters() {
+    const filterIds = [
+      'filterMember',
+      'filterEnvelope',
+      'filterYear',
+      'filterMonth',
+      'filterFromDate',
+      'filterToDate'
+    ];
+
+    filterIds.forEach(function (id) {
+      const el = document.getElementById(id);
+
+      if (el) {
+        el.value = '';
+      }
+    });
+
+    applyFilters();
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    const filterYear = document.getElementById('filterYear');
+
+    if (defaultYear && filterYear) {
+      filterYear.value = defaultYear;
+    }
+
+    applyFilters();
+  });
+</script>
+{% endif %}

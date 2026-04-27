@@ -1,0 +1,505 @@
+{% load humanize %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:rgba(15,23,42,.10);
+    --line-soft:rgba(15,23,42,.06);
+    --card:#ffffff;
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --green:#16a34a;
+    --amber:#d97706;
+    --red:#dc2626;
+  }
+
+  .pt-wrap{
+    width:100%;
+  }
+
+  .pt-wrap table{
+    width:100%;
+    min-width:1180px;
+    border-collapse:collapse;
+    margin:0;
+    background:#fff;
+  }
+
+  .pt-wrap thead tr{
+    background:#f8fafc;
+  }
+
+  .pt-wrap th{
+    padding:14px 12px;
+    text-align:left;
+    font-weight:900;
+    font-size:12px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:#334155;
+    border-bottom:1px solid rgba(15,23,42,.08);
+    white-space:nowrap;
+  }
+
+  .pt-wrap td{
+    padding:13px 12px;
+    text-align:left;
+    font-size:13px;
+    border-bottom:1px solid rgba(15,23,42,.06);
+    white-space:nowrap;
+    color:var(--ink);
+    background:#fff;
+    vertical-align:middle;
+    font-weight:600;
+  }
+
+  .pt-wrap tbody tr:nth-child(even) td{
+    background:#fcfdff;
+  }
+
+  .pt-wrap tbody tr:hover td{
+    background:rgba(37,99,235,.05);
+  }
+
+  .pt-wrap td:nth-child(1){
+    text-align:center;
+    font-weight:800;
+    width:60px;
+  }
+
+  .pt-wrap td:nth-child(3),
+  .pt-wrap td:nth-child(4),
+  .pt-wrap td:nth-child(5),
+  .pt-wrap td:nth-child(6){
+    font-variant-numeric:tabular-nums;
+  }
+
+  .pt-money{
+    font-weight:900;
+    color:#166534;
+  }
+
+  .pt-reduced{
+    font-weight:900;
+    color:var(--amber);
+  }
+
+  .pt-remaining{
+    font-weight:900;
+    color:#1d4ed8;
+  }
+
+  .pt-member{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    min-width:180px;
+  }
+
+  .pt-member-name{
+    font-weight:800;
+    color:#0f172a;
+  }
+
+  .pt-member-meta{
+    font-size:12px;
+    color:var(--mut);
+    font-weight:700;
+  }
+
+  .pt-date{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    min-width:120px;
+  }
+
+  .pt-date-main{
+    font-weight:800;
+    color:#0f172a;
+  }
+
+  .pt-date-sub{
+    font-size:12px;
+    color:var(--mut);
+    font-weight:700;
+  }
+
+  .pt-actions{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(52px, 1fr));
+    gap:10px;
+    align-items:start;
+    justify-items:center;
+    min-width:180px;
+  }
+
+  .pt-action{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    min-width:52px;
+    text-decoration:none;
+    background:transparent !important;
+    border:none !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    padding:0 !important;
+    font-size:11px;
+    font-weight:800;
+    line-height:1;
+    cursor:pointer;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+
+  .pt-action:hover{
+    transform:translateY(-1px);
+    opacity:.9;
+  }
+
+  .pt-action i{
+    font-size:18px;
+    line-height:1;
+  }
+
+  .pt-edit{
+    color:#b45309 !important;
+  }
+
+  .pt-reduce-btn{
+    color:#166534 !important;
+  }
+
+  .pt-delete{
+    color:#dc2626 !important;
+  }
+
+  .pt-empty{
+    margin:0;
+    padding:24px 14px;
+    text-align:center;
+    font-weight:800;
+    color:var(--mut);
+  }
+
+  .pt-modal{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(15,23,42,.45);
+    z-index:1050;
+    padding:16px;
+  }
+
+  .pt-modal.show{
+    display:flex;
+  }
+
+  .pt-modal-card{
+    width:100%;
+    max-width:420px;
+    background:#fff;
+    border:1px solid rgba(15,23,42,.10);
+    border-radius:18px;
+    box-shadow:0 20px 40px rgba(2,8,23,.18);
+    overflow:hidden;
+  }
+
+  .pt-modal-head{
+    padding:16px 16px 12px;
+    border-bottom:1px solid rgba(15,23,42,.06);
+  }
+
+  .pt-modal-title{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .pt-modal-sub{
+    margin:6px 0 0;
+    font-size:12px;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .pt-modal-body{
+    padding:16px;
+  }
+
+  .pt-modal-label{
+    display:block;
+    margin-bottom:6px;
+    font-size:12px;
+    font-weight:900;
+    color:#475569;
+  }
+
+  .pt-modal-input{
+    width:100%;
+    min-height:44px;
+    padding:11px 12px;
+    border-radius:14px;
+    border:1px solid rgba(15,23,42,.12);
+    outline:none;
+    font-size:14px;
+    font-weight:700;
+    box-sizing:border-box;
+  }
+
+  .pt-modal-input:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  .pt-modal-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+
+  .pt-modal-btn{
+    min-height:42px;
+    padding:10px 14px;
+    border-radius:12px;
+    border:1px solid rgba(15,23,42,.10);
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    text-decoration:none;
+  }
+
+  .pt-modal-save{
+    background:linear-gradient(135deg, #16a34a, #15803d);
+    color:#fff;
+    border:none;
+  }
+
+  .pt-modal-cancel{
+    background:#fff;
+    color:#475569;
+  }
+
+  @media (max-width: 768px){
+    .pt-wrap table{
+      min-width:1200px;
+    }
+
+    .pt-actions{
+      grid-template-columns:repeat(3, minmax(44px, 1fr));
+      gap:8px;
+      min-width:150px;
+    }
+
+    .pt-action{
+      min-width:44px;
+      font-size:10px;
+    }
+
+    .pt-action i{
+      font-size:16px;
+    }
+  }
+</style>
+
+<div class="pt-wrap">
+  {% if pledges %}
+    <table>
+      <thead>
+        <tr>
+          <th style="width:5%;">S/N</th>
+          <th style="width:18%;">Member</th>
+          <th style="width:12%;">Pledge</th>
+          <th style="width:12%;">Construction</th>
+          <th style="width:12%;">Reduced</th>
+          <th style="width:12%;">Remaining</th>
+          <th style="width:10%;">Year</th>
+          <th style="width:12%;">Date Given</th>
+          <th style="width:17%;">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="pledge-table-body">
+        {% for pledge in pledges %}
+          <tr
+            data-year="{% if pledge.year and pledge.year.year %}{{ pledge.year.year }}{% else %}{{ pledge.year|default:'' }}{% endif %}"
+            data-member="{% if pledge.member %}{{ pledge.member.full_name|default:pledge.member }}{% endif %}"
+            data-date="{% if pledge.date_given %}{{ pledge.date_given|date:'Y-m-d' }}{% endif %}"
+            data-amount="{{ pledge.pledge_amount|default:0 }}"
+          >
+            <td>{{ forloop.counter }}</td>
+
+            <td>
+              <div class="pt-member">
+                <span class="pt-member-name">
+                  {% if pledge.member %}
+                    {{ pledge.member.full_name|default:pledge.member }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </span>
+                <span class="pt-member-meta">
+                  {% if pledge.envelope_number %}
+                    Env: {{ pledge.envelope_number }}
+                  {% else %}
+                    No envelope
+                  {% endif %}
+                </span>
+              </div>
+            </td>
+
+            <td class="pt-money">
+              TZS {{ pledge.pledge_amount|default:0|floatformat:0|intcomma }}
+            </td>
+
+            <td class="pt-money">
+              TZS {{ pledge.pledge_for_construction|default:0|floatformat:0|intcomma }}
+            </td>
+
+            <td class="pt-reduced">
+              TZS {{ pledge.reduced_amount|default:0|floatformat:0|intcomma }}
+            </td>
+
+            <td class="pt-remaining">
+              TZS {{ pledge.remaining_display|default:pledge.remaining_amount|default:0|floatformat:0|intcomma }}
+            </td>
+
+            <td>
+              {% if pledge.year and pledge.year.year %}
+                {{ pledge.year.year }}
+              {% else %}
+                {{ pledge.year|default:"—" }}
+              {% endif %}
+            </td>
+
+            <td>
+              <div class="pt-date">
+                <span class="pt-date-main">
+                  {% if pledge.date_given %}
+                    {{ pledge.date_given|date:"M d, Y" }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </span>
+                <span class="pt-date-sub">
+                  {% if pledge.month %}{{ pledge.month }}{% endif %}
+                </span>
+              </div>
+            </td>
+
+            <td>
+              <div class="pt-actions">
+                <a href="{% url 'accountant_pledge_update' pledge.pk %}" class="pt-action pt-edit">
+                  <i class="bi bi-pencil-square"></i>
+                  <span>Edit</span>
+                </a>
+
+                <button
+                  type="button"
+                  class="pt-action pt-reduce-btn open-reduce-modal"
+                  data-reduce-url="{% url 'accountant_pledge_reduce' pledge.pk %}"
+                  data-member="{% if pledge.member %}{{ pledge.member.full_name|default:pledge.member }}{% else %}Member{% endif %}"
+                  data-remaining="{{ pledge.remaining_display|default:pledge.remaining_amount|default:0 }}"
+                >
+                  <i class="bi bi-dash-circle"></i>
+                  <span>Reduce</span>
+                </button>
+
+                <a href="{% url 'accountant_pledge_delete' pledge.pk %}" class="pt-action pt-delete">
+                  <i class="bi bi-trash3"></i>
+                  <span>Delete</span>
+                </a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p id="no-results-message" class="pt-empty">
+      No pledge records found in the current filtering.
+    </p>
+  {% endif %}
+</div>
+
+<div class="pt-modal" id="reduce-modal">
+  <div class="pt-modal-card">
+    <div class="pt-modal-head">
+      <h3 class="pt-modal-title">Reduce Pledge</h3>
+      <p class="pt-modal-sub" id="reduce-member-text">Enter amount to reduce.</p>
+    </div>
+
+    <div class="pt-modal-body">
+      <form method="post" id="reduce-form">
+        {% csrf_token %}
+
+        <label class="pt-modal-label" for="reduction_amount">Reduction Amount</label>
+        <input
+          type="number"
+          step="0.01"
+          min="0"
+          name="reduction_amount"
+          id="reduction_amount"
+          class="pt-modal-input"
+          placeholder="Enter amount">
+
+        <input type="hidden" name="next" value="{% url 'accountant_pledge_list' %}">
+
+        <div class="pt-modal-actions">
+          <button type="button" class="pt-modal-btn pt-modal-cancel" id="close-reduce-modal">
+            Cancel
+          </button>
+          <button type="submit" class="pt-modal-btn pt-modal-save">
+            Save Reduction
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('reduce-modal');
+    const reduceForm = document.getElementById('reduce-form');
+    const closeBtn = document.getElementById('close-reduce-modal');
+    const memberText = document.getElementById('reduce-member-text');
+
+    document.querySelectorAll('.open-reduce-modal').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const reduceUrl = this.dataset.reduceUrl;
+        const member = this.dataset.member || 'Member';
+        const remaining = this.dataset.remaining || '0';
+
+        if (reduceUrl) {
+          reduceForm.action = reduceUrl;
+        }
+
+        memberText.textContent = `${member} • Remaining: TZS ${remaining}`;
+        modal.classList.add('show');
+      });
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        modal.classList.remove('show');
+      });
+    }
+
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+          modal.classList.remove('show');
+        }
+      });
+    }
+  });
+</script>

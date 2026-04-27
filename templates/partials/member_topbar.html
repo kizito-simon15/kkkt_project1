@@ -1,0 +1,366 @@
+{% load static %}
+
+<style>
+  .mem-topbar-inner{
+    width:100%;
+    max-width:1320px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:nowrap;
+    min-width:0;
+  }
+
+  .mem-tb-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex:1;
+    min-width:0;
+  }
+
+  .mem-icon-btn{
+    width:38px;
+    height:38px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.10);
+    color:#fff;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:.15s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    flex:0 0 auto;
+    text-decoration:none;
+  }
+
+  .mem-icon-btn:hover{
+    background:rgba(255,255,255,.16);
+    transform:translateY(-1px);
+    color:#fff;
+  }
+
+  .mem-icon-btn i{ font-size:18px; }
+
+  .mem-app{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-decoration:none;
+    color:#fff;
+    padding:6px 10px;
+    border-radius:999px;
+    background:rgba(10,17,36,.55);
+    border:1px solid rgba(255,255,255,.16);
+    backdrop-filter: blur(10px);
+    min-width:0;
+    flex:1;
+    overflow:hidden;
+  }
+
+  .mem-app:hover{ color:#fff; }
+
+  .mem-app-logo{
+    width:34px;
+    height:34px;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+
+  .mem-app-logo img{
+    width:24px;
+    height:24px;
+    object-fit:contain;
+  }
+
+  .mem-app-txt{
+    line-height:1.05;
+    min-width:0;
+    overflow:hidden;
+  }
+
+  .mem-app-name{
+    font-weight:900;
+    font-size:12.5px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .mem-role-pill{
+    font-size:10px;
+    font-weight:900;
+    padding:3px 8px;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);
+    letter-spacing:.6px;
+    flex:0 0 auto;
+  }
+
+  .mem-app-sub{
+    font-size:11px;
+    color:rgba(255,255,255,.70);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:360px;
+  }
+
+  .mem-search{
+    flex:1;
+    max-width:560px;
+    height:38px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(10,17,36,.55);
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:999px;
+    padding:0 12px;
+    backdrop-filter: blur(10px);
+    min-width:0;
+  }
+
+  .mem-search i{ color:rgba(255,255,255,.70); }
+
+  .mem-search input{
+    flex:1;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:#fff;
+    font-size:12.5px;
+    padding:0 6px;
+    min-width:0;
+  }
+
+  .mem-search input::placeholder{
+    color:rgba(255,255,255,.55);
+  }
+
+  .mem-tb-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex:0 0 auto;
+    position:relative;
+  }
+
+  .mem-meta{
+    background:rgba(10,17,36,.55);
+    border:1px solid rgba(255,255,255,.16);
+    color:rgba(255,255,255,.82);
+    font-size:11px;
+    padding:8px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+    backdrop-filter: blur(10px);
+  }
+
+  .mem-translate-wrap{
+    position:relative;
+    flex:0 0 auto;
+  }
+
+  .mem-translate-panel{
+    position:absolute;
+    top:48px;
+    right:0;
+    width:220px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.10);
+    border-radius:16px;
+    box-shadow:0 18px 40px rgba(15,23,42,.16);
+    padding:12px;
+    display:none;
+    z-index:10050;
+  }
+
+  .mem-translate-panel.show{
+    display:block;
+  }
+
+  .mem-translate-title{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+  }
+
+  .mem-translate-title strong{
+    font-size:13px;
+    color:#0f172a;
+  }
+
+  .mem-translate-close{
+    border:none;
+    background:#f1f5f9;
+    color:#334155;
+    width:28px;
+    height:28px;
+    border-radius:999px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .mem-translate-actions{
+    display:grid;
+    gap:8px;
+  }
+
+  .mem-lang-btn{
+    width:100%;
+    border:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px;
+    padding:11px 12px;
+    border-radius:12px;
+    background:#f8fafc;
+    color:#0f172a;
+    font-weight:700;
+    transition:.15s ease;
+    border:1px solid #e2e8f0;
+  }
+
+  .mem-lang-btn:hover{
+    background:#eef5ff;
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .mem-lang-dot{
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    background:#2563eb;
+    flex:0 0 auto;
+  }
+
+  .mem-translate-note{
+    margin-top:10px;
+    font-size:11px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  @media (max-width: 991px){
+    .mem-search{ display:none; }
+    .mem-meta{ display:none; }
+    .mem-app-sub{ display:none; }
+    .mem-icon-btn{ width:36px; height:36px; }
+    .mem-icon-btn i{ font-size:17px; }
+    .mem-app{ padding:6px 8px; gap:8px; }
+    .mem-app-logo{ width:32px; height:32px; }
+    .mem-app-logo img{ width:22px; height:22px; }
+    .mem-tb-right{ gap:8px; }
+    .mem-translate-panel{ width:200px; top:44px; }
+  }
+
+  @media (max-width: 420px){
+    .mem-role-pill{ display:none; }
+    .mem-app-name{ font-size:12px; }
+    .mem-tb-right{ gap:6px; }
+    .mem-icon-btn{ width:34px; height:34px; }
+  }
+</style>
+
+<div class="mem-topbar-inner">
+  <div class="mem-tb-left">
+    <button class="mem-icon-btn" type="button" id="memMenuBtn" aria-label="Toggle sidebar" title="Menu">
+      <i id="memMenuIcon" class="bi bi-list"></i>
+    </button>
+
+    <a class="mem-app" href="{% url 'member_dashboard' %}">
+      <span class="mem-app-logo">
+        <img src="{% static 'images/church.png' %}" alt="Logo">
+      </span>
+
+      <span class="mem-app-txt">
+        <div class="mem-app-name">
+          KKKT Mkwawa
+          <span class="mem-role-pill">MEMBER</span>
+        </div>
+        <div class="mem-app-sub">Member dashboard</div>
+      </span>
+    </a>
+  </div>
+
+  <form class="mem-search" method="get" action="">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" placeholder="Search members, payments, invoices..." aria-label="Search">
+  </form>
+
+  <div class="mem-tb-right">
+    <div class="mem-meta">
+      {{ topbar_meta|default:"Today • 2026 • first term • monthly test" }}
+    </div>
+
+    <div class="mem-translate-wrap">
+      <button type="button" class="mem-icon-btn" id="memTranslateBtn" title="Translate" aria-label="Translate">
+        <i class="bi bi-translate"></i>
+      </button>
+
+      <div class="mem-translate-panel" id="memTranslatePanel">
+        <div class="mem-translate-title">
+          <strong>Select language</strong>
+          <button type="button" class="mem-translate-close" id="memTranslateClose" aria-label="Close">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+
+        <div class="mem-translate-actions">
+          <button type="button" class="mem-lang-btn" data-lang="en">
+            <span class="mem-lang-dot"></span>
+            <span>English</span>
+          </button>
+
+          <button type="button" class="mem-lang-btn" data-lang="sw">
+            <span class="mem-lang-dot"></span>
+            <span>Kiswahili</span>
+          </button>
+
+          <button type="button" class="mem-lang-btn" data-lang="fr">
+            <span class="mem-lang-dot"></span>
+            <span>Français</span>
+          </button>
+        </div>
+
+        <div class="mem-translate-note">
+          Choose one language to translate this page.
+        </div>
+      </div>
+    </div>
+
+    <button class="mem-icon-btn" type="button" id="memThemeBtn" title="Theme" aria-label="Theme">
+      <i id="memThemeIcon" class="bi bi-moon-stars"></i>
+    </button>
+
+    <a class="mem-icon-btn" href="#" title="Notifications" aria-label="Notifications">
+      <i class="bi bi-bell"></i>
+    </a>
+
+    <a class="mem-icon-btn" href="#" title="Profile" aria-label="Profile">
+      <i class="bi bi-person"></i>
+    </a>
+  </div>
+</div>

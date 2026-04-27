@@ -1,0 +1,486 @@
+<!-- _leader_summary.html -->
+<div class="lsum-wrap">
+
+    <div class="lsum-grid">
+        <div class="lsum-card">
+            <div class="lsum-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="lsum-text">
+                <span class="lsum-label">Total Leaders</span>
+                <strong id="totalLeaders" class="lsum-value">{{ total_leaders }}</strong>
+            </div>
+        </div>
+
+        <div class="lsum-card">
+            <div class="lsum-icon">
+                <i class="bi bi-gender-male"></i>
+            </div>
+            <div class="lsum-text">
+                <span class="lsum-label">Males</span>
+                <strong id="totalMales" class="lsum-value">{{ total_male }}</strong>
+            </div>
+        </div>
+
+        <div class="lsum-card">
+            <div class="lsum-icon">
+                <i class="bi bi-gender-female"></i>
+            </div>
+            <div class="lsum-text">
+                <span class="lsum-label">Females</span>
+                <strong id="totalFemales" class="lsum-value">{{ total_female }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="lsum-sort-wrap">
+        <div class="lsum-sort-head">
+            <div class="lsum-sort-title-wrap">
+                <span class="lsum-sort-icon">
+                    <i class="bi bi-arrow-down-up"></i>
+                </span>
+
+                <div>
+                    <span class="lsum-badge">Sorting</span>
+                    <h3 class="lsum-sort-title">Quick Sorting</h3>
+                    <p class="lsum-sort-sub">Arrange the leaders table by name or gender.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="lsum-sort-actions">
+            <button id="sortByName" type="button" class="lsum-btn lsum-btn-primary">
+                <i class="bi bi-sort-alpha-down"></i>
+                <span>Sort Name</span>
+            </button>
+
+            <button id="sortByGender" type="button" class="lsum-btn lsum-btn-light">
+                <i class="bi bi-gender-ambiguous"></i>
+                <span>Sort Gender</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .lsum-wrap{
+        --ink:#0f172a;
+        --muted:#64748b;
+        --card:#ffffff;
+        --soft:#f8fafc;
+        --line:#e2e8f0;
+        --primary:#0f766e;
+        --primary-dark:#0b5e57;
+
+        width:100%;
+        display:flex;
+        flex-direction:column;
+        gap:16px;
+        color:var(--ink);
+    }
+
+    .lsum-grid{
+        display:grid;
+        grid-template-columns:repeat(3, minmax(0,1fr));
+        gap:14px;
+        width:100%;
+    }
+
+    .lsum-card{
+        display:flex;
+        align-items:center;
+        gap:14px;
+        min-height:96px;
+        padding:18px;
+        border-radius:20px;
+        background:var(--card);
+        border:1px solid var(--line);
+        box-shadow:none;
+        min-width:0;
+        transition:.16s ease;
+    }
+
+    .lsum-card:hover{
+        border-color:#cbd5e1;
+        transform:translateY(-1px);
+    }
+
+    .lsum-icon{
+        width:48px;
+        height:48px;
+        border-radius:16px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#ecfeff;
+        border:1px solid #bae6fd;
+        color:var(--primary);
+        font-size:1.25rem;
+        flex:0 0 auto;
+        box-shadow:none;
+    }
+
+    .lsum-text{
+        min-width:0;
+        display:flex;
+        flex-direction:column;
+        gap:6px;
+    }
+
+    .lsum-label{
+        font-size:.75rem;
+        font-weight:900;
+        color:var(--muted);
+        letter-spacing:.06em;
+        text-transform:uppercase;
+        line-height:1.2;
+    }
+
+    .lsum-value{
+        font-size:1.75rem;
+        line-height:1;
+        font-weight:950;
+        color:var(--ink);
+        letter-spacing:-.04em;
+    }
+
+    .lsum-sort-wrap{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:16px;
+        border-radius:20px;
+        background:var(--card);
+        border:1px solid var(--line);
+        box-shadow:none;
+        padding:18px;
+    }
+
+    .lsum-sort-head{
+        min-width:0;
+    }
+
+    .lsum-sort-title-wrap{
+        display:flex;
+        align-items:flex-start;
+        gap:13px;
+        min-width:0;
+    }
+
+    .lsum-sort-icon{
+        width:44px;
+        height:44px;
+        border-radius:15px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#f0fdfa;
+        border:1px solid #ccfbf1;
+        color:var(--primary);
+        font-size:1.05rem;
+        flex:0 0 auto;
+        box-shadow:none;
+    }
+
+    .lsum-badge{
+        display:inline-flex;
+        align-items:center;
+        padding:5px 10px;
+        border-radius:999px;
+        background:#ecfeff;
+        border:1px solid #bae6fd;
+        color:var(--primary);
+        font-size:11px;
+        font-weight:900;
+        letter-spacing:.08em;
+        text-transform:uppercase;
+        line-height:1;
+    }
+
+    .lsum-sort-title{
+        margin:9px 0 4px;
+        font-size:1.08rem;
+        line-height:1.2;
+        font-weight:900;
+        color:var(--ink);
+        letter-spacing:-.02em;
+    }
+
+    .lsum-sort-sub{
+        margin:0;
+        font-size:.88rem;
+        color:var(--muted);
+        font-weight:600;
+        line-height:1.5;
+    }
+
+    .lsum-sort-actions{
+        display:flex;
+        align-items:center;
+        justify-content:flex-end;
+        gap:10px;
+        flex-wrap:wrap;
+        flex:0 0 auto;
+    }
+
+    .lsum-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        min-height:44px;
+        padding:0 16px;
+        border-radius:14px;
+        font-size:13px;
+        font-weight:900;
+        cursor:pointer;
+        border:1px solid transparent;
+        white-space:nowrap;
+        transition:.16s ease;
+        box-shadow:none;
+    }
+
+    .lsum-btn i{
+        font-size:.95rem;
+        line-height:1;
+        box-shadow:none;
+        text-shadow:none;
+    }
+
+    .lsum-btn-primary{
+        background:var(--primary);
+        border-color:var(--primary);
+        color:#ffffff;
+    }
+
+    .lsum-btn-primary:hover{
+        background:var(--primary-dark);
+        border-color:var(--primary-dark);
+        color:#ffffff;
+        transform:translateY(-1px);
+    }
+
+    .lsum-btn-light{
+        background:var(--soft);
+        border-color:var(--line);
+        color:var(--ink);
+    }
+
+    .lsum-btn-light:hover{
+        background:#eef2f7;
+        border-color:#cbd5e1;
+        color:var(--ink);
+        transform:translateY(-1px);
+    }
+
+    .lsum-btn:active{
+        transform:translateY(0);
+    }
+
+    html[data-theme="dark"] .lsum-wrap{
+        --ink:#e5e7eb;
+        --muted:#94a3b8;
+        --card:rgba(15,23,42,.96);
+        --soft:rgba(255,255,255,.06);
+        --line:rgba(255,255,255,.12);
+    }
+
+    html[data-theme="dark"] .lsum-card,
+    html[data-theme="dark"] .lsum-sort-wrap{
+        background:var(--card);
+        border-color:var(--line);
+        box-shadow:none;
+    }
+
+    html[data-theme="dark"] .lsum-icon,
+    html[data-theme="dark"] .lsum-sort-icon{
+        background:rgba(15,118,110,.16);
+        border-color:rgba(45,212,191,.18);
+        color:#99f6e4;
+    }
+
+    html[data-theme="dark"] .lsum-badge{
+        background:rgba(15,118,110,.16);
+        border-color:rgba(45,212,191,.18);
+        color:#99f6e4;
+    }
+
+    html[data-theme="dark"] .lsum-btn-light{
+        background:rgba(255,255,255,.06);
+        border-color:var(--line);
+        color:var(--ink);
+    }
+
+    @media (max-width: 900px){
+        .lsum-grid{
+            grid-template-columns:1fr;
+            gap:12px;
+        }
+
+        .lsum-card{
+            min-height:auto;
+            padding:16px;
+            border-radius:18px;
+        }
+
+        .lsum-sort-wrap{
+            align-items:flex-start;
+            flex-direction:column;
+            padding:16px;
+            border-radius:18px;
+        }
+
+        .lsum-sort-actions{
+            width:100%;
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+        }
+
+        .lsum-btn{
+            width:100%;
+        }
+    }
+
+    @media (max-width: 640px){
+        .lsum-wrap{
+            gap:12px;
+        }
+
+        .lsum-card{
+            gap:12px;
+            padding:14px;
+            border-radius:16px;
+        }
+
+        .lsum-icon{
+            width:44px;
+            height:44px;
+            border-radius:14px;
+            font-size:1.1rem;
+        }
+
+        .lsum-label{
+            font-size:.68rem;
+        }
+
+        .lsum-value{
+            font-size:1.45rem;
+        }
+
+        .lsum-sort-wrap{
+            padding:14px;
+            border-radius:16px;
+        }
+
+        .lsum-sort-title-wrap{
+            gap:11px;
+        }
+
+        .lsum-sort-icon{
+            width:40px;
+            height:40px;
+            border-radius:13px;
+            font-size:1rem;
+        }
+
+        .lsum-sort-title{
+            font-size:1rem;
+        }
+
+        .lsum-sort-sub{
+            font-size:.82rem;
+        }
+
+        .lsum-sort-actions{
+            grid-template-columns:1fr;
+            gap:8px;
+        }
+
+        .lsum-btn{
+            min-height:42px;
+            border-radius:14px;
+            font-size:12.5px;
+        }
+    }
+
+    @media (max-width: 420px){
+        .lsum-card{
+            padding:12px;
+        }
+
+        .lsum-sort-wrap{
+            padding:12px;
+        }
+    }
+</style>
+
+<script>
+    let nameSortAsc = true;
+    let genderSortAsc = true;
+
+    function getLeaderTableBody() {
+        return document.getElementById("leaderTableBody");
+    }
+
+    function getLeaderRows() {
+        const tableBody = getLeaderTableBody();
+        if (!tableBody) return [];
+        return Array.from(tableBody.querySelectorAll(".leader-row"));
+    }
+
+    function getLeaderName(row) {
+        const el = row.querySelector(".leader-name .name-txt");
+        return el ? el.textContent.trim().toLowerCase() : "";
+    }
+
+    function getLeaderGender(row) {
+        const el = row.querySelector(".gender-pill");
+        return el ? el.textContent.trim().toLowerCase() : "";
+    }
+
+    function toggleSortByName() {
+        const tableBody = getLeaderTableBody();
+        if (!tableBody) return;
+
+        const rows = getLeaderRows();
+
+        rows.sort((a, b) => {
+            const nameA = getLeaderName(a);
+            const nameB = getLeaderName(b);
+            return nameSortAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
+        });
+
+        nameSortAsc = !nameSortAsc;
+        rows.forEach(row => tableBody.appendChild(row));
+    }
+
+    function toggleSortByGender() {
+        const tableBody = getLeaderTableBody();
+        if (!tableBody) return;
+
+        const rows = getLeaderRows();
+
+        rows.sort((a, b) => {
+            const genderA = getLeaderGender(a);
+            const genderB = getLeaderGender(b);
+            return genderSortAsc ? genderA.localeCompare(genderB) : genderB.localeCompare(genderA);
+        });
+
+        genderSortAsc = !genderSortAsc;
+        rows.forEach(row => tableBody.appendChild(row));
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const sortByNameBtn = document.getElementById("sortByName");
+        const sortByGenderBtn = document.getElementById("sortByGender");
+
+        if (sortByNameBtn) {
+            sortByNameBtn.addEventListener("click", toggleSortByName);
+        }
+
+        if (sortByGenderBtn) {
+            sortByGenderBtn.addEventListener("click", toggleSortByGender);
+        }
+    });
+</script>

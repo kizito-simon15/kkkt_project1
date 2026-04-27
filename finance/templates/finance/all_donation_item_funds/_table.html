@@ -1,0 +1,421 @@
+<div class="donation-table-card">
+  <div class="donation-table-head">
+    <div class="donation-table-title">
+      <span class="donation-table-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h18"></path>
+          <path d="M3 12h18"></path>
+          <path d="M3 17h18"></path>
+          <path d="M7 3v18"></path>
+        </svg>
+      </span>
+
+      <div>
+        <h3>Donation Items</h3>
+        <p>Orodha ya periods, mass name, amount, notes na tarehe za records.</p>
+      </div>
+    </div>
+
+    <span class="donation-table-badge">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5h16"></path>
+        <path d="M4 12h16"></path>
+        <path d="M4 19h16"></path>
+      </svg>
+      Records
+    </span>
+  </div>
+
+  <div class="donation-table-wrap">
+    <table data-contribution="{{ contribution.name }}" class="donation-table">
+      <thead>
+        <tr>
+          <th>
+            <span class="th-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 2v4"></path>
+                <path d="M16 2v4"></path>
+                <path d="M3 10h18"></path>
+                <path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
+              </svg>
+              Period
+            </span>
+          </th>
+
+          <th>
+            <span class="th-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 21h16"></path>
+                <path d="M6 21V8l6-4 6 4v13"></path>
+                <path d="M9 21v-7h6v7"></path>
+              </svg>
+              Mass Name
+            </span>
+          </th>
+
+          <th class="amount-head">
+            <span class="th-label th-label-right">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2v20"></path>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+              Amount
+            </span>
+          </th>
+
+          <th>
+            <span class="th-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16v16H4z"></path>
+                <path d="M8 8h8"></path>
+                <path d="M8 12h8"></path>
+                <path d="M8 16h5"></path>
+              </svg>
+              Notes
+            </span>
+          </th>
+
+          <th>
+            <span class="th-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 2v4"></path>
+                <path d="M16 2v4"></path>
+                <path d="M3 10h18"></path>
+                <path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
+              </svg>
+              Date Created
+            </span>
+          </th>
+
+          <th>
+            <span class="th-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+              Date Updated
+            </span>
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in donation_items %}
+          {% include 'finance/all_donation_item_funds/_table_row.html' with item=item %}
+        {% empty %}
+          <tr>
+            <td colspan="6" class="donation-empty">
+              <div class="donation-empty-box">
+                <span class="donation-empty-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <path d="M7 10l5 5 5-5"></path>
+                    <path d="M12 15V3"></path>
+                  </svg>
+                </span>
+                <span>No donation items found.</span>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .donation-table-card{
+    --ink:#0f172a;
+    --muted:#64748b;
+    --card:#ffffff;
+    --soft:#f8fafc;
+    --line:#e2e8f0;
+    --primary:#0f766e;
+    --primary-dark:#0b5e57;
+
+    width:100%;
+    margin:16px 0 22px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    overflow:hidden;
+    color:var(--ink);
+  }
+
+  .donation-table-card,
+  .donation-table-card *{
+    box-sizing:border-box;
+  }
+
+  .donation-table-card svg{
+    width:100%;
+    height:100%;
+    display:block;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2.2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  .donation-table-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:18px 20px;
+    border-bottom:1px solid var(--line);
+    background:#ffffff;
+  }
+
+  .donation-table-title{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    min-width:0;
+  }
+
+  .donation-table-icon{
+    width:44px;
+    height:44px;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#ecfeff;
+    border:1px solid #bae6fd;
+    color:var(--primary);
+    flex:0 0 auto;
+  }
+
+  .donation-table-icon svg{
+    width:19px;
+    height:19px;
+  }
+
+  .donation-table-title h3{
+    margin:0;
+    font-size:1.08rem;
+    line-height:1.25;
+    font-weight:950;
+    letter-spacing:-.02em;
+    color:var(--ink);
+  }
+
+  .donation-table-title p{
+    margin:4px 0 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.5;
+    font-weight:600;
+  }
+
+  .donation-table-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:34px;
+    padding:0 12px;
+    border-radius:999px;
+    background:var(--soft);
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+
+  .donation-table-badge svg{
+    width:15px;
+    height:15px;
+    color:var(--primary);
+  }
+
+  .donation-table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .donation-table-wrap::-webkit-scrollbar{
+    height:8px;
+  }
+
+  .donation-table-wrap::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:999px;
+  }
+
+  .donation-table{
+    width:100%;
+    min-width:920px;
+    border-collapse:separate;
+    border-spacing:0;
+    background:#ffffff;
+    font-size:13px;
+  }
+
+  .donation-table th{
+    padding:14px 13px;
+    background:#0f172a;
+    color:#ffffff;
+    text-align:left;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+
+  .donation-table td{
+    padding:13px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+    vertical-align:middle;
+    font-weight:700;
+  }
+
+  .donation-table tbody tr:nth-child(even) td{
+    background:var(--soft);
+  }
+
+  .donation-table tbody tr:hover td{
+    background:#f0fdfa;
+  }
+
+  .donation-table th:nth-child(3),
+  .donation-table td:nth-child(3){
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .th-label{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    white-space:nowrap;
+  }
+
+  .th-label svg{
+    width:15px;
+    height:15px;
+    color:#cbd5e1;
+    flex:0 0 auto;
+  }
+
+  .th-label-right{
+    justify-content:flex-end;
+    width:100%;
+  }
+
+  .donation-empty{
+    padding:28px 18px !important;
+    text-align:center !important;
+    color:var(--muted) !important;
+    background:#ffffff !important;
+  }
+
+  .donation-empty-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-weight:800;
+  }
+
+  .donation-empty-icon{
+    width:46px;
+    height:46px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f0fdfa;
+    border:1px solid #ccfbf1;
+    color:var(--primary);
+  }
+
+  .donation-empty-icon svg{
+    width:20px;
+    height:20px;
+  }
+
+  html[data-theme="dark"] .donation-table-card{
+    --ink:#e5e7eb;
+    --muted:#94a3b8;
+    --card:#111827;
+    --soft:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.12);
+  }
+
+  html[data-theme="dark"] .donation-table-head,
+  html[data-theme="dark"] .donation-table,
+  html[data-theme="dark"] .donation-empty{
+    background:var(--card) !important;
+  }
+
+  html[data-theme="dark"] .donation-table-icon,
+  html[data-theme="dark"] .donation-empty-icon{
+    background:rgba(15,118,110,.16);
+    border-color:rgba(45,212,191,.18);
+    color:#99f6e4;
+  }
+
+  html[data-theme="dark"] .donation-table tbody tr:hover td{
+    background:rgba(15,118,110,.16);
+  }
+
+  @media (max-width:640px){
+    .donation-table-card{
+      border-radius:18px;
+      margin:14px 0 18px;
+    }
+
+    .donation-table-head{
+      align-items:flex-start;
+      flex-direction:column;
+      padding:15px 14px;
+    }
+
+    .donation-table-title{
+      gap:10px;
+    }
+
+    .donation-table-icon{
+      width:40px;
+      height:40px;
+      border-radius:13px;
+    }
+
+    .donation-table-title h3{
+      font-size:1rem;
+    }
+
+    .donation-table-title p{
+      font-size:12.5px;
+    }
+
+    .donation-table-badge{
+      width:100%;
+    }
+
+    .donation-table{
+      min-width:840px;
+      font-size:12.5px;
+    }
+
+    .donation-table th,
+    .donation-table td{
+      padding:11px 10px;
+    }
+  }
+
+  @media (max-width:420px){
+    .donation-table{
+      min-width:800px;
+    }
+  }
+</style>

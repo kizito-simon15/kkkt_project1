@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="leaders-page-shell">
+    <div class="leaders-page-inner">
+
+        <!-- 🔹 Header Section -->
+        <section class="leaders-block leaders-block-header">
+            {% include 'leaders/partials/_leader_header.html' %}
+        </section>
+
+        <!-- 🔍 Search & Filter Section -->
+        <section class="leaders-block leaders-block-filter">
+            {% include 'leaders/partials/_leader_filter.html' %}
+        </section>
+
+        <!-- 📊 Leader Statistics -->
+        <section class="leaders-block leaders-block-summary">
+            {% include 'leaders/partials/_leader_summary.html' %}
+        </section>
+
+        <!-- 📋 Leaders Table -->
+        <section class="leaders-block leaders-block-table">
+            {% include 'leaders/partials/_leader_table.html' %}
+        </section>
+
+    </div>
+</div>
+
+<style>
+    :root{
+        --page-bg:#f8fafc;
+        --card:#ffffff;
+        --ink:#0f172a;
+        --mut:#64748b;
+        --line:#e2e8f0;
+        --shadow:0 12px 30px rgba(15,23,42,.06);
+        --radius-xl:24px;
+        --radius-lg:18px;
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .leaders-page-shell{
+        width:100%;
+        padding:18px 14px 28px;
+    }
+
+    .leaders-page-inner{
+        width:100%;
+        max-width:1280px;
+        margin:0 auto;
+        display:flex;
+        flex-direction:column;
+        gap:14px;
+    }
+
+    .leaders-block{
+        width:100%;
+        min-width:0;
+    }
+
+    .leaders-block > *{
+        width:100%;
+        min-width:0;
+    }
+
+    .leaders-block-header,
+    .leaders-block-filter,
+    .leaders-block-summary,
+    .leaders-block-table{
+        animation:fadeUp .28s ease both;
+    }
+
+    .leaders-block-filter{ animation-delay:.03s; }
+    .leaders-block-summary{ animation-delay:.06s; }
+    .leaders-block-table{ animation-delay:.09s; }
+
+    @keyframes fadeUp{
+        from{
+            opacity:0;
+            transform:translateY(8px);
+        }
+        to{
+            opacity:1;
+            transform:translateY(0);
+        }
+    }
+
+    @media (max-width: 768px){
+        .leaders-page-shell{
+            padding:12px 10px 22px;
+        }
+
+        .leaders-page-inner{
+            gap:12px;
+        }
+    }
+
+    @media (max-width: 480px){
+        .leaders-page-shell{
+            padding:10px 8px 18px;
+        }
+
+        .leaders-page-inner{
+            gap:10px;
+        }
+    }
+</style>
+{% endblock %}

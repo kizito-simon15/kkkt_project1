@@ -1,0 +1,315 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  .offering-form-page {
+    width: 100%;
+    max-width: 680px;
+    margin: 24px auto;
+    padding: 0 14px;
+  }
+
+  .offering-form-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    padding: 22px;
+  }
+
+  .form-header {
+    margin-bottom: 22px;
+    text-align: center;
+  }
+
+  .form-header h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 24px;
+    font-weight: 850;
+    line-height: 1.25;
+  }
+
+  .category-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .offering-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-error-box {
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13px;
+  }
+
+  .form-error-box ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .form-group {
+    min-width: 0;
+  }
+
+  .form-group:has(textarea) {
+    grid-column: 1 / -1;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 750;
+  }
+
+  .required-mark {
+    color: #dc2626;
+  }
+
+  .offering-form-card input,
+  .offering-form-card select,
+  .offering-form-card textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 45px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 15px;
+    outline: none;
+    transition: 0.2s ease;
+  }
+
+  .offering-form-card textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .offering-form-card input:hover,
+  .offering-form-card select:hover,
+  .offering-form-card textarea:hover {
+    border-color: #94a3b8;
+  }
+
+  .offering-form-card input:focus,
+  .offering-form-card select:focus,
+  .offering-form-card textarea:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+  }
+
+  .offering-form-card input[type="number"]::-webkit-inner-spin-button,
+  .offering-form-card input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .field-error {
+    display: block;
+    margin-top: 7px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .button-row {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .submit-btn,
+  .cancel-btn {
+    width: 100%;
+    min-height: 47px;
+    border-radius: 13px;
+    padding: 12px 15px;
+    font-size: 15px;
+    font-weight: 850;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .submit-btn {
+    border: none;
+    color: #ffffff;
+  }
+
+  .submit-btn.create {
+    background: #0d6efd;
+  }
+
+  .submit-btn.create:hover {
+    background: #0b5ed7;
+  }
+
+  .submit-btn.update {
+    background: #16a34a;
+  }
+
+  .submit-btn.update:hover {
+    background: #15803d;
+  }
+
+  .cancel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+  }
+
+  .cancel-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  @media (max-width: 640px) {
+    .offering-form-page {
+      margin: 16px auto;
+      padding: 0 8px;
+    }
+
+    .offering-form-card {
+      padding: 18px;
+      border-radius: 16px;
+    }
+
+    .form-header h2 {
+      font-size: 21px;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    .button-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .offering-form-page {
+      padding: 0 5px;
+    }
+
+    .offering-form-card {
+      padding: 15px;
+    }
+
+    .form-header h2 {
+      font-size: 20px;
+    }
+  }
+</style>
+
+<div class="offering-form-page">
+  <div class="offering-form-card">
+
+    <div class="form-header">
+      <h2>
+        {% if form.instance.pk %}
+          Update Offering
+        {% else %}
+          Create Offering
+        {% endif %}
+      </h2>
+
+      {% if chosen_category %}
+        <div class="category-badge">
+          📌 {{ chosen_category.name }}
+        </div>
+      {% endif %}
+    </div>
+
+    <form method="POST" novalidate class="offering-form">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-error-box">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">
+              {{ field.label }}
+              {% if field.field.required %}
+                <span class="required-mark">*</span>
+              {% endif %}
+            </label>
+
+            {{ field }}
+
+            {% if field.errors %}
+              <small class="field-error">
+                {{ field.errors.0 }}
+              </small>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="button-row">
+        <button
+          type="submit"
+          class="submit-btn {% if form.instance.pk %}update{% else %}create{% endif %}"
+        >
+          {% if form.instance.pk %}
+            💾 Save Changes
+          {% else %}
+            ➕ Create Offering
+          {% endif %}
+        </button>
+
+        <a href="{% url 'offering_category_list' %}" class="cancel-btn">
+          Cancel
+        </a>
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

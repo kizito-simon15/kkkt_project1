@@ -1,0 +1,245 @@
+<!-- Header Section -->
+<div class="leaders-head-wrap">
+    <div class="leaders-head-card">
+
+        <div class="leaders-head-top">
+            <!-- Back Button -->
+            <button type="button" onclick="window.history.back()" class="leaders-back-btn" title="Go Back">
+                <span class="leaders-back-icon">←</span>
+                <span>Back</span>
+            </button>
+
+            <!-- Title -->
+            <div class="leaders-head-title-wrap">
+                <div class="leaders-head-badge">Leaders Management</div>
+                <h2 class="leaders-head-title">Active Leaders List</h2>
+                <p class="leaders-head-subtitle">
+                    View and manage active church leaders in a clean modern layout.
+                </p>
+            </div>
+
+            <!-- Menu Button -->
+            <div class="leaders-head-menu">
+                {% include 'accounts/partials/menu_button_partial.html' %}
+            </div>
+        </div>
+
+        <!-- Add Leader Button -->
+        <div class="leaders-head-actions">
+            <a href="{% url 'create_leader' %}" class="leaders-add-btn">
+                <span>➕</span>
+                <span>Add New Leader</span>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    :root{
+        --ink:#0f172a;
+        --mut:#64748b;
+        --line:#e2e8f0;
+        --card:#ffffff;
+
+        --blue:#2563eb;
+        --blue-dark:#1d4ed8;
+        --blue-soft:#eff6ff;
+
+        --green:#16a34a;
+        --green-dark:#15803d;
+
+        --shadow:0 12px 28px rgba(15,23,42,.06);
+        --radius-xl:24px;
+        --radius-lg:18px;
+        --radius-md:14px;
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .leaders-head-wrap{
+        width:100%;
+        max-width:1100px;
+        margin:0 auto 16px;
+        padding:0 10px;
+    }
+
+    .leaders-head-card{
+        background:var(--card);
+        border:1px solid var(--line);
+        border-radius:var(--radius-xl);
+        box-shadow:var(--shadow);
+        padding:18px 20px;
+    }
+
+    .leaders-head-top{
+        display:grid;
+        grid-template-columns:auto 1fr auto;
+        align-items:center;
+        gap:14px;
+    }
+
+    .leaders-back-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        min-height:44px;
+        padding:10px 16px;
+        border:none;
+        border-radius:999px;
+        background:var(--blue-soft);
+        color:var(--blue);
+        font-size:13px;
+        font-weight:900;
+        cursor:pointer;
+        transition:transform .15s ease, opacity .15s ease, background .15s ease;
+        white-space:nowrap;
+    }
+
+    .leaders-back-btn:hover{
+        transform:translateY(-1px);
+        opacity:.97;
+        background:#dbeafe;
+    }
+
+    .leaders-back-icon{
+        font-size:16px;
+        line-height:1;
+    }
+
+    .leaders-head-title-wrap{
+        min-width:0;
+        text-align:center;
+        padding:0 8px;
+    }
+
+    .leaders-head-badge{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        min-height:28px;
+        padding:6px 10px;
+        border-radius:999px;
+        background:var(--blue-soft);
+        color:var(--blue);
+        font-size:11px;
+        font-weight:900;
+        text-transform:uppercase;
+        letter-spacing:.08em;
+        margin-bottom:8px;
+    }
+
+    .leaders-head-title{
+        margin:0;
+        font-size:clamp(1.3rem, 2.8vw, 2rem);
+        font-weight:900;
+        line-height:1.1;
+        color:var(--ink);
+        word-break:break-word;
+    }
+
+    .leaders-head-subtitle{
+        margin:8px 0 0;
+        font-size:13px;
+        line-height:1.6;
+        color:var(--mut);
+    }
+
+    .leaders-head-menu{
+        display:flex;
+        align-items:center;
+        justify-content:flex-end;
+    }
+
+    .leaders-head-actions{
+        display:flex;
+        justify-content:center;
+        margin-top:16px;
+    }
+
+    .leaders-add-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        min-height:46px;
+        padding:12px 20px;
+        border-radius:14px;
+        background:linear-gradient(135deg, var(--green), var(--green-dark));
+        color:#fff;
+        text-decoration:none;
+        font-size:14px;
+        font-weight:900;
+        box-shadow:0 10px 18px rgba(22,163,74,.16);
+        transition:transform .15s ease, opacity .15s ease;
+        white-space:nowrap;
+    }
+
+    .leaders-add-btn:hover{
+        transform:translateY(-1px);
+        opacity:.97;
+        text-decoration:none;
+        color:#fff;
+    }
+
+    @media (max-width: 900px){
+        .leaders-head-top{
+            grid-template-columns:1fr;
+            justify-items:center;
+            text-align:center;
+        }
+
+        .leaders-head-title-wrap{
+            padding:0;
+        }
+
+        .leaders-head-menu{
+            width:100%;
+            justify-content:center;
+        }
+    }
+
+    @media (max-width: 768px){
+        .leaders-head-wrap{
+            padding:0 8px;
+            margin-bottom:12px;
+        }
+
+        .leaders-head-card{
+            padding:14px;
+            border-radius:20px;
+        }
+
+        .leaders-head-title{
+            font-size:1.5rem;
+        }
+
+        .leaders-head-subtitle{
+            font-size:12.5px;
+        }
+
+        .leaders-add-btn{
+            width:100%;
+            min-height:44px;
+            border-radius:12px;
+            box-shadow:none;
+        }
+    }
+
+    @media (max-width: 480px){
+        .leaders-back-btn{
+            width:100%;
+        }
+
+        .leaders-head-title{
+            font-size:1.3rem;
+        }
+
+        .leaders-head-badge{
+            font-size:10px;
+        }
+    }
+</style>

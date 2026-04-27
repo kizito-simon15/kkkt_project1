@@ -1,0 +1,1401 @@
+{% extends 'accountant_base.html' %}
+{% load static humanize %}
+
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --muted:#475569;
+    --line:#e2e8f0;
+    --card:#ffffff;
+    --soft:#f8fafc;
+
+    --accent:#2563eb;
+    --good:#16a34a;
+    --warn:#f59e0b;
+
+    --radius-lg:16px;
+    --radius-md:12px;
+  }
+
+  #report-root{
+    color:var(--ink);
+    font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  #report-root *{
+    box-sizing:border-box;
+  }
+
+  [hidden]{ display:none !important; }
+  .print-only{ display:none !important; }
+
+  .money{
+    font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    font-variant-numeric:tabular-nums lining-nums;
+    text-align:right !important;
+    white-space:nowrap !important;
+  }
+
+  .nowrap{
+    white-space:nowrap !important;
+  }
+
+  .screen-shell{
+    width:min(1800px, calc(100% - 8px));
+    margin:6px auto 14px;
+  }
+
+  .toolbar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 14px;
+    background:#fff;
+    border-bottom:1px solid rgba(2,6,23,.06);
+  }
+
+  .toolbar-title{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    letter-spacing:.2px;
+    color:var(--ink);
+  }
+
+  .toolbar-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 14px;
+    border-radius:12px;
+    border:none;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+
+  .btn:hover{
+    transform:translateY(-1px);
+    opacity:.96;
+    text-decoration:none;
+  }
+
+  .btn-primary{ background:var(--accent); color:#fff; }
+  .btn-success{ background:var(--good); color:#fff; }
+  .btn-warn{ background:#fff7ed; color:#9a3412; border:1px solid #fed7aa; }
+  .btn-dark{ background:#334155; color:#fff; }
+
+  .print-select{
+    min-height:42px;
+    padding:0 12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#fff;
+    color:var(--ink);
+    font-size:13px;
+    font-weight:800;
+    outline:none;
+  }
+
+  .print-select:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .sheet{
+    width:100%;
+    max-width:none;
+    margin:0 auto;
+    padding:6px 0 10px;
+    background:#fff;
+  }
+
+  .print-section{
+    margin:0 0 14px;
+    padding:14px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#fff;
+  }
+
+  .sec-title{
+    margin:0 0 12px;
+    font-size:18px;
+    font-weight:900;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    color:var(--ink);
+  }
+
+  .sec-title small{
+    font-size:12px;
+    font-weight:700;
+    color:var(--muted);
+  }
+
+  .filters-card{
+    margin:10px 0 12px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:flex-end;
+    padding:12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--soft);
+  }
+
+  .fg{
+    flex:1 1 180px;
+    min-width:180px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+
+  .fg label{
+    font-size:12px;
+    font-weight:800;
+    color:var(--muted);
+  }
+
+  .fg select,
+  .fg input{
+    width:100%;
+    min-height:42px;
+    padding:0 12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#fff;
+    font-size:14px;
+    font-weight:700;
+    color:var(--ink);
+    outline:none;
+  }
+
+  .fg select:focus,
+  .fg input:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .fg-actions{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .btn-apply{
+    height:42px;
+    padding:0 14px;
+    border:none;
+    border-radius:12px;
+    background:var(--accent);
+    color:#fff;
+    font-weight:800;
+    cursor:pointer;
+  }
+
+  .btn-reset{
+    height:42px;
+    padding:0 14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#fff;
+    color:var(--ink);
+    font-weight:800;
+    text-decoration:none;
+  }
+
+  .summary-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+    gap:10px;
+    margin-top:10px;
+  }
+
+  .sum-card{
+    padding:12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#fff;
+  }
+
+  .sum-label{
+    font-size:12px;
+    font-weight:800;
+    color:var(--muted);
+  }
+
+  .sum-value{
+    margin-top:6px;
+    font-size:18px;
+    font-weight:900;
+    color:var(--ink);
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+
+  .sum-income{ background:#f0fdf4; border-color:#bbf7d0; }
+  .sum-exp{ background:#fff7ed; border-color:#fed7aa; }
+  .sum-total{ background:#eff6ff; border-color:#bfdbfe; }
+  .sum-net-pos{ background:#ecfdf5; border-color:#a7f3d0; }
+  .sum-net-neg{ background:#fef2f2; border-color:#fecaca; }
+
+  .table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  #printArea table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    background:#fff;
+    table-layout:auto;
+  }
+
+  #printArea thead th{
+    background:var(--soft);
+    color:var(--ink);
+    font-size:12.5px;
+    font-weight:900;
+    text-align:left;
+    padding:9px 10px;
+    border-bottom:1px solid var(--line);
+    white-space:normal;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+
+  #printArea tbody td{
+    font-size:12.5px;
+    padding:9px 10px;
+    border-bottom:1px solid #eef2f7;
+    vertical-align:top;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    word-break:normal;
+    hyphens:auto;
+  }
+
+  #printArea tbody tr:nth-child(odd) td{
+    background:#fcfdff;
+  }
+
+  #printArea tfoot td{
+    background:var(--soft);
+    border-top:1px solid var(--line);
+    font-weight:900;
+    padding:9px 10px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+
+  .table-wrap table,
+  #printArea .report-section table{
+    min-width:960px;
+  }
+
+  @page{
+    size:A4;
+    margin:10mm 10mm 12mm 10mm;
+  }
+
+  @media print{
+    html, body{
+      background:#fff !important;
+    }
+
+    body *{
+      visibility:hidden !important;
+    }
+
+    #printArea,
+    #printArea *{
+      visibility:visible !important;
+    }
+
+    #printArea{
+      position:static !important;
+      inset:auto !important;
+      width:100% !important;
+      max-width:none !important;
+      margin:0 !important;
+      padding:0 !important;
+      background:#fff !important;
+      overflow:visible !important;
+    }
+
+    .print-only{
+      display:block !important;
+    }
+
+    .print-letterhead{
+      position:static !important;
+      top:auto !important;
+      left:auto !important;
+      right:auto !important;
+      display:flex !important;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin:0 0 5mm 0 !important;
+      padding:0 0 3mm 0 !important;
+      border-bottom:1px solid #dbe3ef;
+      background:#fff !important;
+    }
+
+    .lh-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .lh-logo{
+      width:16mm;
+      height:16mm;
+      object-fit:contain;
+      display:block;
+    }
+
+    .lh-name{
+      font-weight:900;
+      font-size:12pt;
+    }
+
+    .lh-sub,
+    .lh-date{
+      font-size:8.8pt;
+      color:#64748b;
+    }
+
+    .print-footer{
+      display:none !important;
+    }
+
+    .print-section{
+      border:1px solid #e5e7eb !important;
+      border-radius:8px !important;
+      padding:5mm !important;
+      margin:0 0 6mm 0 !important;
+      box-shadow:none !important;
+      break-inside:auto !important;
+      page-break-inside:auto !important;
+    }
+
+    .sec-title{
+      font-size:11pt !important;
+      margin:0 0 5px !important;
+      padding-bottom:2mm !important;
+      border-bottom:1px dashed #d1d5db;
+    }
+
+    #printArea form,
+    #printArea .btn,
+    #printArea select,
+    #printArea input,
+    #printArea textarea,
+    [role="toolbar"],
+    .print-hide,
+    .toolbar{
+      display:none !important;
+    }
+
+    .table-wrap{
+      overflow:visible !important;
+    }
+
+    .table-wrap table,
+    #printArea table{
+      min-width:0 !important;
+      width:100% !important;
+      table-layout:auto !important;
+      border-collapse:collapse !important;
+    }
+
+    #printArea thead{
+      display:table-header-group !important;
+    }
+
+    #printArea tfoot{
+      display:table-footer-group !important;
+    }
+
+    #printArea thead th{
+      font-size:8.8pt !important;
+      padding:6px 6px !important;
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+      word-break:normal !important;
+      background:#fff !important;
+      border-bottom:1px dashed #cbd5e1 !important;
+    }
+
+    #printArea tbody td,
+    #printArea tfoot td,
+    #printArea tfoot th{
+      font-size:8.5pt !important;
+      padding:6px 6px !important;
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+      word-break:normal !important;
+      hyphens:auto !important;
+      background:#fff !important;
+      border-bottom:1px dashed #e5e7eb !important;
+    }
+
+    #printArea tbody tr:nth-child(odd) td{
+      background:#fff !important;
+    }
+
+    #printArea .nowrap,
+    #printArea .money{
+      white-space:nowrap !important;
+      overflow-wrap:normal !important;
+      word-break:normal !important;
+      hyphens:none !important;
+    }
+
+    tr{
+      break-inside:avoid-page;
+      page-break-inside:avoid;
+    }
+
+    h1,h2,h3{
+      page-break-after:avoid;
+    }
+  }
+
+  @media (max-width: 768px){
+    .toolbar{
+      padding:10px;
+      align-items:flex-start;
+      flex-direction:column;
+    }
+
+    .toolbar-title{
+      font-size:16px;
+    }
+
+    .toolbar-actions{
+      width:100%;
+      overflow-x:auto;
+      flex-wrap:nowrap;
+      padding-bottom:2px;
+    }
+
+    .toolbar-actions::-webkit-scrollbar{
+      display:none;
+    }
+
+    .btn{
+      flex:0 0 auto;
+      font-size:13px;
+      padding:9px 12px;
+    }
+
+    .print-select{
+      min-width:220px;
+    }
+
+    .sheet{
+      margin:0 auto;
+      padding:10px 0 14px;
+      max-width:100%;
+      border-radius:0;
+    }
+
+    .filters-card{
+      gap:10px;
+    }
+
+    .fg{
+      min-width:160px;
+      flex:1 1 160px;
+    }
+
+    .fg-actions{
+      width:100%;
+      justify-content:stretch;
+    }
+
+    .btn-apply,
+    .btn-reset{
+      flex:1 1 auto;
+    }
+
+    .print-section{
+      padding:12px;
+    }
+
+    .table-wrap table,
+    #printArea .report-section table{
+      min-width:680px;
+    }
+  }
+</style>
+
+<div class="print-hide toolbar">
+  <h3 class="toolbar-title">📊 General Finance Report — All-in-One</h3>
+
+  <div class="toolbar-actions">
+    <select id="printSectionSelect" class="print-select">
+      <option value="all">Print Report Yote</option>
+      <option value="sec-header">Header & Summary Tu</option>
+      <option value="sec-a">Monthly Expenditures Tu</option>
+      <option value="sec-b">Offerings Detail Tu</option>
+      <option value="sec-cde">Contributions & Donations Tu</option>
+      <option value="sec-h">Expenditures Detail Tu</option>
+      <option value="sec-fr">Facility Renting Tu</option>
+      <option value="sec-ij">Pledges Tu</option>
+    </select>
+
+    <a href="{% url 'accountant_finance_report' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"
+       class="btn btn-dark" target="_blank" rel="noopener">🧾 Printable Page</a>
+
+    <button onclick="printReport()" class="btn btn-primary" type="button">🖨️ Print</button>
+    <button onclick="downloadPDF()" class="btn btn-success" type="button">📄 PDF</button>
+    <button onclick="exportToExcel()" class="btn btn-warn" type="button">📊 Excel</button>
+  </div>
+</div>
+
+<div id="report-root" lang="sw">
+  <div id="printArea" class="sheet">
+
+    <header class="print-letterhead print-only" aria-hidden="true">
+      <div class="lh-left">
+        <img src="{% static 'images/church.png' %}" alt="KKKT Mkwawa Logo" class="lh-logo">
+        <div class="lh-meta">
+          <div class="lh-name">KKKT Mkwawa Parish</div>
+          <div class="lh-sub">General Finance Report</div>
+        </div>
+      </div>
+      <div class="lh-right">
+        <div class="lh-date">Printed: <span class="lh-now"></span></div>
+      </div>
+    </header>
+
+    <section id="sec-header" class="print-section">
+      <h2 class="sec-title">
+        <span>Report Header & Summary</span>
+        <small>
+          {% if selected_year %}Year: {{ selected_year.year }}{% else %}Year: —{% endif %}
+          &nbsp; • &nbsp; Scope: {{ report_scope|default:"day" }}
+          &nbsp; • &nbsp; Generated on: {% now "d M Y, H:i" %}
+        </small>
+      </h2>
+
+      <form method="get" class="filters-card print-hide">
+        <div class="fg">
+          <label for="id_scope">Period</label>
+          <select name="report_scope" id="id_scope">
+            <option value="day" {% if report_scope == 'day' %}selected{% endif %}>Day</option>
+            <option value="week" {% if report_scope == 'week' %}selected{% endif %}>Week</option>
+            <option value="month" {% if report_scope == 'month' %}selected{% endif %}>Month</option>
+            <option value="year" {% if report_scope == 'year' %}selected{% endif %}>Year</option>
+          </select>
+        </div>
+
+        <div class="fg">
+          <label for="id_date">Date (Day/Week)</label>
+          <input type="date" name="date" id="id_date" value="{{ request.GET.date|default:'' }}">
+        </div>
+
+        <div class="fg">
+          <label for="id_year">Year</label>
+          <select name="year" id="id_year">
+            {% for y in years %}
+              <option value="{{ y.id }}" {% if selected_year and y.id == selected_year.id %}selected{% endif %}>
+                {{ y.year }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="fg-actions">
+          <button type="submit" class="btn-apply">Apply</button>
+          <a class="btn-reset" href="{% url 'accountant_finance_report' %}">Reset</a>
+        </div>
+      </form>
+
+      <div class="summary-grid">
+        <div class="sum-card sum-income">
+          <div class="sum-label">Total Offerings</div>
+          <div class="sum-value">{{ offerings_total|default:0|floatformat:0|intcomma }} TZS</div>
+        </div>
+
+        <div class="sum-card sum-income">
+          <div class="sum-label">Special Contributions</div>
+          <div class="sum-value">{{ donations_total|default:0|floatformat:0|intcomma }} TZS</div>
+        </div>
+
+        <div class="sum-card sum-income">
+          <div class="sum-label">Facilities Renting</div>
+          <div class="sum-value">{{ rentings_total|default:0|floatformat:0|intcomma }} TZS</div>
+        </div>
+
+        <div class="sum-card sum-exp">
+          <div class="sum-label">Total Expenditures</div>
+          <div class="sum-value">{{ expenditures_total|default:0|floatformat:0|intcomma }} TZS</div>
+        </div>
+
+        <div class="sum-card sum-total">
+          <div class="sum-label">Total Income</div>
+          <div class="sum-value">{{ income_total|default:0|floatformat:0|intcomma }} TZS</div>
+        </div>
+
+        <div class="sum-card {% if net_balance|default:0 >= 0 %}sum-net-pos{% else %}sum-net-neg{% endif %}">
+          <div class="sum-label">Net Balance</div>
+          <div class="sum-value">{{ net_balance|default:0|floatformat:0|intcomma }} TZS</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-a" class="print-section">
+      <h2 class="sec-title"><span>Table A – Monthly Expenditures</span></h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="money">Total Expenditure (TZS)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in monthly_expenditures %}
+              <tr>
+                <td class="nowrap">{{ row.month }}</td>
+                <td class="money">{{ row.total|default:0 }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="2" style="text-align:center; color:#64748b;">
+                  Hakuna matumizi yaliyorekodiwa kwa kipindi hiki.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-b" class="print-section">
+      <h2 class="sec-title"><span>Table B – Offerings Detail</span></h2>
+
+      {% if offerings %}
+        <div class="table-wrap">
+          <table id="tbl-offerings">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Service / Mass</th>
+                <th>Category</th>
+                <th>Outstation</th>
+                <th>Collected By</th>
+                <th>Recorded By</th>
+                <th class="money">Amount (TZS)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in offerings %}
+                <tr>
+                  <td class="nowrap">{{ forloop.counter }}</td>
+
+                  <td class="nowrap">
+                    {% if o.date_given %}{{ o.date_given|date:"Y-m-d" }}
+                    {% elif o.date %}{{ o.date|date:"Y-m-d" }}
+                    {% elif o.created_at %}{{ o.created_at|date:"Y-m-d" }}
+                    {% elif o.updated_at %}{{ o.updated_at|date:"Y-m-d" }}
+                    {% else %}-{% endif %}
+                  </td>
+
+                  <td>
+                    {% if o.mass_name %}{{ o.mass_name }}
+                    {% elif o.service_time %}{{ o.service_time }}
+                    {% elif o.service_name %}{{ o.service_name }}
+                    {% elif o.description %}{{ o.description }}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td>
+                    {% if o.offering_category %}{{ o.offering_category.name }}
+                    {% elif o.category %}
+                      {% if o.category.name %}{{ o.category.name }}{% else %}{{ o.category }}{% endif %}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td>
+                    {% if o.outstation %}
+                      {% if o.outstation.name %}{{ o.outstation.name }}{% else %}{{ o.outstation }}{% endif %}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td>
+                    {% if o.collected_by %}
+                      {% if o.collected_by.full_name %}{{ o.collected_by.full_name }}{% else %}{{ o.collected_by }}{% endif %}
+                    {% elif o.collected_by_name %}{{ o.collected_by_name }}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td>
+                    {% if o.recorded_by %}
+                      {% if o.recorded_by.full_name %}{{ o.recorded_by.full_name }}{% else %}{{ o.recorded_by }}{% endif %}
+                    {% elif o.recorded_by_name %}{{ o.recorded_by_name }}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td class="money">
+                    {% if o.amount %}{{ o.amount }}
+                    {% elif o.total_amount %}{{ o.total_amount }}
+                    {% elif o.value %}{{ o.value }}
+                    {% else %}0{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:#64748b; margin:6px 0;">Hakuna rekodi za offerings kwa kipindi hiki.</p>
+      {% endif %}
+    </section>
+
+    <section id="sec-cde" class="print-section">
+      <h2 class="sec-title"><span>Tables C–E – Contributions & Donations</span></h2>
+
+      <div style="font-weight:950; margin:2px 0 8px;">Table C – Special Contributions</div>
+
+      {% if special_contributions %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Type</th>
+                <th>Name</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for sc in special_contributions %}
+                <tr>
+                  <td class="nowrap">{{ forloop.counter }}</td>
+                  <td class="nowrap">
+                    {% if sc.contribution_type %}{{ sc.contribution_type }}
+                    {% elif sc.type %}{{ sc.type }}
+                    {% elif sc.category %}{{ sc.category }}
+                    {% else %}—{% endif %}
+                  </td>
+                  <td>{{ sc.name|default:"—" }}</td>
+                  <td>{{ sc.description|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:#64748b; margin:4px 0;">Hakuna rekodi za special contributions.</p>
+      {% endif %}
+
+      <div style="font-weight:950; margin:12px 0 8px;">Tables D–E – Donations / Item Funds</div>
+
+      {% if donations %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Member / Donor</th>
+                <th>Date</th>
+                <th class="money">Amount (TZS)</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for dn in donations %}
+                <tr>
+                  <td class="nowrap">{{ forloop.counter }}</td>
+                  <td>
+                    {% if dn.member %}
+                      {% if dn.member.full_name %}{{ dn.member.full_name }}{% else %}{{ dn.member }}{% endif %}
+                    {% elif dn.donor_name %}{{ dn.donor_name }}
+                    {% elif dn.name %}{{ dn.name }}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td class="nowrap">
+                    {% if dn.date_given %}{{ dn.date_given|date:"Y-m-d" }}
+                    {% elif dn.date %}{{ dn.date|date:"Y-m-d" }}
+                    {% elif dn.created_at %}{{ dn.created_at|date:"Y-m-d" }}
+                    {% else %}-{% endif %}
+                  </td>
+
+                  <td class="money">
+                    {% if dn.amount %}{{ dn.amount }}
+                    {% elif dn.value %}{{ dn.value }}
+                    {% elif dn.total_amount %}{{ dn.total_amount }}
+                    {% else %}0{% endif %}
+                  </td>
+
+                  <td>{{ dn.note|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:#64748b; margin:4px 0;">Hakuna rekodi za donations / item funds.</p>
+      {% endif %}
+    </section>
+
+    <section id="sec-h" class="print-section">
+      <h2 class="sec-title"><span>Table H – Expenditures Detail</span></h2>
+
+      {% if expenditures %}
+        <div class="table-wrap">
+          <table id="tbl-expenditures">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date Taken</th>
+                <th>Purpose</th>
+                <th>Year</th>
+                <th>Month</th>
+                <th class="money">Amount (TZS)</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in expenditures %}
+                <tr>
+                  <td class="nowrap">{{ forloop.counter }}</td>
+
+                  <td class="nowrap">
+                    {% if e.date_taken %}{{ e.date_taken|date:"Y-m-d H:i" }}
+                    {% elif e.date %}{{ e.date|date:"Y-m-d H:i" }}
+                    {% elif e.created_at %}{{ e.created_at|date:"Y-m-d H:i" }}
+                    {% else %}-{% endif %}
+                  </td>
+
+                  <td>
+                    {% if e.expenditure_purpose %}{{ e.expenditure_purpose }}
+                    {% elif e.purpose %}{{ e.purpose }}
+                    {% elif e.description %}{{ e.description }}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td class="nowrap">
+                    {% if e.year %}
+                      {% if e.year.year %}{{ e.year.year }}{% else %}{{ e.year }}{% endif %}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td class="nowrap">
+                    {% if e.month_name %}{{ e.month_name }}
+                    {% elif e.month %}{{ e.month }}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td class="money">
+                    {% if e.expenditure_amount %}{{ e.expenditure_amount }}
+                    {% elif e.amount %}{{ e.amount }}
+                    {% elif e.value %}{{ e.value }}
+                    {% else %}0{% endif %}
+                  </td>
+
+                  <td class="nowrap">
+                    {% if e.receipt %}{{ e.receipt }}
+                    {% elif e.receipt_no %}{{ e.receipt_no }}
+                    {% elif e.receipt_id %}{{ e.receipt_id }}
+                    {% else %}—{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:#64748b; margin:6px 0;">Hakuna rekodi za matumizi (expenditures).</p>
+      {% endif %}
+    </section>
+
+    <section id="sec-fr" class="print-section">
+      <h2 class="sec-title"><span>Facility Renting</span></h2>
+
+      {% if facility_rentings %}
+        <div class="table-wrap">
+          <table id="tbl-facility-renting">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date Rented</th>
+                <th>Property</th>
+                <th>Rentor</th>
+                <th>Purpose</th>
+                <th>Receipt</th>
+                <th class="money">Amount (TZS)</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for fr in facility_rentings %}
+                {% if fr.date_rented or fr.rented_on or fr.date_given or fr.created_at or fr.date or fr.property_rented or fr.property or fr.asset or fr.church_asset or fr.rentor_name or fr.renter_name or fr.rentor or fr.rented_by or fr.amount %}
+                <tr>
+                  <td class="nowrap">{{ forloop.counter }}</td>
+                  <td class="nowrap">
+                    {% if fr.date_rented %}{{ fr.date_rented|date:"Y-m-d" }}
+                    {% elif fr.rented_on %}{{ fr.rented_on|date:"Y-m-d" }}
+                    {% elif fr.date_given %}{{ fr.date_given|date:"Y-m-d" }}
+                    {% elif fr.created_at %}{{ fr.created_at|date:"Y-m-d" }}
+                    {% elif fr.date %}{{ fr.date|date:"Y-m-d" }}
+                    {% else %}-{% endif %}
+                  </td>
+
+                  <td>
+                    {% if fr.property_rented %}
+                      {% if fr.property_rented.name %}{{ fr.property_rented.name }}{% else %}{{ fr.property_rented }}{% endif %}
+                    {% elif fr.property %}
+                      {% if fr.property.name %}{{ fr.property.name }}{% else %}{{ fr.property }}{% endif %}
+                    {% elif fr.asset %}
+                      {% if fr.asset.name %}{{ fr.asset.name }}{% else %}{{ fr.asset }}{% endif %}
+                    {% elif fr.church_asset %}
+                      {% if fr.church_asset.name %}{{ fr.church_asset.name }}{% else %}{{ fr.church_asset }}{% endif %}
+                    {% else %}-{% endif %}
+                  </td>
+
+                  <td>
+                    {% if fr.rentor_name %}{{ fr.rentor_name }}
+                    {% elif fr.renter_name %}{{ fr.renter_name }}
+                    {% elif fr.rentor %}{{ fr.rentor }}
+                    {% elif fr.rented_by %}{{ fr.rented_by }}
+                    {% else %}-{% endif %}
+                  </td>
+
+                  <td>
+                    {% if fr.purpose %}{{ fr.purpose }}
+                    {% elif fr.reason %}{{ fr.reason }}
+                    {% elif fr.description %}{{ fr.description }}
+                    {% else %}-{% endif %}
+                  </td>
+
+                  <td class="nowrap">
+                    {% if fr.receipt_id %}{{ fr.receipt_id }}
+                    {% elif fr.receipt_no %}{{ fr.receipt_no }}
+                    {% elif fr.receipt %}{{ fr.receipt }}
+                    {% else %}-{% endif %}
+                  </td>
+
+                  <td class="money">{% if fr.amount %}{{ fr.amount }}{% else %}0{% endif %}</td>
+
+                  <td>
+                    Facility Renting —
+                    {% if fr.property_rented and fr.property_rented.name %}{{ fr.property_rented.name }}
+                    {% elif fr.property and fr.property.name %}{{ fr.property.name }}
+                    {% elif fr.asset and fr.asset.name %}{{ fr.asset.name }}
+                    {% elif fr.church_asset and fr.church_asset.name %}{{ fr.church_asset.name }}
+                    {% else %}Unknown Asset{% endif %}
+                  </td>
+                </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr class="is-total">
+                <td colspan="6">TOTAL Facility Renting</td>
+                <td class="money" id="renting-total-cell">{% firstof facility_renting_total rentings_total 0 %}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:#64748b; margin:6px 0;">No facility rows.</p>
+      {% endif %}
+    </section>
+
+    <section id="sec-ij" class="print-section">
+      <h2 class="sec-title"><span>Tables I–J – Pledges</span></h2>
+
+      {% if pledges %}
+        <div class="table-wrap">
+          <table id="tbl-pledges">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Member</th>
+                <th>Year</th>
+                <th>Month</th>
+                <th>Date Given</th>
+                <th class="money">Pledge Amount</th>
+                <th class="money">Construction Pledge</th>
+                <th>Envelope No.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in pledges %}
+                <tr>
+                  <td class="nowrap">{{ forloop.counter }}</td>
+
+                  <td>
+                    {% if p.member %}
+                      {% if p.member.full_name %}{{ p.member.full_name }}{% else %}{{ p.member }}{% endif %}
+                    {% elif p.donor_name %}{{ p.donor_name }}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td class="nowrap">
+                    {% if p.year %}
+                      {% if p.year.year %}{{ p.year.year }}{% else %}{{ p.year }}{% endif %}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td class="nowrap">
+                    {% if p.month_name %}{{ p.month_name }}
+                    {% elif p.month %}{{ p.month }}
+                    {% else %}—{% endif %}
+                  </td>
+
+                  <td class="nowrap">
+                    {% if p.date_given %}{{ p.date_given|date:"Y-m-d" }}
+                    {% elif p.date %}{{ p.date|date:"Y-m-d" }}
+                    {% elif p.created_at %}{{ p.created_at|date:"Y-m-d" }}
+                    {% else %}-{% endif %}
+                  </td>
+
+                  <td class="money">
+                    {% if p.pledge_amount %}{{ p.pledge_amount }}
+                    {% elif p.amount %}{{ p.amount }}
+                    {% else %}0{% endif %}
+                  </td>
+
+                  <td class="money">{% if p.pledge_for_construction %}{{ p.pledge_for_construction }}{% else %}0{% endif %}</td>
+
+                  <td class="nowrap">{{ p.envelope_number|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:#64748b; margin:6px 0;">Hakuna rekodi za pledges kwa kipindi hiki.</p>
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+
+<script>
+  let __printHiddenSections = [];
+
+  function getSelectedPrintSection(){
+    const el = document.getElementById('printSectionSelect');
+    return el ? el.value : 'all';
+  }
+
+  function applySectionSelection(){
+    clearSectionSelection();
+
+    const selected = getSelectedPrintSection();
+    const sections = Array.from(document.querySelectorAll('#printArea .print-section'));
+
+    sections.forEach(section => {
+      const shouldShow = selected === 'all' || section.id === selected;
+      if(!shouldShow){
+        __printHiddenSections.push([section, section.style.display]);
+        section.style.display = 'none';
+      }
+    });
+  }
+
+  function clearSectionSelection(){
+    if(!__printHiddenSections.length) return;
+
+    __printHiddenSections.forEach(([section, oldDisplay]) => {
+      section.style.display = oldDisplay || '';
+    });
+
+    __printHiddenSections = [];
+  }
+
+  function printReport(){
+    formatCurrencyAndWidths();
+    computeFacilityRentingTotal();
+    applySectionSelection();
+    window.print();
+  }
+
+  const MONEY_HEADERS = /(amount|total|balance|kiasi|jumla|deni|credit|debit|income|expenditure|giving|offering|tithe|mapato|matumizi|tzs)/i;
+  const TOTAL_WORDS  = /(total|overall|balance|net|jumla|remaining)/i;
+  const CURRENCY_CODE = 'TZS';
+
+  const nfMoney = (function(){
+    try {
+      return new Intl.NumberFormat('sw-TZ',{
+        style:'currency',
+        currency:CURRENCY_CODE,
+        currencyDisplay:'narrowSymbol',
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+      });
+    } catch(e){
+      return new Intl.NumberFormat('en-US',{
+        style:'currency',
+        currency:CURRENCY_CODE,
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+      });
+    }
+  })();
+
+  function parseNumberLike(text){
+    const clean = (text || '').toString().replace(/[^0-9.,\-]/g, '').replace(/,/g, '');
+    const num = parseFloat(clean);
+    return isFinite(num) ? num : NaN;
+  }
+
+  function ensureColgroup(table, colsCount){
+    let cg = table.querySelector('colgroup');
+    if(!cg){
+      cg = document.createElement('colgroup');
+      table.insertBefore(cg, table.firstChild);
+    }
+    while(cg.children.length < colsCount){ cg.appendChild(document.createElement('col')); }
+    while(cg.children.length > colsCount){ cg.removeChild(cg.lastChild); }
+    return cg;
+  }
+
+  function tagTotals(table){
+    (table.tBodies ? Array.from(table.tBodies) : []).forEach(tb => {
+      Array.from(tb.rows).forEach(tr => {
+        const txt = (tr.innerText || '').toLowerCase();
+        if(TOTAL_WORDS.test(txt)) tr.classList.add('is-total');
+      });
+    });
+
+    (table.tFoot ? Array.from(table.tFoot.rows) : []).forEach(tr => {
+      const txt = (tr.innerText || '').toLowerCase();
+      if(TOTAL_WORDS.test(txt)) tr.classList.add('is-total');
+    });
+  }
+
+  function formatCurrencyAndWidths(){
+    const root = document.getElementById('printArea');
+    if(!root) return;
+
+    root.querySelectorAll('table').forEach(table => {
+      const headRow = table.tHead ? table.tHead.rows[0] : null;
+      if(!headRow) return;
+
+      const ths = Array.from(headRow.cells);
+      const moneyIdx = [];
+
+      ths.forEach((th, idx) => {
+        const label = (th.innerText || '').trim();
+        if(MONEY_HEADERS.test(label)){
+          moneyIdx.push(idx);
+          th.classList.add('money');
+        }
+      });
+
+      if(moneyIdx.length === 0){
+        tagTotals(table);
+        return;
+      }
+
+      (table.tBodies ? Array.from(table.tBodies) : []).forEach(tb => {
+        Array.from(tb.rows).forEach(tr => {
+          moneyIdx.forEach(i => {
+            const td = tr.cells[i];
+            if(!td) return;
+            const n = parseNumberLike(td.innerText);
+            if(isFinite(n)) td.textContent = nfMoney.format(n);
+            td.classList.add('money');
+          });
+        });
+      });
+
+      (table.tFoot ? Array.from(table.tFoot.rows) : []).forEach(tr => {
+        moneyIdx.forEach(i => {
+          const td = tr.cells[i];
+          if(!td) return;
+          const n = parseNumberLike(td.innerText);
+          if(isFinite(n)) td.textContent = nfMoney.format(n);
+          td.classList.add('money');
+        });
+      });
+
+      const cg = ensureColgroup(table, ths.length);
+      moneyIdx.forEach(i => {
+        let maxLen = (ths[i]?.innerText || '').trim().length;
+
+        (table.tBodies ? Array.from(table.tBodies) : []).forEach(tb => {
+          Array.from(tb.rows).forEach(tr => {
+            const td = tr.cells[i];
+            if(!td) return;
+            maxLen = Math.max(maxLen, (td.innerText || '').trim().length);
+          });
+        });
+
+        (table.tFoot ? Array.from(table.tFoot.rows) : []).forEach(tr => {
+          const td = tr.cells[i];
+          if(!td) return;
+          maxLen = Math.max(maxLen, (td.innerText || '').trim().length);
+        });
+
+        const ch = Math.max(11, Math.min(maxLen + 2, 24));
+        const col = cg.children[i];
+        col.style.width = ch + 'ch';
+        col.style.minWidth = ch + 'ch';
+      });
+
+      tagTotals(table);
+    });
+  }
+
+  function computeFacilityRentingTotal(){
+    const table = document.getElementById('tbl-facility-renting');
+    if(!table || !table.tBodies || table.tBodies.length === 0) return;
+
+    const head = table.tHead ? table.tHead.rows[0] : null;
+    let amountIdx = -1;
+
+    if(head){
+      const ths = Array.from(head.cells);
+
+      for(let i = ths.length - 1; i >= 0; i--){
+        if(ths[i].classList.contains('money')){
+          amountIdx = i;
+          break;
+        }
+      }
+
+      if(amountIdx === -1){
+        for(let i = 0; i < ths.length; i++){
+          const label = (ths[i].innerText || ths[i].textContent || '').trim().toLowerCase();
+          if (/(amount|tzs|kiasi|jumla)/i.test(label)) {
+            amountIdx = i;
+            break;
+          }
+        }
+      }
+    }
+
+    if(amountIdx === -1) return;
+
+    let sum = 0;
+    Array.from(table.tBodies).forEach(tb => {
+      Array.from(tb.rows).forEach(tr => {
+        if(tr.classList.contains('is-total')) return;
+        const cs = window.getComputedStyle(tr);
+        if(cs && cs.display === 'none') return;
+
+        const td = tr.cells[amountIdx];
+        if(!td) return;
+
+        const n = parseNumberLike(td.innerText || td.textContent || '');
+        if(Number.isFinite(n)) sum += n;
+      });
+    });
+
+    const cell = document.getElementById('renting-total-cell');
+    if(cell) cell.textContent = nfMoney.format(sum);
+  }
+
+  function downloadPDF(){
+    computeFacilityRentingTotal();
+    formatCurrencyAndWidths();
+    applySectionSelection();
+    window.print();
+  }
+
+  function exportToExcel(){
+    computeFacilityRentingTotal();
+    formatCurrencyAndWidths();
+
+    const selected = getSelectedPrintSection();
+    const clone = document.getElementById('printArea').cloneNode(true);
+
+    clone.querySelectorAll('form, .btn, select, input, textarea, [role="toolbar"]').forEach(el => el.remove());
+
+    if(selected !== 'all'){
+      clone.querySelectorAll('.print-section').forEach(section => {
+        if(section.id !== selected){
+          section.remove();
+        }
+      });
+    }
+
+    const blob = new Blob([clone.innerHTML], { type: "application/vnd.ms-excel" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = selected === 'all'
+      ? "Finance_Report_All_in_One.xls"
+      : selected + ".xls";
+
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  window.addEventListener('beforeprint', applySectionSelection);
+  window.addEventListener('afterprint', clearSectionSelection);
+
+  (function init(){
+    const nowEl = document.querySelector('.lh-now');
+    if(nowEl){
+      const d = new Date();
+      const pad = n => `${n}`.padStart(2, '0');
+      nowEl.textContent = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    const ready = () => {
+      computeFacilityRentingTotal();
+      formatCurrencyAndWidths();
+    };
+
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', ready, { once:true });
+    } else {
+      ready();
+    }
+
+    window.addEventListener('load', ready, { once:true });
+  })();
+</script>
+
+{% endblock %}

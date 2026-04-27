@@ -1,0 +1,377 @@
+{% extends 'accountant_base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+  :root{
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
+    --blue-soft:#eff6ff;
+
+    --radius-xl:24px;
+    --radius-lg:18px;
+    --radius-md:14px;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  .of-page{
+    max-width:1240px;
+    margin:20px auto 36px;
+    padding:0 14px;
+    color:var(--ink);
+  }
+
+  .of-hero{
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.15), transparent 26%),
+      linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #2563eb 100%);
+    border-radius:28px;
+    padding:22px 20px;
+    color:#fff;
+    border:1px solid rgba(255,255,255,.08);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .of-hero::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    bottom:-40px;
+    width:160px;
+    height:160px;
+    border-radius:50%;
+    background:rgba(255,255,255,.08);
+  }
+
+  .of-hero-inner{
+    position:relative;
+    z-index:2;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .of-hero-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 14px;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:12px;
+  }
+
+  .of-hero-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#86efac;
+    box-shadow:0 0 0 4px rgba(134,239,172,.18);
+  }
+
+  .of-hero h2{
+    margin:0;
+    font-size:clamp(1.25rem, 2vw, 1.9rem);
+    line-height:1.2;
+    font-weight:900;
+    letter-spacing:-.01em;
+  }
+
+  .of-hero p{
+    margin:10px 0 0;
+    max-width:760px;
+    color:rgba(255,255,255,.9);
+    font-size:14px;
+    line-height:1.7;
+    font-weight:500;
+  }
+
+  .of-stack{
+    margin-top:16px;
+    display:grid;
+    gap:16px;
+  }
+
+  .of-section{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    overflow:hidden;
+  }
+
+  .of-section-head{
+    padding:16px 18px 12px;
+    border-bottom:1px solid var(--line);
+    background:#fff;
+  }
+
+  .of-section-head h3{
+    margin:0;
+    font-size:15px;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .of-section-head p{
+    margin:6px 0 0;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--mut);
+    font-weight:500;
+  }
+
+  .of-section-body{
+    padding:16px 18px 18px;
+  }
+
+  .of-table-body{
+    padding:0;
+  }
+
+  /* Form polish for included partials */
+  .of-section form{
+    margin:0;
+  }
+
+  .of-section label{
+    color:#475569;
+    font-size:12px;
+    font-weight:900;
+  }
+
+  .of-section :is(input[type="text"], input[type="number"], input[type="date"], input[type="search"], select, textarea){
+    width:100%;
+    min-height:46px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:#fff;
+    padding:10px 13px;
+    color:var(--ink);
+    font-size:14px;
+    font-weight:700;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .of-section textarea{
+    min-height:110px;
+    resize:vertical;
+  }
+
+  .of-section :is(input, select, textarea):focus{
+    border-color:rgba(37,99,235,.45);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .of-section :is(button, .btn, a.btn){
+    min-height:44px;
+    border-radius:14px;
+    font-weight:800;
+  }
+
+  /* Table polish for included table partial */
+  .of-table-wrap{
+    width:100%;
+    overflow-x:auto;
+  }
+
+  .of-table-wrap table{
+    width:100%;
+    min-width:920px;
+    border-collapse:collapse;
+  }
+
+  .of-table-wrap thead th{
+    background:#f8fafc;
+    color:#334155;
+    font-size:12px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding:14px 12px;
+    border-bottom:1px solid var(--line);
+    text-align:left;
+    white-space:nowrap;
+  }
+
+  .of-table-wrap td{
+    padding:14px 12px;
+    border-bottom:1px solid #edf2f7;
+    color:#0f172a;
+    font-size:13px;
+    font-weight:600;
+    vertical-align:middle;
+    white-space:nowrap;
+  }
+
+  .of-table-wrap tbody tr:nth-child(even){
+    background:#fcfdff;
+  }
+
+  .of-table-wrap tbody tr:hover{
+    background:#f8fbff;
+  }
+
+  .of-table-wrap tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  .of-inline-note{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:var(--blue-soft);
+    border:1px solid #bfdbfe;
+    color:var(--blue-2);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  @media (max-width: 768px){
+    .of-page{
+      margin:16px auto 28px;
+      padding:0 10px;
+    }
+
+    .of-hero{
+      border-radius:22px;
+      padding:18px 14px;
+    }
+
+    .of-hero p{
+      font-size:13px;
+    }
+
+    .of-section{
+      border-radius:20px;
+    }
+
+    .of-section-head{
+      padding:14px 14px 10px;
+    }
+
+    .of-section-body{
+      padding:14px;
+    }
+
+    .of-table-wrap{
+      overflow:visible;
+    }
+
+    .of-table-wrap table{
+      min-width:100%;
+    }
+
+    /* if included table is standard, make it easier on mobile */
+    .of-table-wrap thead th,
+    .of-table-wrap td{
+      padding:11px 10px;
+      font-size:12.5px;
+    }
+  }
+
+  @media print{
+    .of-page{
+      max-width:100% !important;
+      margin:0 !important;
+      padding:0 !important;
+    }
+
+    .of-hero{
+      background:#fff !important;
+      color:#000 !important;
+      border:1px solid #ddd !important;
+    }
+
+    .of-hero p,
+    .of-hero-badge{
+      color:#000 !important;
+      background:none !important;
+      border:none !important;
+    }
+
+    .of-section{
+      box-shadow:none !important;
+      border:1px solid #ddd !important;
+    }
+  }
+</style>
+
+<div class="of-page">
+
+  <div class="of-hero">
+    <div class="of-hero-inner">
+      <div>
+        <div class="of-hero-badge">
+          <span class="of-hero-dot"></span>
+          Accountant Finance Area
+        </div>
+        <h2>Offerings Management</h2>
+        <p>
+          Angalia taarifa za offerings, tumia filters kwa urahisi, na pitia records zote
+          kwenye muonekano safi unaosomeka vizuri kwa desktop na simu.
+        </p>
+      </div>
+
+      <div class="of-inline-note">
+        Smart view for records
+      </div>
+    </div>
+  </div>
+
+  <div class="of-stack">
+
+    <div class="of-section">
+      <div class="of-section-head">
+        <h3>Header Overview</h3>
+        <p>Muonekano wa juu wa ukurasa wenye taarifa kuu za offerings.</p>
+      </div>
+      <div class="of-section-body">
+        {% include 'accountant/finance/_offerings_header.html' %}
+      </div>
+    </div>
+
+    <div class="of-section">
+      <div class="of-section-head">
+        <h3>Search & Filters</h3>
+        <p>Tumia filters kuchuja taarifa kwa haraka na kwa usahihi zaidi.</p>
+      </div>
+      <div class="of-section-body">
+        {% include 'accountant/finance/_offerings_filters.html' %}
+      </div>
+    </div>
+
+    <div class="of-section">
+      <div class="of-section-head">
+        <h3>Offerings Records</h3>
+        <p>Orodha ya records zako kwenye mpangilio safi na rahisi kusoma.</p>
+      </div>
+      <div class="of-table-body">
+        <div class="of-table-wrap">
+          {% include 'accountant/finance/_offerings_table.html' %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

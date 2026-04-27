@@ -1,0 +1,59 @@
+{% if only_styles %}
+<style>
+  .pledge-button-container {
+    width: 100%;
+    margin: 14px auto;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .create-pledge-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: #0d6efd;
+    color: #ffffff;
+    border: 1px solid #0d6efd;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .create-pledge-btn:hover {
+    background: #0b5ed7;
+    border-color: #0b5ed7;
+    color: #ffffff;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
+  .create-pledge-btn:active {
+    transform: translateY(0);
+  }
+
+  @media (max-width: 640px) {
+    .pledge-button-container {
+      justify-content: stretch;
+      margin: 12px auto;
+    }
+
+    .create-pledge-btn {
+      width: 100%;
+      min-height: 45px;
+    }
+  }
+</style>
+{% else %}
+<div class="pledge-button-container">
+  <a href="{% url 'pledge_create' %}" class="create-pledge-btn">
+    ➕ Create New Pledge
+  </a>
+</div>
+{% endif %}

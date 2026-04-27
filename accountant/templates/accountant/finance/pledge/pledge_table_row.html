@@ -1,0 +1,168 @@
+<tr
+  data-year="{% if pledge.year and pledge.year.year %}{{ pledge.year.year }}{% else %}{{ pledge.year|default:'' }}{% endif %}"
+  data-member="{% if pledge.member %}{{ pledge.member.full_name|default:pledge.member }}{% endif %}"
+  data-date="{% if pledge.date_given %}{{ pledge.date_given|date:'Y-m-d' }}{% endif %}"
+  data-amount="{{ pledge.pledge_amount|default:0 }}"
+  style="border-bottom:1px solid #e2e8f0;"
+>
+  <td style="padding:14px; text-align:left;">{{ counter }}</td>
+
+  <td style="padding:14px; text-align:left; word-wrap:break-word;">
+    <div style="display:flex; flex-direction:column; gap:2px;">
+      <strong>
+        {% if pledge.member %}
+          {{ pledge.member.full_name|default:pledge.member }}
+        {% else %}
+          —
+        {% endif %}
+      </strong>
+      <small style="color:#64748b;">
+        {% if pledge.envelope_number %}
+          Env: {{ pledge.envelope_number }}
+        {% else %}
+          No envelope
+        {% endif %}
+      </small>
+    </div>
+  </td>
+
+  <td style="padding:14px; text-align:left; font-weight:900; color:#166534;">
+    TZS {{ pledge.pledge_amount|default:0|floatformat:0 }}
+  </td>
+
+  <td style="padding:14px; text-align:left; font-weight:900; color:#166534;">
+    TZS {{ pledge.pledge_for_construction|default:0|floatformat:0 }}
+  </td>
+
+  <td style="padding:14px; text-align:left; font-weight:900; color:#b45309;">
+    TZS {{ pledge.reduced_amount|default:0|floatformat:0 }}
+  </td>
+
+  <td style="padding:14px; text-align:left; font-weight:900; color:#1d4ed8;">
+    TZS {{ pledge.remaining_display|default:pledge.remaining_amount|default:0|floatformat:0 }}
+  </td>
+
+  <td style="padding:14px; text-align:left;">
+    {% if pledge.year and pledge.year.year %}
+      {{ pledge.year.year }}
+    {% else %}
+      {{ pledge.year|default:"—" }}
+    {% endif %}
+  </td>
+
+  <td style="padding:14px; text-align:left;">
+    {% if pledge.date_given %}
+      {{ pledge.date_given|date:"Y-m-d" }}
+    {% else %}
+      —
+    {% endif %}
+    <small style="color:#64748b; display:block;">
+      {% if pledge.month %}{{ pledge.month }}{% endif %}
+    </small>
+  </td>
+
+  <td style="padding:14px 8px; text-align:center; min-width:170px;">
+    <div style="
+      display:grid;
+      grid-template-columns:repeat(3, minmax(44px, 1fr));
+      gap:10px;
+      align-items:start;
+      justify-items:center;
+    ">
+      <!-- Edit -->
+      <a href="{% url 'accountant_pledge_update' pledge.id %}"
+         title="Edit"
+         aria-label="Edit"
+         style="
+           display:flex;
+           flex-direction:column;
+           align-items:center;
+           justify-content:center;
+           gap:5px;
+           min-width:44px;
+           text-decoration:none;
+           color:#b45309;
+           background:transparent;
+           border:none;
+           border-radius:0;
+           box-shadow:none;
+           padding:0;
+           transition:transform .12s ease, opacity .12s ease;
+         "
+         onmouseover="this.style.transform='translateY(-1px)'; this.style.opacity='.9';"
+         onmouseout="this.style.transform='none'; this.style.opacity='1';">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3 21h4l11.5-11.5a2.1 2.1 0 0 0 0-3L16.5 3.5a2.1 2.1 0 0 0-3 0L2 15v6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M14.5 5.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span style="font-size:11px; font-weight:800; line-height:1;">Edit</span>
+      </a>
+
+      <!-- Reduce -->
+      <button
+        type="button"
+        class="open-reduce-modal"
+        data-reduce-url="{% url 'accountant_pledge_reduce' pledge.id %}"
+        data-member="{% if pledge.member %}{{ pledge.member.full_name|default:pledge.member }}{% else %}Member{% endif %}"
+        data-remaining="{{ pledge.remaining_display|default:pledge.remaining_amount|default:0 }}"
+        title="Reduce"
+        aria-label="Reduce"
+        style="
+          display:flex;
+          flex-direction:column;
+          align-items:center;
+          justify-content:center;
+          gap:5px;
+          min-width:44px;
+          text-decoration:none;
+          color:#166534;
+          background:transparent;
+          border:none;
+          border-radius:0;
+          box-shadow:none;
+          padding:0;
+          cursor:pointer;
+          transition:transform .12s ease, opacity .12s ease;
+        "
+        onmouseover="this.style.transform='translateY(-1px)'; this.style.opacity='.9';"
+        onmouseout="this.style.transform='none'; this.style.opacity='1';">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span style="font-size:11px; font-weight:800; line-height:1;">Reduce</span>
+      </button>
+
+      <!-- Delete -->
+      <a href="{% url 'accountant_pledge_delete' pledge.id %}"
+         title="Delete"
+         aria-label="Delete"
+         style="
+           display:flex;
+           flex-direction:column;
+           align-items:center;
+           justify-content:center;
+           gap:5px;
+           min-width:44px;
+           text-decoration:none;
+           color:#dc2626;
+           background:transparent;
+           border:none;
+           border-radius:0;
+           box-shadow:none;
+           padding:0;
+           transition:transform .12s ease, opacity .12s ease;
+         "
+         onmouseover="this.style.transform='translateY(-1px)'; this.style.opacity='.9';"
+         onmouseout="this.style.transform='none'; this.style.opacity='1';">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 7h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 7l1 14h10l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <span style="font-size:11px; font-weight:800; line-height:1;">Delete</span>
+      </a>
+    </div>
+  </td>
+</tr>

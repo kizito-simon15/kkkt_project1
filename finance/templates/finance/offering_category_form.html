@@ -1,0 +1,287 @@
+{# finance/offering_category_form.html #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  .category-form-page {
+    width: 100%;
+    max-width: 640px;
+    margin: 24px auto;
+    padding: 0 14px;
+  }
+
+  .category-form-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    padding: 22px;
+  }
+
+  .category-form-header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  .category-form-header h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 24px;
+    font-weight: 850;
+    line-height: 1.25;
+  }
+
+  .category-form-header p {
+    margin: 7px 0 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .error-summary,
+  .non-field-errors {
+    margin-bottom: 16px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .error-summary {
+    font-weight: 700;
+  }
+
+  .non-field-errors ul,
+  .field-error ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .category-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-group {
+    min-width: 0;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 750;
+  }
+
+  .required-mark {
+    color: #dc2626;
+  }
+
+  .category-form-card input,
+  .category-form-card select,
+  .category-form-card textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 45px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 15px;
+    outline: none;
+    transition: 0.2s ease;
+  }
+
+  .category-form-card textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  .category-form-card input:hover,
+  .category-form-card select:hover,
+  .category-form-card textarea:hover {
+    border-color: #94a3b8;
+  }
+
+  .category-form-card input:focus,
+  .category-form-card select:focus,
+  .category-form-card textarea:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+  }
+
+  .field-error {
+    margin-top: 7px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .button-row {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .submit-btn,
+  .cancel-btn {
+    width: 100%;
+    min-height: 47px;
+    border-radius: 13px;
+    padding: 12px 15px;
+    font-size: 15px;
+    font-weight: 850;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .submit-btn {
+    border: none;
+    background: #0d6efd;
+    color: #ffffff;
+  }
+
+  .submit-btn:hover {
+    background: #0b5ed7;
+  }
+
+  .cancel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+  }
+
+  .cancel-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  @media (max-width: 640px) {
+    .category-form-page {
+      margin: 16px auto;
+      padding: 0 8px;
+    }
+
+    .category-form-card {
+      padding: 18px;
+      border-radius: 16px;
+    }
+
+    .category-form-header h2 {
+      font-size: 21px;
+    }
+
+    .button-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .category-form-page {
+      padding: 0 5px;
+    }
+
+    .category-form-card {
+      padding: 15px;
+    }
+
+    .category-form-header h2 {
+      font-size: 20px;
+    }
+  }
+</style>
+
+<div class="category-form-page">
+  <div class="category-form-card">
+
+    <div class="category-form-header">
+      <h2>{{ title|default:"Offering Category" }}</h2>
+      <p>Jaza jina na maelezo ya category ya sadaka kwa mpangilio mzuri.</p>
+    </div>
+
+    {% if form.errors %}
+      <div class="error-summary">
+        Tafadhali rekebisha makosa yaliyo kwenye fomu hapa chini.
+      </div>
+    {% endif %}
+
+    <form method="POST" novalidate class="category-form">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="non-field-errors">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.name.id_for_label }}">
+          Name
+          {% if form.name.field.required %}
+            <span class="required-mark">*</span>
+          {% endif %}
+        </label>
+
+        {{ form.name }}
+
+        {% if form.name.errors %}
+          <div class="field-error">
+            {{ form.name.errors }}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">
+          Description
+          {% if form.description.field.required %}
+            <span class="required-mark">*</span>
+          {% endif %}
+        </label>
+
+        {{ form.description }}
+
+        {% if form.description.errors %}
+          <div class="field-error">
+            {{ form.description.errors }}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="button-row">
+        <button type="submit" class="submit-btn">
+          💾 {{ btn_label|default:"Save" }}
+        </button>
+
+        <a href="{% url 'offering_category_list' %}" class="cancel-btn">
+          Cancel
+        </a>
+      </div>
+
+      {{ form.media }}
+    </form>
+
+  </div>
+</div>
+{% endblock %}

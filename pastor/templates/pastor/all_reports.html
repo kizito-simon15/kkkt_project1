@@ -1,0 +1,557 @@
+{% extends 'pastor_base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .prlist{
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --soft:#f8fafc;
+
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --green:#16a34a;
+    --red:#dc2626;
+
+    max-width:1200px;
+    margin:0 auto;
+    padding:14px 12px 28px;
+    color:var(--ink);
+  }
+
+  .prlist *{
+    box-sizing:border-box;
+  }
+
+  .prtop{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:18px;
+    margin-bottom:14px;
+  }
+
+  .prtop-main{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .prtop-left{
+    min-width:0;
+    flex:1;
+  }
+
+  .badge-lite{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 11px;
+    border-radius:999px;
+    background:#eff6ff;
+    border:1px solid #dbeafe;
+    color:#1d4ed8;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  .badge-lite .dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#22c55e;
+    flex:0 0 auto;
+  }
+
+  .title{
+    margin:12px 0 0;
+    font-size:clamp(1.35rem, 2.8vw, 2rem);
+    line-height:1.08;
+    font-weight:900;
+    letter-spacing:-.02em;
+    color:var(--ink);
+  }
+
+  .sub{
+    margin:8px 0 0;
+    font-size:14px;
+    line-height:1.7;
+    color:var(--mut);
+    font-weight:500;
+    max-width:62ch;
+  }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .btnx{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:0 16px;
+    border-radius:14px;
+    font-weight:800;
+    font-size:13px;
+    cursor:pointer;
+    text-decoration:none;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    transition:transform .16s ease, opacity .16s ease, background .16s ease;
+    white-space:nowrap;
+  }
+
+  .btnx:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+    opacity:.97;
+  }
+
+  .btnx-primary{
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    border-color:transparent;
+    color:#fff;
+  }
+
+  .btnx-primary:hover{
+    color:#fff;
+  }
+
+  .tools{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+
+  .search{
+    flex:1;
+    min-width:240px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-height:46px;
+    padding:0 13px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+
+  .search i{
+    color:var(--mut);
+    font-size:14px;
+    flex:0 0 auto;
+  }
+
+  .search input{
+    flex:1;
+    border:0;
+    outline:0;
+    background:transparent;
+    font-weight:600;
+    font-size:13px;
+    color:var(--ink);
+    min-width:0;
+  }
+
+  .search input::placeholder{
+    color:var(--mut);
+  }
+
+  .countpill{
+    flex:0 0 auto;
+    min-height:40px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 12px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--soft);
+    font-weight:800;
+    color:var(--ink);
+    font-size:12px;
+    white-space:nowrap;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+  }
+
+  @media (min-width: 900px){
+    .grid{
+      grid-template-columns:1fr 1fr;
+    }
+  }
+
+  .card{
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:var(--card);
+    overflow:hidden;
+    transition:transform .16s ease, border-color .16s ease;
+  }
+
+  .card:hover{
+    transform:translateY(-2px);
+    border-color:#cbd5e1;
+  }
+
+  .card-top{
+    padding:16px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+  }
+
+  .ico{
+    width:46px;
+    height:46px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    background:linear-gradient(135deg,var(--primary),#60a5fa);
+    flex:0 0 auto;
+  }
+
+  .ico i{
+    font-size:20px;
+  }
+
+  .mttl{
+    min-width:0;
+    flex:1;
+  }
+
+  .mttl h3{
+    margin:0;
+    font-size:1.05rem;
+    font-weight:900;
+    letter-spacing:-.01em;
+    color:var(--ink);
+    line-height:1.3;
+  }
+
+  .mttl p{
+    margin:6px 0 0;
+    color:var(--mut);
+    font-weight:500;
+    font-size:.92rem;
+    line-height:1.55;
+  }
+
+  .card-mid{
+    padding:14px 16px 0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .meta{
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:14px;
+    padding:12px;
+  }
+
+  .meta .lbl{
+    color:var(--mut);
+    font-weight:800;
+    font-size:10.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .meta .val{
+    margin-top:7px;
+    font-weight:700;
+    font-size:13px;
+    color:var(--ink);
+    word-break:break-word;
+    line-height:1.5;
+  }
+
+  .card-actions{
+    padding:14px 16px 16px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:12px;
+  }
+
+  .act{
+    flex:1;
+    min-width:120px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:0 12px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:#fff;
+    font-weight:800;
+    font-size:13px;
+    text-decoration:none;
+    color:var(--ink);
+    transition:transform .16s ease, opacity .16s ease;
+  }
+
+  .act:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+  }
+
+  .act-view{
+    background:#eff6ff;
+    border-color:#dbeafe;
+    color:#1d4ed8;
+  }
+
+  .act-edit{
+    background:#ecfdf5;
+    border-color:#d1fae5;
+    color:#047857;
+  }
+
+  .act-del{
+    background:#fef2f2;
+    border-color:#fecaca;
+    color:#b91c1c;
+  }
+
+  .empty{
+    margin-top:14px;
+    border:1px dashed #cbd5e1;
+    background:#fff;
+    border-radius:18px;
+    padding:22px;
+    text-align:center;
+    color:var(--mut);
+  }
+
+  .empty-title{
+    font-weight:900;
+    color:var(--ink);
+    font-size:1.05rem;
+    margin-bottom:6px;
+  }
+
+  @media (max-width: 768px){
+    .prlist{
+      padding:10px 8px 24px;
+    }
+
+    .prtop{
+      padding:14px;
+      border-radius:18px;
+    }
+
+    .actions{
+      width:100%;
+    }
+
+    .btnx{
+      width:100%;
+    }
+
+    .tools{
+      margin-top:12px;
+      padding-top:12px;
+    }
+
+    .countpill{
+      width:100%;
+    }
+
+    .card{
+      border-radius:18px;
+    }
+
+    .card-top{
+      padding:14px;
+    }
+
+    .card-mid{
+      grid-template-columns:1fr;
+      padding:12px 14px 0;
+    }
+
+    .card-actions{
+      padding:12px 14px 14px;
+    }
+
+    .act{
+      min-width:unset;
+    }
+
+    .mttl h3{
+      font-size:1rem;
+    }
+
+    .mttl p{
+      font-size:.88rem;
+    }
+  }
+
+  @media (max-width: 480px){
+    .title{
+      font-size:1.45rem;
+    }
+
+    .sub{
+      font-size:13px;
+    }
+
+    .badge-lite{
+      font-size:10px;
+    }
+
+    .search{
+      min-height:44px;
+      padding:0 12px;
+    }
+
+    .search input{
+      font-size:12.5px;
+    }
+
+    .act{
+      width:100%;
+    }
+  }
+</style>
+
+<div class="prlist">
+
+  <div class="prtop">
+    <div class="prtop-main">
+      <div class="prtop-left">
+        <div class="badge-lite"><span class="dot"></span> Pastor Reports</div>
+        <h1 class="title">All Reports of Pastor</h1>
+        <p class="sub">Manage monthly reports with a clean, modern, and mobile-friendly interface.</p>
+      </div>
+
+      <div class="actions">
+        <a class="btnx btnx-primary" href="{% url 'pastor_report_create' %}">
+          <i class="bi bi-plus-circle"></i>
+          <span>New Monthly Report</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="tools">
+      <div class="search">
+        <i class="bi bi-search"></i>
+        <input id="reportSearch" type="text" placeholder="Search by month, year..." aria-label="Search reports">
+      </div>
+      <div class="countpill" id="reportCount">Showing: 0</div>
+    </div>
+  </div>
+
+  <div class="grid" id="reportGrid">
+    {% for report in reports %}
+      <article class="card report-item"
+               data-search="{{ report.month }} {{ report.year.year }} {{ report.date_created }} {{ report.date_updated }}">
+
+        <div class="card-top">
+          <div class="ico"><i class="bi bi-journal-text"></i></div>
+
+          <div class="mttl">
+            <h3>{{ report.month }} — {{ report.year.year }}</h3>
+            <p>The report of month {{ report.month }}, year {{ report.year.year }}</p>
+          </div>
+        </div>
+
+        <div class="card-mid">
+          <div class="meta">
+            <div class="lbl"><i class="bi bi-calendar-plus"></i> Date Created</div>
+            <div class="val">{{ report.date_created }}</div>
+          </div>
+
+          <div class="meta">
+            <div class="lbl"><i class="bi bi-calendar-check"></i> Date Updated</div>
+            <div class="val">{{ report.date_updated }}</div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <a class="act act-view" href="{% url 'pastor_report_detail' report.pk %}" title="View Report">
+            <i class="bi bi-eye"></i>
+            <span>View</span>
+          </a>
+
+          <a class="act act-edit" href="{% url 'pastor_report_edit' report.pk %}" title="Update Report">
+            <i class="bi bi-pencil-square"></i>
+            <span>Edit</span>
+          </a>
+
+          <a class="act act-del" href="{% url 'pastor_report_delete' report.pk %}" title="Delete Report">
+            <i class="bi bi-trash3"></i>
+            <span>Delete</span>
+          </a>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty">
+        <div class="empty-title">No pastor reports found.</div>
+        <div>Click <strong>New Monthly Report</strong> to create the first report.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  (function(){
+    const input = document.getElementById('reportSearch');
+    const grid  = document.getElementById('reportGrid');
+    const count = document.getElementById('reportCount');
+    if(!input || !grid || !count) return;
+
+    const items = Array.from(grid.querySelectorAll('.report-item'));
+
+    const setCount = () => {
+      const visible = items.filter(el => el.style.display !== 'none').length;
+      count.textContent = 'Showing: ' + visible;
+    };
+
+    const filter = () => {
+      const q = (input.value || '').toLowerCase().trim();
+      items.forEach(el => {
+        const hay = (el.getAttribute('data-search') || '').toLowerCase();
+        el.style.display = (!q || hay.includes(q)) ? '' : 'none';
+      });
+      setCount();
+    };
+
+    setCount();
+    input.addEventListener('input', filter);
+  })();
+</script>
+{% endblock %}

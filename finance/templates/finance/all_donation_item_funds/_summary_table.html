@@ -1,0 +1,516 @@
+<!-- Modern Contributions Summary Table -->
+<div class="contrib-summary-box">
+
+  <div class="contrib-summary-head">
+    <div class="contrib-summary-title">
+      <span class="contrib-summary-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h16"></path>
+          <path d="M4 12h16"></path>
+          <path d="M4 19h16"></path>
+          <path d="M8 5v14"></path>
+        </svg>
+      </span>
+
+      <div>
+        <h3>Contributions Summary</h3>
+        <p>Muhtasari wa contribution zote pamoja na total amount zake.</p>
+      </div>
+    </div>
+
+    <span class="contrib-summary-pill">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 3h18v18H3z"></path>
+        <path d="M8 8h8"></path>
+        <path d="M8 12h8"></path>
+        <path d="M8 16h5"></path>
+      </svg>
+      Summary
+    </span>
+  </div>
+
+  <div class="contrib-summary-table-wrap">
+    <table class="contrib-summary-table">
+      <thead>
+        <tr>
+          <th>Contribution Name</th>
+          <th>Date Created</th>
+          <th>Total Amount (TZS)</th>
+        </tr>
+      </thead>
+
+      <tbody id="summary-table-body">
+        {% for contribution, donation_items in contribution_data.items %}
+          <tr
+            data-contribution="{{ contribution.name }}"
+            data-date-created="{{ contribution.date_created|date:'Y-m-d' }}"
+            data-amounts="{% for item in donation_items %}{{ item.amount }}{% if not forloop.last %},{% endif %}{% endfor %}"
+          >
+            <td>
+              <div class="contrib-name-cell">
+                <span class="contrib-name-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v18"></path>
+                    <path d="M3 12h18"></path>
+                    <path d="M6.5 6.5l11 11"></path>
+                    <path d="M17.5 6.5l-11 11"></path>
+                  </svg>
+                </span>
+                <span class="contrib-name-text">{{ contribution.name }}</span>
+              </div>
+            </td>
+
+            <td>
+              <span class="contrib-date-pill">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path d="M3 10h18"></path>
+                  <path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
+                </svg>
+                {{ contribution.date_created|date:"Y-m-d" }}
+              </span>
+            </td>
+
+            <td class="total-amount">
+              0 TZS
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="3" class="contrib-summary-empty">
+              <div class="contrib-empty-box">
+                <span class="contrib-empty-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <path d="M7 10l5 5 5-5"></path>
+                    <path d="M12 15V3"></path>
+                  </svg>
+                </span>
+                <span>No contribution summary found.</span>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .contrib-summary-box{
+    --ink:#0f172a;
+    --muted:#64748b;
+    --card:#ffffff;
+    --soft:#f8fafc;
+    --line:#e2e8f0;
+    --primary:#0f766e;
+    --primary-dark:#0b5e57;
+
+    width:100%;
+    margin:18px 0;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    overflow:hidden;
+    color:var(--ink);
+  }
+
+  .contrib-summary-box,
+  .contrib-summary-box *{
+    box-sizing:border-box;
+  }
+
+  .contrib-summary-box svg{
+    display:block;
+    width:100%;
+    height:100%;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2.2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  .contrib-summary-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:18px 20px;
+    border-bottom:1px solid var(--line);
+    background:#ffffff;
+  }
+
+  .contrib-summary-title{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    min-width:0;
+  }
+
+  .contrib-summary-icon{
+    width:44px;
+    height:44px;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#ecfeff;
+    border:1px solid #bae6fd;
+    color:var(--primary);
+    flex:0 0 auto;
+  }
+
+  .contrib-summary-icon svg{
+    width:19px;
+    height:19px;
+  }
+
+  .contrib-summary-title h3{
+    margin:0;
+    color:var(--ink);
+    font-size:1.08rem;
+    line-height:1.25;
+    font-weight:950;
+    letter-spacing:-.02em;
+  }
+
+  .contrib-summary-title p{
+    margin:4px 0 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.5;
+    font-weight:600;
+  }
+
+  .contrib-summary-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:34px;
+    padding:0 12px;
+    border-radius:999px;
+    background:var(--soft);
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+
+  .contrib-summary-pill svg{
+    width:15px;
+    height:15px;
+    color:var(--primary);
+  }
+
+  .contrib-summary-table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .contrib-summary-table-wrap::-webkit-scrollbar{
+    height:8px;
+  }
+
+  .contrib-summary-table-wrap::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:999px;
+  }
+
+  .contrib-summary-table{
+    width:100%;
+    min-width:760px;
+    border-collapse:separate;
+    border-spacing:0;
+    background:#ffffff;
+    font-size:13px;
+  }
+
+  .contrib-summary-table th{
+    padding:14px 14px;
+    background:#0f172a;
+    color:#ffffff;
+    text-align:left;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+
+  .contrib-summary-table th:nth-child(3){
+    text-align:right;
+  }
+
+  .contrib-summary-table td{
+    padding:13px 14px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+    vertical-align:middle;
+    font-weight:700;
+  }
+
+  .contrib-summary-table tbody tr:nth-child(even) td{
+    background:var(--soft);
+  }
+
+  .contrib-summary-table tbody tr:hover td{
+    background:#f0fdfa;
+  }
+
+  .contrib-name-cell{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+
+  .contrib-name-icon{
+    width:34px;
+    height:34px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#ecfeff;
+    border:1px solid #bae6fd;
+    color:var(--primary);
+    flex:0 0 auto;
+  }
+
+  .contrib-name-icon svg{
+    width:16px;
+    height:16px;
+  }
+
+  .contrib-name-text{
+    color:var(--ink);
+    font-weight:950;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .contrib-date-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:0 11px;
+    border-radius:999px;
+    background:var(--soft);
+    border:1px solid var(--line);
+    color:#334155;
+    font-size:12.5px;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .contrib-date-pill svg{
+    width:15px;
+    height:15px;
+    color:var(--primary);
+  }
+
+  .total-amount{
+    text-align:right;
+    color:var(--primary);
+    font-size:14px;
+    font-weight:950 !important;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+
+  .contrib-summary-empty{
+    padding:28px 18px !important;
+    text-align:center !important;
+    color:var(--muted) !important;
+    background:#ffffff !important;
+  }
+
+  .contrib-empty-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-weight:800;
+  }
+
+  .contrib-empty-icon{
+    width:46px;
+    height:46px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f0fdfa;
+    border:1px solid #ccfbf1;
+    color:var(--primary);
+  }
+
+  .contrib-empty-icon svg{
+    width:20px;
+    height:20px;
+  }
+
+  html[data-theme="dark"] .contrib-summary-box{
+    --ink:#e5e7eb;
+    --muted:#94a3b8;
+    --card:#111827;
+    --soft:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.12);
+  }
+
+  html[data-theme="dark"] .contrib-summary-head,
+  html[data-theme="dark"] .contrib-summary-table,
+  html[data-theme="dark"] .contrib-summary-empty{
+    background:var(--card) !important;
+  }
+
+  html[data-theme="dark"] .contrib-name-icon,
+  html[data-theme="dark"] .contrib-summary-icon,
+  html[data-theme="dark"] .contrib-empty-icon{
+    background:rgba(15,118,110,.16);
+    border-color:rgba(45,212,191,.18);
+    color:#99f6e4;
+  }
+
+  html[data-theme="dark"] .contrib-date-pill{
+    color:var(--muted);
+  }
+
+  html[data-theme="dark"] .contrib-summary-table tbody tr:hover td{
+    background:rgba(15,118,110,.16);
+  }
+
+  @media (max-width:640px){
+    .contrib-summary-box{
+      border-radius:18px;
+      margin:14px 0;
+    }
+
+    .contrib-summary-head{
+      align-items:flex-start;
+      flex-direction:column;
+      padding:15px 14px;
+    }
+
+    .contrib-summary-icon{
+      width:40px;
+      height:40px;
+      border-radius:13px;
+    }
+
+    .contrib-summary-title{
+      gap:10px;
+    }
+
+    .contrib-summary-title h3{
+      font-size:1rem;
+    }
+
+    .contrib-summary-title p{
+      font-size:12.5px;
+    }
+
+    .contrib-summary-pill{
+      width:100%;
+    }
+
+    .contrib-summary-table{
+      min-width:700px;
+      font-size:12.5px;
+    }
+
+    .contrib-summary-table th,
+    .contrib-summary-table td{
+      padding:11px 10px;
+    }
+
+    .contrib-name-icon{
+      width:32px;
+      height:32px;
+      border-radius:11px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const filters = {
+      year: document.getElementById('year-filter'),
+      contribution: document.getElementById('contribution-filter'),
+      period: document.getElementById('period-filter'),
+    };
+
+    const rows = document.querySelectorAll('#summary-table-body tr[data-contribution]');
+
+    function parseAmounts(value) {
+      if (!value) return [];
+
+      return value
+        .split(',')
+        .map(item => parseFloat(String(item).trim()))
+        .filter(amount => !Number.isNaN(amount));
+    }
+
+    function getRowTotal(row) {
+      const amounts = parseAmounts(row.dataset.amounts);
+      return amounts.reduce((acc, val) => acc + val, 0);
+    }
+
+    function setRowTotal(row, total) {
+      const totalCell = row.querySelector('.total-amount');
+
+      if (totalCell) {
+        totalCell.textContent = `${total.toLocaleString()} TZS`;
+      }
+    }
+
+    function calculateTotals() {
+      rows.forEach(row => {
+        setRowTotal(row, getRowTotal(row));
+      });
+    }
+
+    function filterSummary() {
+      rows.forEach(row => {
+        const contribution = (row.dataset.contribution || '').toLowerCase();
+        const dateCreated = row.dataset.dateCreated || '';
+
+        const selectedYear = filters.year ? filters.year.value : '';
+        const selectedContribution = filters.contribution ? filters.contribution.value.toLowerCase() : '';
+        const selectedPeriod = filters.period ? filters.period.value.toLowerCase().trim() : '';
+
+        const yearMatch = selectedYear ? dateCreated.startsWith(selectedYear) : true;
+        const contributionMatch = selectedContribution ? contribution.includes(selectedContribution) : true;
+        const periodMatch = selectedPeriod ? contribution.includes(selectedPeriod) : true;
+
+        const shouldDisplay = yearMatch && contributionMatch && periodMatch;
+
+        row.style.display = shouldDisplay ? '' : '';
+        row.style.display = shouldDisplay ? '' : 'none';
+
+        setRowTotal(row, shouldDisplay ? getRowTotal(row) : 0);
+      });
+    }
+
+    ['year', 'contribution', 'period'].forEach(key => {
+      if (filters[key]) {
+        filters[key].addEventListener('input', filterSummary);
+        filters[key].addEventListener('change', filterSummary);
+      }
+    });
+
+    calculateTotals();
+    filterSummary();
+
+    document.addEventListener('filterApplied', filterSummary);
+  });
+</script>

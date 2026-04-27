@@ -1,0 +1,232 @@
+<div id="pledge-filters" class="pf-panel">
+  <div class="pf-head">
+    <div class="pf-head-left">
+      <h4 class="pf-title">
+        <span class="pf-ico" aria-hidden="true">
+          <i class="bi bi-funnel"></i>
+        </span>
+        <span>Filter Pledges</span>
+      </h4>
+
+      <p class="pf-sub">
+        Narrow records by year, member name, and date range.
+      </p>
+    </div>
+
+    <div class="pf-total" aria-live="polite">
+      <i class="bi bi-cash-coin" aria-hidden="true"></i>
+      <span>Visible Total:</span>
+      <strong id="total-amount">0 TZS</strong>
+    </div>
+  </div>
+
+  <div class="pf-grid">
+    <!-- Year -->
+    <div class="pf-field">
+      <label for="year-filter" class="pf-label">
+        <i class="bi bi-calendar3"></i>
+        Year
+      </label>
+      <select id="year-filter" class="pf-input">
+        <option value="">All Years</option>
+        {% for year in years %}
+          <option value="{{ year.year }}">{{ year.year }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Member -->
+    <div class="pf-field">
+      <label for="member-filter" class="pf-label">
+        <i class="bi bi-person"></i>
+        Member
+      </label>
+      <input
+        type="text"
+        id="member-filter"
+        class="pf-input"
+        placeholder="Search member name...">
+    </div>
+
+    <!-- From -->
+    <div class="pf-field">
+      <label for="from-date" class="pf-label">
+        <i class="bi bi-calendar-range"></i>
+        From Date
+      </label>
+      <input type="date" id="from-date" class="pf-input">
+    </div>
+
+    <!-- To -->
+    <div class="pf-field">
+      <label for="to-date" class="pf-label">
+        <i class="bi bi-calendar-range"></i>
+        To Date
+      </label>
+      <input type="date" id="to-date" class="pf-input">
+    </div>
+  </div>
+</div>
+
+<style>
+  .pf-panel{
+    width:100%;
+    padding:0;
+    margin:0;
+    background:transparent;
+    border:none;
+    box-shadow:none;
+  }
+
+  .pf-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+
+  .pf-head-left{
+    min-width:0;
+  }
+
+  .pf-title{
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:16px;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:.2px;
+    line-height:1.2;
+  }
+
+  .pf-sub{
+    margin:6px 0 0;
+    font-size:12px;
+    line-height:1.5;
+    color:#64748b;
+    font-weight:700;
+  }
+
+  .pf-ico{
+    width:36px;
+    height:36px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(37,99,235,.10);
+    border:1px solid rgba(37,99,235,.14);
+    flex:0 0 auto;
+  }
+
+  .pf-ico i{
+    font-size:16px;
+    color:#1d4ed8;
+    line-height:1;
+  }
+
+  .pf-total{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:38px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:#f0fdf4;
+    border:1px solid #bbf7d0;
+    color:#166534;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .pf-total i{
+    font-size:15px;
+    line-height:1;
+  }
+
+  .pf-total strong{
+    font-weight:900;
+  }
+
+  .pf-grid{
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0,1fr));
+    gap:12px;
+  }
+
+  .pf-field{
+    min-width:0;
+  }
+
+  .pf-label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:900;
+    color:#475569;
+    margin-bottom:6px;
+    font-size:12px;
+    letter-spacing:.02em;
+  }
+
+  .pf-label i{
+    color:#2563eb;
+    font-size:13px;
+  }
+
+  .pf-input{
+    width:100%;
+    min-height:44px;
+    padding:11px 12px;
+    border-radius:14px;
+    border:1px solid rgba(15,23,42,.12);
+    background:#fff;
+    outline:none;
+    font-size:14px;
+    font-weight:700;
+    color:#0f172a;
+    transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    box-sizing:border-box;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+
+  .pf-input:focus{
+    border-color:rgba(37,99,235,.55);
+    background:#fff;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  select.pf-input{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364758b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+    padding-right:34px;
+  }
+
+  @media (max-width: 900px){
+    .pf-grid{
+      grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 600px){
+    .pf-head{
+      gap:10px;
+    }
+
+    .pf-total{
+      width:100%;
+      justify-content:center;
+    }
+
+    .pf-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>

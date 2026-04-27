@@ -1,0 +1,467 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="prop-page">
+  <div class="prop-shell">
+
+    <!-- ===== Header ===== -->
+    <div class="prop-header-card">
+      <div class="prop-header-top">
+        <button type="button" onclick="window.history.back()" class="prop-back-btn" title="Go Back">
+          <span class="prop-back-icon">←</span>
+          <span>Back</span>
+        </button>
+
+        <div class="prop-title-wrap">
+          <div class="prop-badge">Church Management</div>
+          <h2 class="prop-title">Church Properties</h2>
+          <p class="prop-subtitle">
+            Manage church assets and create new property records in a clean modern layout.
+          </p>
+        </div>
+
+        <div class="prop-menu-wrap">
+          {% include 'accounts/partials/menu_button_partial.html' %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Properties Tiles ===== -->
+    <section class="prop-tiles">
+
+      <a href="{% url 'church_assets_list' %}" class="prop-tile tile-purple">
+        <div class="prop-tile-left">
+          <div class="prop-tile-icon">🏠</div>
+          <div class="prop-tile-text">
+            <div class="prop-tile-title">Church Properties</div>
+            <div class="prop-tile-sub">Manage and view all church assets</div>
+          </div>
+        </div>
+        <div class="prop-tile-arrow">➜</div>
+      </a>
+
+      <a href="{% url 'create_church_assets' %}" class="prop-tile tile-blue">
+        <div class="prop-tile-left">
+          <div class="prop-tile-icon">➕</div>
+          <div class="prop-tile-text">
+            <div class="prop-tile-title">Create Assets</div>
+            <div class="prop-tile-sub">Add new church assets quickly</div>
+          </div>
+        </div>
+        <div class="prop-tile-arrow">➜</div>
+      </a>
+
+    </section>
+
+    <!-- ===== Analysis Section ===== -->
+    <section class="prop-section">
+      <div class="prop-section-head">
+        <div>
+          <div class="prop-section-badge">Analysis</div>
+          <h3 class="prop-section-title">Properties Analysis</h3>
+          <p class="prop-section-sub">
+            Overview and visual summary of church property records.
+          </p>
+        </div>
+      </div>
+
+      <div class="prop-analysis-card">
+        {% include 'properties/partials/properties_radar_analysis.html' %}
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --card:#ffffff;
+    --soft:#f8fafc;
+
+    --blue:#2563eb;
+    --blue-dark:#1d4ed8;
+    --blue-soft:#eff6ff;
+
+    --purple:#7c3aed;
+    --purple-dark:#6d28d9;
+    --purple-soft:#f3e8ff;
+
+    --shadow:0 12px 30px rgba(15,23,42,.06);
+    --shadow-soft:0 8px 20px rgba(15,23,42,.05);
+
+    --radius-xl:24px;
+    --radius-lg:18px;
+    --radius-md:14px;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  .prop-page{
+    width:100%;
+    padding:16px 14px 28px;
+  }
+
+  .prop-shell{
+    max-width:1120px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  .prop-header-card,
+  .prop-analysis-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius-xl);
+    box-shadow:var(--shadow);
+  }
+
+  .prop-header-card{
+    padding:20px;
+  }
+
+  .prop-header-top{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:14px;
+  }
+
+  .prop-back-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:10px 16px;
+    border:none;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+
+  .prop-back-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+    background:#dbeafe;
+  }
+
+  .prop-back-icon{
+    font-size:16px;
+    line-height:1;
+  }
+
+  .prop-title-wrap{
+    text-align:center;
+    min-width:0;
+    padding:0 10px;
+  }
+
+  .prop-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:var(--purple-soft);
+    color:var(--purple);
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+
+  .prop-title{
+    margin:0;
+    font-size:clamp(1.35rem, 2.8vw, 2.1rem);
+    font-weight:900;
+    line-height:1.1;
+    color:var(--ink);
+    word-break:break-word;
+  }
+
+  .prop-subtitle{
+    margin:8px 0 0;
+    color:var(--mut);
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  .prop-menu-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+  }
+
+  .prop-tiles{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:18px;
+  }
+
+  .prop-tile{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    min-height:118px;
+    padding:20px;
+    border-radius:22px;
+    text-decoration:none;
+    color:#fff;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    transition:transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+  }
+
+  .prop-tile:hover{
+    transform:translateY(-2px);
+    box-shadow:0 16px 32px rgba(15,23,42,.12);
+    opacity:.98;
+    text-decoration:none;
+    color:#fff;
+  }
+
+  .prop-tile::after{
+    content:"";
+    position:absolute;
+    right:-35px;
+    top:-35px;
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    background:rgba(255,255,255,.10);
+  }
+
+  .tile-purple{
+    background:linear-gradient(135deg, #4c1d95, #7c3aed);
+  }
+
+  .tile-blue{
+    background:linear-gradient(135deg, #1d4ed8, #3b82f6);
+  }
+
+  .prop-tile-left{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    min-width:0;
+    position:relative;
+    z-index:1;
+  }
+
+  .prop-tile-icon{
+    width:56px;
+    height:56px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.18);
+    font-size:24px;
+    flex:0 0 auto;
+  }
+
+  .prop-tile-text{
+    min-width:0;
+  }
+
+  .prop-tile-title{
+    font-size:19px;
+    font-weight:900;
+    line-height:1.15;
+    letter-spacing:.01em;
+    word-break:break-word;
+  }
+
+  .prop-tile-sub{
+    margin-top:6px;
+    font-size:14px;
+    line-height:1.55;
+    color:rgba(255,255,255,.92);
+    font-weight:600;
+  }
+
+  .prop-tile-arrow{
+    position:relative;
+    z-index:1;
+    width:42px;
+    height:42px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.18);
+    font-size:18px;
+    font-weight:900;
+    flex:0 0 auto;
+  }
+
+  .prop-section{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .prop-section-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .prop-section-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:26px;
+    padding:5px 10px;
+    border-radius:999px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:8px;
+  }
+
+  .prop-section-title{
+    margin:0;
+    font-size:1.25rem;
+    font-weight:900;
+    color:var(--ink);
+    line-height:1.2;
+  }
+
+  .prop-section-sub{
+    margin:6px 0 0;
+    font-size:13px;
+    color:var(--mut);
+    line-height:1.6;
+  }
+
+  .prop-analysis-card{
+    padding:16px;
+  }
+
+  @media (max-width: 900px){
+    .prop-header-top{
+      grid-template-columns:1fr;
+      justify-items:center;
+      text-align:center;
+    }
+
+    .prop-title-wrap{
+      padding:0;
+    }
+
+    .prop-menu-wrap{
+      width:100%;
+      justify-content:center;
+    }
+
+    .prop-tiles{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 768px){
+    .prop-page{
+      padding:10px 10px 22px;
+    }
+
+    .prop-shell{
+      gap:14px;
+    }
+
+    .prop-header-card,
+    .prop-analysis-card{
+      border-radius:20px;
+    }
+
+    .prop-header-card{
+      padding:14px;
+    }
+
+    .prop-title{
+      font-size:1.55rem;
+    }
+
+    .prop-subtitle{
+      font-size:12.5px;
+    }
+
+    .prop-tile{
+      min-height:100px;
+      padding:16px 14px;
+      border-radius:18px;
+    }
+
+    .prop-tile-icon{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      font-size:20px;
+    }
+
+    .prop-tile-title{
+      font-size:16px;
+    }
+
+    .prop-tile-sub{
+      font-size:12.5px;
+      margin-top:4px;
+    }
+
+    .prop-tile-arrow{
+      width:38px;
+      height:38px;
+      border-radius:10px;
+      font-size:16px;
+    }
+
+    .prop-analysis-card{
+      padding:12px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .prop-back-btn{
+      width:100%;
+    }
+
+    .prop-title{
+      font-size:1.35rem;
+    }
+
+    .prop-tile{
+      min-height:auto;
+    }
+
+    .prop-tile-left{
+      gap:12px;
+    }
+  }
+</style>
+
+{% endblock %}

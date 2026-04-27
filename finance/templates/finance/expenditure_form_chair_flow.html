@@ -1,0 +1,16 @@
+{% extends 'accountant_base.html' %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 30px auto; padding: 20px; background: white; border: 1px solid #ddd; border-radius: 12px;">
+  <h2>Create Expenditure</h2>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit" style="padding:10px 16px; border:none; border-radius:8px; background:#2563eb; color:white;">
+      Save
+    </button>
+  </form>
+</div>
+{% endblock %}

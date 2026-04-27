@@ -1,0 +1,270 @@
+{% load static %}
+
+<div class="ev-topbar-content">
+  <div class="ev-topbar-left">
+    <div class="ev-topbar-brand">
+      <img src="{% static 'images/church.png' %}" class="ev-topbar-logo" alt="KKKT" />
+
+      <div class="ev-topbar-text">
+        <div class="ev-topbar-title">KKKT Mkwawa</div>
+        <div class="ev-topbar-sub">Evangelist Panel</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ev-topbar-right">
+    <div class="ev-topbar-user-pill" title="{{ user.get_full_name|default:user.username }}">
+      <span class="ev-topbar-user-dot"></span>
+      <span class="ev-topbar-user">
+        {{ user.get_full_name|default:user.username }}
+      </span>
+    </div>
+
+    <a class="ev-topbar-btn" href="{% url 'evangelist_details' %}" title="Details" aria-label="Details">
+      <i class="bi bi-info-circle"></i>
+    </a>
+
+    <a class="ev-topbar-btn" href="{% url 'evangelist_notifications' %}" title="Notifications" aria-label="Notifications">
+      <i class="bi bi-bell"></i>
+    </a>
+
+    <a class="ev-topbar-btn ev-topbar-btn-danger" href="{% url 'logout' %}" title="Logout" aria-label="Logout">
+      <i class="bi bi-box-arrow-right"></i>
+    </a>
+  </div>
+</div>
+
+<style>
+  .ev-topbar-content{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    min-width:0;
+  }
+
+  .ev-topbar-left{
+    min-width:0;
+    flex:1 1 auto;
+    display:flex;
+    align-items:center;
+  }
+
+  .ev-topbar-brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+    max-width:100%;
+  }
+
+  .ev-topbar-logo{
+    width:40px;
+    height:40px;
+    border-radius:14px;
+    object-fit:cover;
+    border:1px solid rgba(255,255,255,.20);
+    box-shadow:0 10px 22px rgba(0,0,0,.18);
+    background:rgba(255,255,255,.10);
+    flex:0 0 auto;
+  }
+
+  .ev-topbar-text{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+
+  .ev-topbar-title{
+    color:#ffffff;
+    font-weight:900;
+    font-size:15px;
+    line-height:1.1;
+    letter-spacing:.01em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:42vw;
+    text-shadow:0 1px 0 rgba(0,0,0,.18);
+  }
+
+  .ev-topbar-sub{
+    margin-top:3px;
+    color:rgba(255,255,255,.78);
+    font-weight:700;
+    font-size:11.5px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:42vw;
+  }
+
+  .ev-topbar-right{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    flex:0 0 auto;
+    min-width:0;
+  }
+
+  .ev-topbar-user-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+    max-width:220px;
+    padding:8px 12px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(7,12,26,.32);
+    color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+
+  .ev-topbar-user-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#22c55e;
+    box-shadow:0 0 0 4px rgba(34,197,94,.14);
+    flex:0 0 auto;
+  }
+
+  .ev-topbar-user{
+    color:rgba(255,255,255,.95);
+    font-weight:800;
+    font-size:12.5px;
+    min-width:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .ev-topbar-btn{
+    width:38px;
+    height:38px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    color:#fff;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(7,12,26,.34);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    transition:.16s ease;
+    flex:0 0 auto;
+  }
+
+  .ev-topbar-btn:hover{
+    background:rgba(255,255,255,.14);
+    transform:translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .ev-topbar-btn i{
+    font-size:18px;
+  }
+
+  .ev-topbar-btn-danger{
+    background:rgba(239,68,68,.16);
+    border-color:rgba(239,68,68,.22);
+  }
+
+  .ev-topbar-btn-danger:hover{
+    background:rgba(239,68,68,.24);
+    border-color:rgba(248,113,113,.28);
+  }
+
+  @media (max-width: 991px){
+    .ev-topbar-content{
+      gap:10px;
+    }
+
+    .ev-topbar-logo{
+      width:38px;
+      height:38px;
+      border-radius:13px;
+    }
+
+    .ev-topbar-title{
+      font-size:14px;
+      max-width:34vw;
+    }
+
+    .ev-topbar-sub{
+      font-size:11px;
+      max-width:34vw;
+    }
+
+    .ev-topbar-user-pill{
+      max-width:160px;
+      padding:7px 10px;
+    }
+
+    .ev-topbar-user{
+      font-size:12px;
+    }
+
+    .ev-topbar-btn{
+      width:36px;
+      height:36px;
+      border-radius:13px;
+    }
+
+    .ev-topbar-btn i{
+      font-size:17px;
+    }
+  }
+
+  @media (max-width: 640px){
+    .ev-topbar-content{
+      gap:8px;
+    }
+
+    .ev-topbar-brand{
+      gap:10px;
+    }
+
+    .ev-topbar-logo{
+      width:34px;
+      height:34px;
+      border-radius:12px;
+    }
+
+    .ev-topbar-title{
+      font-size:13px;
+      max-width:32vw;
+    }
+
+    .ev-topbar-sub{
+      font-size:10px;
+      max-width:32vw;
+    }
+
+    .ev-topbar-user-pill{
+      display:none;
+    }
+
+    .ev-topbar-right{
+      gap:7px;
+    }
+
+    .ev-topbar-btn{
+      width:34px;
+      height:34px;
+      border-radius:12px;
+    }
+
+    .ev-topbar-btn i{
+      font-size:16px;
+    }
+  }
+</style>

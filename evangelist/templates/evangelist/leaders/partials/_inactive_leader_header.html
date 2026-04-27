@@ -1,0 +1,91 @@
+<!-- _leader_header.html -->
+<div class="header-section" style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    width:100%;
+    max-width:100%;
+    margin-bottom:15px;
+">
+    <div>
+        <h2 style="
+            font-size:24px;
+            font-weight:bold;
+            color:#007bff;
+            margin:0;
+        ">
+            {% if request.resolver_match.url_name == "evangelist_inactive_leader_list" %}
+                👥 Inactive Leaders List
+            {% else %}
+                👥 Active Leaders List
+            {% endif %}
+        </h2>
+
+        <p style="
+            margin:6px 0 0 0;
+            font-size:14px;
+            color:#64748b;
+            font-weight:600;
+        ">
+            {% if request.resolver_match.url_name == "evangelist_inactive_leader_list" %}
+                View inactive leaders from your assigned street only.
+            {% else %}
+                View active leaders from your assigned street only.
+            {% endif %}
+        </p>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'evangelist_leaders_home' %}" style="
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            padding:10px 14px;
+            border-radius:999px;
+            text-decoration:none;
+            font-weight:800;
+            font-size:13px;
+            background:#f8fafc;
+            color:#0f172a;
+            border:1px solid #e2e8f0;
+        ">
+            ⬅ Back
+        </a>
+
+        {% if request.resolver_match.url_name == "evangelist_inactive_leader_list" %}
+            <a href="{% url 'evangelist_leader_list' %}" style="
+                display:inline-flex;
+                align-items:center;
+                gap:8px;
+                padding:10px 14px;
+                border-radius:999px;
+                text-decoration:none;
+                font-weight:800;
+                font-size:13px;
+                background:#007bff;
+                color:white;
+                border:1px solid #007bff;
+            ">
+                ✅ Active Leaders
+            </a>
+        {% else %}
+            <a href="{% url 'evangelist_inactive_leader_list' %}" style="
+                display:inline-flex;
+                align-items:center;
+                gap:8px;
+                padding:10px 14px;
+                border-radius:999px;
+                text-decoration:none;
+                font-weight:800;
+                font-size:13px;
+                background:#dc3545;
+                color:white;
+                border:1px solid #dc3545;
+            ">
+                ❌ Inactive Leaders
+            </a>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,260 @@
+{% if properties_radar_data %}
+<div class="prop-radar-section">
+    <div class="prop-radar-head">
+        <div class="prop-radar-title-wrap">
+            <h3 class="prop-radar-title">🏠 Church Properties Radar Analysis</h3>
+            <p class="prop-radar-subtitle">Overview ya assets kwa categories tofauti.</p>
+        </div>
+
+        <button id="downloadPropertiesRadarChart" class="prop-radar-download" type="button">
+            📥 Download Graph
+        </button>
+    </div>
+
+    <div class="prop-radar-chart-box">
+        <div class="prop-radar-chart-holder">
+            <canvas id="propertiesRadarChart"></canvas>
+        </div>
+    </div>
+
+    <div id="propertiesRadarAnalysis" class="prop-radar-analysis"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .prop-radar-section{
+        width:100%;
+        max-width:1000px;
+        margin:0 auto;
+        padding:0;
+    }
+
+    .prop-radar-head{
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap:12px;
+        flex-wrap:wrap;
+        margin-bottom:14px;
+    }
+
+    .prop-radar-title-wrap{
+        min-width:0;
+    }
+
+    .prop-radar-title{
+        margin:0;
+        font-size:clamp(1.05rem, 2.5vw, 1.35rem);
+        font-weight:900;
+        line-height:1.2;
+        color:#0f172a;
+    }
+
+    .prop-radar-subtitle{
+        margin:6px 0 0;
+        font-size:13px;
+        line-height:1.6;
+        color:#64748b;
+    }
+
+    .prop-radar-download{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        min-height:42px;
+        padding:10px 15px;
+        border:1px solid #dbeafe;
+        border-radius:12px;
+        background:#eff6ff;
+        color:#1d4ed8;
+        font-size:13px;
+        font-weight:800;
+        cursor:pointer;
+        transition:transform .15s ease, opacity .15s ease, background .15s ease;
+        white-space:nowrap;
+    }
+
+    .prop-radar-download:hover{
+        transform:translateY(-1px);
+        opacity:.97;
+        background:#dbeafe;
+    }
+
+    .prop-radar-chart-box{
+        border:1px solid #e2e8f0;
+        border-radius:18px;
+        background:#ffffff;
+        padding:16px;
+    }
+
+    .prop-radar-chart-holder{
+        position:relative;
+        width:100%;
+        max-width:620px;
+        height:420px;
+        margin:0 auto;
+    }
+
+    .prop-radar-analysis{
+        margin-top:14px;
+        padding:14px 16px;
+        border:1px solid #e2e8f0;
+        border-radius:16px;
+        background:#f8fafc;
+        color:#334155;
+        font-size:14px;
+        line-height:1.7;
+        font-weight:700;
+    }
+
+    .prop-radar-empty{
+        margin-top:12px;
+        padding:14px 16px;
+        border:1px dashed #cbd5e1;
+        border-radius:14px;
+        background:#ffffff;
+        text-align:center;
+        color:#64748b;
+        font-size:14px;
+        font-style:italic;
+    }
+
+    @media (max-width: 768px){
+        .prop-radar-head{
+            flex-direction:column;
+            align-items:stretch;
+        }
+
+        .prop-radar-download{
+            width:100%;
+        }
+
+        .prop-radar-chart-box{
+            padding:12px;
+            border-radius:16px;
+        }
+
+        .prop-radar-chart-holder{
+            max-width:100%;
+            height:320px;
+        }
+
+        .prop-radar-analysis{
+            padding:12px 14px;
+            border-radius:14px;
+            font-size:13px;
+        }
+    }
+
+    @media (max-width: 480px){
+        .prop-radar-chart-holder{
+            height:280px;
+        }
+
+        .prop-radar-title{
+            font-size:1rem;
+        }
+
+        .prop-radar-subtitle{
+            font-size:12px;
+        }
+    }
+</style>
+
+<script>
+    const propertiesRadarData = JSON.parse('{{ properties_radar_data|escapejs }}');
+    let propertiesRadarChart;
+
+    const analysisBox = document.getElementById("propertiesRadarAnalysis");
+    const chartCanvas = document.getElementById("propertiesRadarChart");
+    const downloadBtn = document.getElementById("downloadPropertiesRadarChart");
+
+    if (propertiesRadarData.labels && propertiesRadarData.labels.length > 0) {
+        const radarCtx = chartCanvas.getContext('2d');
+
+        propertiesRadarChart = new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: propertiesRadarData.labels,
+                datasets: [{
+                    label: 'Total Assets',
+                    data: propertiesRadarData.data,
+                    backgroundColor: 'rgba(37, 99, 235, 0.16)',
+                    borderColor: '#2563eb',
+                    pointBackgroundColor: '#2563eb',
+                    pointBorderColor: '#ffffff',
+                    pointHoverBackgroundColor: '#1d4ed8',
+                    pointHoverBorderColor: '#ffffff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 700
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            color: '#334155',
+                            font: {
+                                size: 12,
+                                weight: '700'
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        angleLines: {
+                            color: 'rgba(148, 163, 184, 0.35)'
+                        },
+                        grid: {
+                            color: 'rgba(148, 163, 184, 0.28)'
+                        },
+                        pointLabels: {
+                            color: '#334155',
+                            font: {
+                                size: 12,
+                                weight: '700'
+                            }
+                        },
+                        ticks: {
+                            backdropColor: 'transparent',
+                            color: '#64748b',
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        analysisBox.innerHTML = `<strong>${propertiesRadarData.analysis}</strong>`;
+    } else {
+        chartCanvas.parentElement.innerHTML = `<div class="prop-radar-empty">No property data available.</div>`;
+        analysisBox.innerHTML = `<div class="prop-radar-empty">No analysis available.</div>`;
+        downloadBtn.style.display = "none";
+    }
+
+    downloadBtn.addEventListener("click", function() {
+        if (propertiesRadarChart) {
+            const link = document.createElement('a');
+            link.href = chartCanvas.toDataURL('image/png');
+            link.download = 'Church_Properties_Radar_Analysis.png';
+            link.click();
+        }
+    });
+</script>
+{% else %}
+    <div class="prop-radar-empty" style="max-width:1000px; margin:0 auto;">
+        No property data available.
+    </div>
+{% endif %}

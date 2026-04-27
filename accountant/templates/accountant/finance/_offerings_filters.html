@@ -1,0 +1,244 @@
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --card:#ffffff;
+    --red:#ef4444;
+    --r:18px;
+  }
+
+  .oflt-wrap{
+    width:100%;
+    max-width:100%;
+    margin:0 auto 18px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .oflt-panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:14px;
+  }
+
+  .oflt-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:12px;
+  }
+
+  .oflt-field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+
+  .oflt-field-wide{
+    grid-column:span 2;
+  }
+
+  .oflt-dates{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .oflt-label{
+    display:block;
+    margin:0;
+    font-size:12px;
+    font-weight:800;
+    color:var(--mut);
+    letter-spacing:.02em;
+  }
+
+  .oflt-control{
+    width:100%;
+    min-height:44px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+    padding:11px 12px;
+    font-size:14px;
+    font-weight:700;
+    color:var(--ink);
+    outline:none;
+    box-sizing:border-box;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .oflt-control:focus{
+    border-color:rgba(37,99,235,.45);
+    box-shadow:0 0 0 4px rgba(37,99,235,.08);
+  }
+
+  .oflt-status{
+    display:grid;
+    gap:10px;
+  }
+
+  #filteredTotal{
+    margin:0 !important;
+    text-align:center;
+    font-weight:900;
+    font-size:15px;
+    color:var(--ink);
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 14px;
+  }
+
+  #noResultsMessage{
+    margin:0 !important;
+    text-align:center;
+    font-size:14px;
+    font-weight:800;
+    color:var(--red);
+    background:#fff7f7;
+    border:1px solid rgba(239,68,68,.18);
+    border-radius:14px;
+    padding:10px 12px;
+  }
+
+  @media (max-width: 768px){
+    .oflt-panel{
+      padding:12px;
+      border-radius:16px;
+    }
+
+    .oflt-grid{
+      grid-template-columns:1fr;
+    }
+
+    .oflt-field-wide{
+      grid-column:span 1;
+    }
+
+    .oflt-dates{
+      grid-template-columns:1fr;
+    }
+
+    .oflt-control{
+      font-size:14px;
+    }
+
+    #filteredTotal{
+      font-size:14px;
+      padding:11px 12px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .oflt-wrap{
+      gap:10px;
+    }
+
+    .oflt-panel{
+      padding:10px;
+      border-radius:14px;
+    }
+
+    .oflt-label{
+      font-size:11.5px;
+    }
+
+    .oflt-control{
+      padding:10px 11px;
+      font-size:13px;
+    }
+  }
+</style>
+
+<div class="oflt-wrap">
+
+  <div class="oflt-panel">
+    <div class="oflt-grid">
+
+      <div class="oflt-field">
+        <label class="oflt-label" for="filterYear">📅 Year</label>
+        <select id="filterYear" class="oflt-control">
+          <option value="">📅 All Years</option>
+          {% for year in years %}
+            <option value="{{ year.year }}" {% if year.is_current %}selected{% endif %}>
+              {{ year.year }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="oflt-field">
+        <label class="oflt-label" for="filterMassName">📖 Mass Name</label>
+        <input
+          type="text"
+          id="filterMassName"
+          placeholder="Search by Mass Name..."
+          class="oflt-control"
+        >
+      </div>
+
+      <div class="oflt-field">
+        <label class="oflt-label" for="filterCollectedBy">👤 Collected By</label>
+        <select id="filterCollectedBy" class="oflt-control">
+          <option value="">All Collectors</option>
+          {% for member in collected_by_members %}
+            <option value="{{ member.full_name }}">{{ member.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="oflt-field">
+        <label class="oflt-label" for="filterRecordedBy">📝 Recorded By</label>
+        <select id="filterRecordedBy" class="oflt-control">
+          <option value="">All Recorders</option>
+          {% for leader in recorded_by_leaders %}
+            <option value="{{ leader.full_name }}">{{ leader.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="oflt-field oflt-field-wide">
+        <label class="oflt-label">📅 Date Range</label>
+        <div class="oflt-dates">
+          <input type="date" id="filterStartDate" class="oflt-control">
+          <input type="date" id="filterEndDate" class="oflt-control">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="oflt-status">
+    <p id="filteredTotal">💰 Total Amount: 0 TZS</p>
+
+    <p id="noResultsMessage" style="display:none;">
+      ❌ No results matching the current filtering.
+    </p>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    let filters = [
+      "filterYear",
+      "filterMassName",
+      "filterCollectedBy",
+      "filterRecordedBy",
+      "filterStartDate",
+      "filterEndDate"
+    ];
+
+    filters.forEach(id => {
+      let el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", filterOfferings);
+        el.addEventListener("change", filterOfferings);
+      }
+    });
+
+    // parseDateFromCell + filterOfferings remain the same...
+  });
+</script>

@@ -1,0 +1,1064 @@
+{% extends 'accountant_base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  :root{
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
+    --blue-soft:#eff6ff;
+
+    --green:#16a34a;
+    --green-soft:#f0fdf4;
+
+    --red:#dc2626;
+    --red-soft:#fef2f2;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  .rep-wrap{
+    max-width:1460px;
+    margin:24px auto 40px;
+    padding:0 14px;
+    color:var(--ink);
+  }
+
+  .rep-hero,
+  .panel,
+  .category-card,
+  #reportArea{
+    width:100%;
+    max-width:1360px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  .rep-hero{
+    background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius:24px;
+    padding:20px 18px;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+    border:1px solid rgba(255,255,255,.08);
+  }
+
+  .rep-hero h2{
+    margin:0;
+    font-size:clamp(1.2rem, 2vw, 1.8rem);
+    font-weight:900;
+    letter-spacing:.2px;
+    line-height:1.2;
+  }
+
+  .rep-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .btn-blue,
+  .btn-soft,
+  .btn-ghost{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:10px 16px;
+    border-radius:999px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    transition:all .15s ease;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+
+  .btn-blue{
+    background:#fff;
+    color:var(--blue-2);
+    border:1px solid rgba(255,255,255,.15);
+  }
+
+  .btn-blue:hover{
+    transform:translateY(-1px);
+    color:var(--blue-2);
+    text-decoration:none;
+    opacity:.96;
+  }
+
+  .btn-soft{
+    background:rgba(255,255,255,.10);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.18);
+  }
+
+  .btn-soft:hover{
+    transform:translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+    background:rgba(255,255,255,.16);
+  }
+
+  .btn-ghost{
+    background:#fff;
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+
+  .btn-ghost:hover{
+    background:#f8fafc;
+    text-decoration:none;
+    color:var(--ink);
+  }
+
+  .rep-grid{
+    margin-top:16px;
+    display:grid;
+    gap:16px;
+  }
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    overflow:hidden;
+  }
+
+  .panel-head{
+    padding:18px 20px 12px;
+    border-bottom:1px solid var(--line);
+    background:#fff;
+  }
+
+  .panel-head h3{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .panel-head p{
+    margin:6px 0 0;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--mut);
+    font-weight:500;
+  }
+
+  .panel-body{
+    padding:18px 20px 20px;
+  }
+
+  .filters-grid{
+    display:grid;
+    grid-template-columns:repeat(12, 1fr);
+    gap:12px;
+  }
+
+  .field{
+    grid-column:span 3;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+
+  .field.w3{ grid-column:span 3; }
+  .field.w4{ grid-column:span 4; }
+  .field.w6{ grid-column:span 6; }
+
+  .field label{
+    font-size:12px;
+    font-weight:900;
+    color:#475569;
+    margin:0;
+  }
+
+  .field input,
+  .field select{
+    width:100%;
+    height:46px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#fff;
+    padding:0 13px;
+    font-size:14px;
+    font-weight:700;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .field input:focus,
+  .field select:focus{
+    border-color:rgba(37,99,235,.50);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .filters-actions{
+    margin-top:14px;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .summary-wrap{
+    display:grid;
+    gap:16px;
+  }
+
+  .summary-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .summary-title{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .summary-meta{
+    margin-top:6px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .badge-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+  }
+
+  .badge-pill.total{
+    background:var(--red-soft);
+    border-color:#fecaca;
+    color:#991b1b;
+  }
+
+  .badge-pill.filters{
+    background:var(--blue-soft);
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .summary-details{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:2px;
+  }
+
+  .summary-chip{
+    display:inline-flex;
+    align-items:center;
+    padding:10px 13px;
+    border-radius:14px;
+    background:#f8fafc;
+    border:1px solid var(--line);
+    color:#334155;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .category-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:20px;
+    overflow:hidden;
+  }
+
+  .category-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:18px 20px 14px;
+    border-bottom:1px solid var(--line);
+    page-break-after:avoid;
+    break-after:avoid-page;
+  }
+
+  .cat-left h3{
+    margin:0;
+    font-size:17px;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .cat-left p{
+    margin:6px 0 0;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--mut);
+    font-weight:500;
+  }
+
+  .cat-total{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 14px;
+    border-radius:999px;
+    background:var(--green-soft);
+    border:1px solid #bbf7d0;
+    color:#166534;
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .table-wrap{
+    width:100%;
+    overflow-x:visible;
+  }
+
+  .report-table{
+    width:100%;
+    min-width:0;
+    border-collapse:collapse;
+    table-layout:fixed;
+  }
+
+  .report-table col.sn{ width:5%; }
+  .report-table col.purpose{ width:16%; }
+  .report-table col.ymd{ width:16%; }
+  .report-table col.amount{ width:10%; }
+  .report-table col.receipt{ width:8%; }
+  .report-table col.created{ width:11%; }
+  .report-table col.updated{ width:11%; }
+  .report-table col.notes{ width:15%; }
+  .report-table col.status{ width:8%; }
+
+  .report-table thead th{
+    background:#f8fafc;
+    color:#334155;
+    font-size:12px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding:14px 10px;
+    border-bottom:1px solid var(--line);
+    text-align:left;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+
+  .report-table td{
+    padding:14px 10px;
+    border-bottom:1px solid #edf2f7;
+    font-size:13px;
+    color:#0f172a;
+    font-weight:600;
+    vertical-align:top;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+
+  .report-table tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  .report-table tbody tr:nth-child(even){
+    background:#fcfdff;
+  }
+
+  .report-table tbody tr:hover{
+    background:#f8fbff;
+  }
+
+  .report-table td.sn-cell{
+    white-space:nowrap;
+    text-align:center;
+  }
+
+  .report-table td.amount-cell{
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .report-table td.date-cell{
+    white-space:normal;
+  }
+
+  .report-table td.notes{
+    line-height:1.6;
+    color:#475569;
+  }
+
+  .receipt-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:7px 10px;
+    border-radius:999px;
+    background:var(--green-soft);
+    border:1px solid #bbf7d0;
+    color:#15803d;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .receipt-pill:hover{
+    color:#15803d;
+    text-decoration:none;
+    opacity:.92;
+  }
+
+  .no-file{
+    color:#94a3b8;
+    font-style:italic;
+    font-weight:700;
+  }
+
+  .status-wrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:900;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+
+  .status-pill .dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    flex:0 0 auto;
+  }
+
+  .status-pill.approved{
+    background:var(--green-soft);
+    border-color:#bbf7d0;
+    color:#166534;
+  }
+
+  .status-pill.approved .dot{
+    background:#22c55e;
+  }
+
+  .empty-state{
+    padding:22px;
+    text-align:center;
+    color:#94a3b8;
+    font-style:italic;
+    font-weight:700;
+  }
+
+  .print-brand{
+    display:none;
+    text-align:center;
+    margin-bottom:10px;
+  }
+
+  .print-brand img{
+    height:58px;
+    width:auto;
+    object-fit:contain;
+  }
+
+  .print-title{
+    display:none;
+  }
+
+  @media (max-width: 1100px){
+    .rep-wrap{
+      max-width:100%;
+    }
+
+    .rep-hero,
+    .panel,
+    .category-card,
+    #reportArea{
+      max-width:100%;
+    }
+  }
+
+  @media (max-width: 1080px){
+    .field{
+      grid-column:span 6;
+    }
+    .field.w3,
+    .field.w4,
+    .field.w6{
+      grid-column:span 6;
+    }
+  }
+
+  @media (max-width: 768px){
+    .rep-wrap{
+      max-width:100%;
+      margin:18px auto 28px;
+      padding:0 10px;
+    }
+
+    .rep-hero{
+      border-radius:20px;
+      padding:18px 14px;
+    }
+
+    .rep-actions{
+      width:100%;
+    }
+
+    .btn-blue,
+    .btn-soft,
+    .btn-ghost{
+      width:100%;
+    }
+
+    .panel,
+    .category-card{
+      border-radius:18px;
+    }
+
+    .panel-head,
+    .panel-body,
+    .category-head{
+      padding:16px 14px;
+    }
+
+    .filters-grid{
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    .field,
+    .field.w3,
+    .field.w4,
+    .field.w6{
+      grid-column:span 12;
+    }
+
+    .filters-actions{
+      justify-content:stretch;
+    }
+
+    .summary-meta,
+    .summary-details{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .badge-pill,
+    .summary-chip{
+      width:100%;
+      justify-content:flex-start;
+    }
+
+    .table-wrap{
+      overflow:visible;
+    }
+
+    .report-table{
+      min-width:100%;
+      border-collapse:separate;
+      table-layout:auto;
+    }
+
+    .report-table thead{
+      display:none;
+    }
+
+    .report-table,
+    .report-table tbody,
+    .report-table tr,
+    .report-table td{
+      display:block;
+      width:100%;
+    }
+
+    .report-table tbody{
+      padding:10px 14px 14px;
+    }
+
+    .report-table tr{
+      background:#fff !important;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px 12px 8px;
+      margin-bottom:12px;
+      break-inside:avoid-page;
+      page-break-inside:avoid;
+    }
+
+    .report-table td{
+      padding:8px 0;
+      border:none;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      text-align:right;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+    }
+
+    .report-table td::before{
+      content:attr(data-label);
+      flex:0 0 46%;
+      text-align:left;
+      color:#64748b;
+      font-size:12px;
+      font-weight:900;
+    }
+
+    .report-table td.notes,
+    .report-table td.status-cell{
+      display:block;
+      text-align:left;
+    }
+
+    .report-table td.notes::before,
+    .report-table td.status-cell::before{
+      display:block;
+      margin-bottom:6px;
+    }
+  }
+
+  @page{
+    size:A4 landscape;
+    margin:8mm 8mm 10mm 8mm;
+  }
+
+  @media print{
+    html, body{
+      background:#fff !important;
+    }
+
+    body *{
+      visibility:hidden !important;
+    }
+
+    #reportArea,
+    #reportArea *{
+      visibility:visible !important;
+    }
+
+    .rep-wrap{
+      max-width:none !important;
+      margin:0 !important;
+      padding:0 !important;
+    }
+
+    #reportArea{
+      position:static !important;
+      width:100% !important;
+      max-width:none !important;
+      margin:0 !important;
+      padding:0 !important;
+      background:#fff;
+    }
+
+    .print-hide{
+      display:none !important;
+    }
+
+    .print-brand{
+      display:block !important;
+    }
+
+    .print-title{
+      display:block !important;
+      text-align:center;
+      margin:0 0 10px;
+      color:#0f172a;
+      font-size:16px;
+      font-weight:900;
+    }
+
+    .panel,
+    .category-card{
+      box-shadow:none !important;
+      border:1px solid #dbe2ea !important;
+      border-radius:10px !important;
+      margin-top:10px !important;
+      overflow:visible !important;
+      break-inside:auto;
+      page-break-inside:auto;
+    }
+
+    .panel-body,
+    .category-head{
+      padding:8px 10px !important;
+    }
+
+    .table-wrap{
+      overflow:visible !important;
+    }
+
+    .report-table{
+      min-width:0 !important;
+      width:100% !important;
+      table-layout:fixed !important;
+      border-collapse:collapse !important;
+    }
+
+    .report-table thead{
+      display:table-header-group !important;
+    }
+
+    .report-table tbody{
+      display:table-row-group !important;
+      padding:0 !important;
+    }
+
+    .report-table tr{
+      display:table-row !important;
+      border:none !important;
+      margin:0 !important;
+      padding:0 !important;
+      background:#fff !important;
+      break-inside:avoid-page !important;
+      page-break-inside:avoid !important;
+    }
+
+    .report-table th,
+    .report-table td{
+      display:table-cell !important;
+      width:auto !important;
+      white-space:normal !important;
+      word-break:break-word !important;
+      overflow-wrap:anywhere !important;
+      hyphens:auto !important;
+      padding:5px 5px !important;
+      font-size:9.5px !important;
+      vertical-align:top !important;
+    }
+
+    .report-table td.sn-cell{
+      white-space:nowrap !important;
+    }
+
+    .report-table td.amount-cell,
+    .report-table td.status-cell,
+    .report-table td.receipt-cell{
+      white-space:normal !important;
+    }
+
+    .report-table td.notes{
+      max-width:none !important;
+      min-width:0 !important;
+    }
+
+    .report-table td::before{
+      display:none !important;
+      content:none !important;
+    }
+
+    .receipt-pill{
+      padding:4px 6px !important;
+      font-size:9px !important;
+      white-space:normal !important;
+    }
+
+    .status-pill{
+      padding:4px 8px !important;
+      font-size:9px !important;
+      white-space:normal !important;
+    }
+  }
+</style>
+
+<div class="rep-wrap">
+
+  <div class="rep-hero print-hide">
+    <div>
+      <h2>Expenditures by Category</h2>
+    </div>
+
+    <div class="rep-actions">
+      <button type="button" class="btn-soft" onclick="printReport()">
+        <i class="bi bi-printer"></i> Print
+      </button>
+
+      <button type="button" class="btn-blue" onclick="downloadPDF()">
+        <i class="bi bi-file-earmark-pdf"></i> Download PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="rep-grid">
+
+    <div class="panel print-hide">
+      <div class="panel-head">
+        <h3>Search / Filters</h3>
+        <p>Chagua filters zako ili kuona expenditures kwa usahihi zaidi.</p>
+      </div>
+
+      <div class="panel-body">
+        <form method="GET">
+          <div class="filters-grid">
+
+            <div class="field w4">
+              <label for="id_year_filter">Year</label>
+              <select name="year" id="id_year_filter">
+                <option value="">-- All --</option>
+                {% for y in all_years %}
+                  <option value="{{ y.year }}" {% if y.year|stringformat:"s" == year_filter %}selected{% endif %}>
+                    {{ y.year }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field w4">
+              <label for="id_month_filter">Month</label>
+              <select name="month" id="id_month_filter">
+                <option value="">-- All --</option>
+                {% for m in all_months %}
+                  <option value="{{ m }}" {% if m == month_filter %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field w4">
+              <label for="id_category_filter">Category</label>
+              <select name="category" id="id_category_filter">
+                <option value="">-- All --</option>
+                {% for c in all_categories %}
+                  <option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == category_filter %}selected{% endif %}>
+                    {{ c.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field w6">
+              <label for="id_purpose_filter">Purpose</label>
+              <input type="text" name="purpose" id="id_purpose_filter"
+                     value="{{ purpose_filter }}"
+                     placeholder="Partial purpose">
+            </div>
+
+            <div class="field w3">
+              <label for="id_from_date">From Date</label>
+              <input type="date" name="from_date" id="id_from_date" value="{{ from_date }}">
+            </div>
+
+            <div class="field w3">
+              <label for="id_to_date">To Date</label>
+              <input type="date" name="to_date" id="id_to_date" value="{{ to_date }}">
+            </div>
+
+          </div>
+
+          <div class="filters-actions">
+            <button type="submit" class="btn-blue">
+              <i class="bi bi-funnel"></i> Apply
+            </button>
+
+            <button type="button" class="btn-ghost" onclick="window.location.href='?';">
+              <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="reportArea">
+
+      <div class="print-brand">
+        <img src="{% static 'images/church.png' %}" alt="Logo">
+      </div>
+
+      <h2 class="print-title">Expenditures by Category</h2>
+
+      <div class="panel">
+        <div class="panel-body">
+          <div class="summary-wrap">
+            <div class="summary-head">
+              <div>
+                <h3 class="summary-title">Summary</h3>
+              </div>
+
+              <div class="summary-meta">
+                <span class="badge-pill total">
+                  Overall Total: {{ overall_sum }}
+                </span>
+
+                <span class="badge-pill filters">
+                  Year {{ year_filter|default:"All" }} |
+                  Month {{ month_filter|default:"All" }} |
+                  Category {{ category_filter|default:"All" }} |
+                  Purpose {{ purpose_filter|default:"—" }}
+                </span>
+              </div>
+            </div>
+
+            <div class="summary-details">
+              <span class="summary-chip"><strong>From:</strong>&nbsp;{{ from_date|default:"—" }}</span>
+              <span class="summary-chip"><strong>To:</strong>&nbsp;{{ to_date|default:"—" }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% for cat in categories %}
+        <div class="category-card" style="margin-top:16px;">
+          <div class="category-head">
+            <div class="cat-left">
+              <h3>{{ cat.name }}</h3>
+              <p>{{ cat.description|default:"No description" }}</p>
+            </div>
+
+            <div class="cat-total">
+              Category Total: {{ cat.cat_sum }}
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="report-table">
+              <colgroup>
+                <col class="sn">
+                <col class="purpose">
+                <col class="ymd">
+                <col class="amount">
+                <col class="receipt">
+                <col class="created">
+                <col class="updated">
+                <col class="notes">
+                <col class="status">
+              </colgroup>
+
+              <thead>
+                <tr>
+                  <th>S/N</th>
+                  <th>Purpose</th>
+                  <th>Year - Month - Date</th>
+                  <th>Expenditure Amount</th>
+                  <th>Receipt</th>
+                  <th>Date Created</th>
+                  <th>Date Updated</th>
+                  <th>Notes</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for exp in cat.expenditures_list %}
+                  <tr>
+                    <td data-label="S/N" class="sn-cell">{{ forloop.counter }}</td>
+
+                    <td data-label="Purpose">
+                      {{ exp.expenditure_purpose|default:"—" }}
+                    </td>
+
+                    <td data-label="Year - Month - Date" class="date-cell">
+                      {% if exp.year %}{{ exp.year.year }}{% else %}----{% endif %} -
+                      {{ exp.month|default:"--" }} -
+                      {% if exp.date_taken %}{{ exp.date_taken|date:"Y-m-d" }}{% else %}----{% endif %}
+                    </td>
+
+                    <td data-label="Expenditure Amount" class="amount-cell">
+                      {{ exp.expenditure_amount }}
+                    </td>
+
+                    <td data-label="Receipt" class="receipt-cell">
+                      {% if exp.receipt %}
+                        <a href="{{ exp.receipt.url }}" class="receipt-pill" target="_blank" rel="noopener">
+                          <i class="bi bi-paperclip"></i> View
+                        </a>
+                      {% else %}
+                        <span class="no-file">No file</span>
+                      {% endif %}
+                    </td>
+
+                    <td data-label="Date Created" class="date-cell">
+                      {{ exp.date_created|date:"Y-m-d H:i" }}
+                    </td>
+
+                    <td data-label="Date Updated" class="date-cell">
+                      {{ exp.date_updated|date:"Y-m-d H:i" }}
+                    </td>
+
+                    <td data-label="Notes" class="notes">
+                      {{ exp.notes|default:"—" }}
+                    </td>
+
+                    <td data-label="Status" class="status-cell">
+                      <div class="status-wrap">
+                        <span class="status-pill approved">
+                          <span class="dot"></span>
+                          Approved
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="9" class="empty-state">
+                      No expenditures in this category.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% empty %}
+        <div class="panel" style="margin-top:16px;">
+          <div class="empty-state">
+            No categories with expenditures for the selected filters.
+          </div>
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</div>
+
+<script>
+function printReport(){
+  window.print();
+}
+
+function downloadPDF(){
+  window.print();
+}
+</script>
+
+{% endblock %}

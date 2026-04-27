@@ -1,0 +1,640 @@
+{% extends 'accountant_base.html' %}
+{% load humanize %}
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.10);
+    --line-soft:rgba(15,23,42,.07);
+    --shadow:0 16px 36px rgba(2,8,23,.08);
+    --r:20px;
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --blue3:#0f172a;
+  }
+
+  .assets-page{
+    max-width:1200px;
+    margin:14px auto 28px;
+    padding:0 14px;
+    color:var(--ink);
+  }
+
+  /* ONE BIG SHELL */
+  .assets-shell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .assets-shell::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:5px;
+    background:linear-gradient(90deg, var(--blue3) 0%, var(--blue) 55%, #60a5fa 100%);
+    z-index:1;
+  }
+
+  .assets-section{
+    position:relative;
+    padding:18px 20px;
+    background:transparent;
+  }
+
+  .assets-section + .assets-section{
+    border-top:1px solid var(--line-soft);
+  }
+
+  /* HEADER */
+  .assets-head{
+    background:
+      radial-gradient(circle at top right, rgba(37,99,235,.10), transparent 24%),
+      linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    color:#fff;
+    padding-top:20px;
+  }
+
+  .assets-head *{
+    color:inherit;
+  }
+
+  .assets-head h1,
+  .assets-head h2,
+  .assets-head h3,
+  .assets-head h4{
+    color:#fff !important;
+    margin:0 !important;
+    font-weight:900 !important;
+    letter-spacing:.2px;
+  }
+
+  .assets-head p,
+  .assets-head span,
+  .assets-head small,
+  .assets-head div{
+    color:rgba(255,255,255,.88);
+  }
+
+  .assets-label{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--mut);
+    margin-bottom:12px;
+  }
+
+  /* FORM CONTROLS */
+  .assets-shell input,
+  .assets-shell select,
+  .assets-shell textarea{
+    width:100%;
+    max-width:100%;
+    min-height:44px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#fff;
+    padding:11px 14px;
+    font-weight:700;
+    color:var(--ink);
+    outline:none;
+    box-shadow:none;
+    box-sizing:border-box;
+  }
+
+  .assets-shell input:focus,
+  .assets-shell select:focus,
+  .assets-shell textarea:focus{
+    border-color:rgba(37,99,235,.55);
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  .assets-shell label{
+    font-weight:800;
+    color:var(--mut);
+    font-size:12px;
+    letter-spacing:.02em;
+  }
+
+  /* FLATTEN INNER LAYERS */
+  .assets-shell .card,
+  .assets-shell .box,
+  .assets-shell .panel,
+  .assets-shell .widget,
+  .assets-shell .summary-card,
+  .assets-shell .stat-card,
+  .assets-shell .filter-card,
+  .assets-shell .table-card,
+  .assets-shell .content-card,
+  .assets-shell .data-card,
+  .assets-shell .wrap-card,
+  .assets-shell .inner-card{
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    border-radius:0 !important;
+  }
+
+  .assets-shell .bg-white,
+  .assets-shell .bg-light,
+  .assets-shell .shadow,
+  .assets-shell .shadow-sm,
+  .assets-shell .shadow-lg{
+    box-shadow:none !important;
+  }
+
+  /* TABLE */
+  .ca-table-wrap{
+    width:100%;
+  }
+
+  .ca-table-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:16px;
+    background:#fff;
+  }
+
+  .ca-table{
+    width:100%;
+    min-width:960px;
+    border-collapse:separate;
+    border-spacing:0;
+    background:#fff;
+    font-size:14px;
+    color:#0f172a;
+  }
+
+  .ca-table thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:#f8fafc;
+    color:#334155;
+    text-align:left;
+    font-size:12px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding:14px 12px;
+    white-space:nowrap;
+    border-bottom:1px solid rgba(15,23,42,.08);
+  }
+
+  .ca-table thead th:first-child{
+    border-top-left-radius:16px;
+  }
+
+  .ca-table thead th:last-child{
+    border-top-right-radius:16px;
+  }
+
+  .ca-table tbody td{
+    padding:14px 12px;
+    border-bottom:1px solid rgba(15,23,42,.06);
+    vertical-align:middle;
+    white-space:nowrap;
+    background:#fff;
+    font-weight:600;
+  }
+
+  .ca-table tbody tr:nth-child(even) td{
+    background:#fcfdff;
+  }
+
+  .ca-table tbody tr:hover td{
+    background:#f7fbff;
+  }
+
+  .ca-table tbody tr:last-child td{
+    border-bottom:0;
+  }
+
+  .ca-col-sn{
+    width:56px;
+    text-align:center;
+  }
+
+  .ca-col-qty{
+    width:86px;
+    text-align:center;
+  }
+
+  .ca-col-money{
+    width:150px;
+    text-align:right;
+  }
+
+  .ca-col-actions{
+    width:150px;
+    text-align:center;
+  }
+
+  .ca-sn{
+    text-align:center;
+  }
+
+  .ca-text{
+    max-width:240px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .ca-main-text{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-weight:700;
+    color:#0f172a;
+  }
+
+  .ca-type-chip{
+    display:inline-flex;
+    align-items:center;
+    padding:6px 10px;
+    border-radius:999px;
+    background:#f8fafc;
+    border:1px solid rgba(15,23,42,.08);
+    color:#334155;
+    font-size:12px;
+    font-weight:800;
+    line-height:1;
+  }
+
+  .ca-qty{
+    text-align:center;
+    font-weight:800;
+  }
+
+  .ca-money{
+    text-align:right;
+    white-space:nowrap;
+    font-weight:900;
+    color:#166534;
+  }
+
+  .ca-date{
+    min-width:150px;
+    white-space:normal;
+  }
+
+  .ca-date-main{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-weight:800;
+    color:#0f172a;
+  }
+
+  .ca-muted{
+    display:block;
+    margin-top:4px;
+    color:#64748b;
+    font-size:12px;
+    font-weight:700;
+  }
+
+  .status-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    line-height:1;
+    white-space:nowrap;
+    border:1px solid transparent;
+  }
+
+  .status-active{
+    background:rgba(34,197,94,.12);
+    color:#166534;
+    border-color:rgba(34,197,94,.18);
+  }
+
+  .status-inactive{
+    background:rgba(239,68,68,.10);
+    color:#991b1b;
+    border-color:rgba(239,68,68,.16);
+  }
+
+  .ca-actions{
+    text-align:center;
+  }
+
+  .ca-actions-row{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:nowrap;
+  }
+
+  .ca-action{
+    width:34px;
+    height:34px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    text-decoration:none;
+    border:1px solid rgba(15,23,42,.10);
+    background:#fff;
+    transition:transform .14s ease, background .14s ease, border-color .14s ease;
+    box-shadow:none;
+  }
+
+  .ca-action:hover{
+    transform:translateY(-1px);
+    background:#f8fbff;
+  }
+
+  .ca-view{
+    color:#2563eb;
+    background:rgba(37,99,235,.08);
+    border-color:rgba(37,99,235,.14);
+  }
+
+  .ca-edit{
+    color:#b45309;
+    background:rgba(245,158,11,.10);
+    border-color:rgba(245,158,11,.16);
+  }
+
+  .ca-media{
+    color:#0369a1;
+    background:rgba(14,165,233,.10);
+    border-color:rgba(14,165,233,.16);
+  }
+
+  .ca-del{
+    color:#b91c1c;
+    background:rgba(239,68,68,.10);
+    border-color:rgba(239,68,68,.16);
+  }
+
+  .ca-action i{
+    font-size:16px;
+    line-height:1;
+  }
+
+  .ca-empty{
+    padding:24px 16px !important;
+    background:#fff !important;
+    text-align:center;
+  }
+
+  .ca-empty-state{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 18px;
+    border-radius:14px;
+    background:#fff7f7;
+    border:1px solid rgba(239,68,68,.12);
+    color:#b91c1c;
+  }
+
+  .ca-empty-icon{
+    font-size:20px;
+    line-height:1;
+  }
+
+  .ca-empty-text{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:2px;
+    text-align:left;
+  }
+
+  .ca-empty-text strong{
+    font-size:14px;
+    font-weight:900;
+    color:#991b1b;
+  }
+
+  .ca-empty-text span{
+    font-size:12px;
+    color:#b45309;
+    font-weight:700;
+  }
+
+  @media (max-width: 768px){
+    .assets-page{
+      padding:0 10px;
+      margin-top:10px;
+    }
+
+    .assets-shell{
+      border-radius:18px;
+    }
+
+    .assets-section{
+      padding:14px 14px;
+    }
+
+    .ca-table{
+      min-width:920px;
+      font-size:13px;
+    }
+
+    .ca-table thead th,
+    .ca-table tbody td{
+      padding:11px 10px;
+    }
+
+    .ca-text{
+      max-width:180px;
+    }
+
+    .ca-action{
+      width:32px;
+      height:32px;
+      border-radius:9px;
+    }
+
+    .ca-empty-state{
+      padding:12px 14px;
+      align-items:flex-start;
+    }
+  }
+</style>
+
+<div class="assets-page">
+  <div class="assets-shell">
+
+    <section class="assets-section assets-head">
+      {% include 'accountant/properties/partials/_church_assets_header.html' %}
+    </section>
+
+    <section class="assets-section">
+      <div class="assets-label">Search & Filter</div>
+      {% include 'accountant/properties/partials/_church_assets_filter.html' %}
+    </section>
+
+    <section class="assets-section">
+      <div class="assets-label">Summary</div>
+      {% include 'accountant/properties/partials/_church_assets_summary.html' %}
+    </section>
+
+    <section class="assets-section">
+      <div class="assets-label">Assets Table</div>
+
+      <div class="ca-table-wrap">
+        <div class="ca-table-scroll" role="region" aria-label="Church assets table" tabindex="0">
+          <table class="ca-table">
+            <thead>
+              <tr>
+                <th class="ca-col-sn">#</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Qty Type</th>
+                <th class="ca-col-qty">Qty</th>
+                <th class="ca-col-money">Value</th>
+                <th>Acquired</th>
+                <th>Created</th>
+                <th class="ca-col-actions">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for asset in church_assets %}
+                <tr class="church-asset-row"
+                    data-name="{{ asset.name|lower }}"
+                    data-type="{{ asset.asset_type }}"
+                    data-quantity="{{ asset.quantity }}"
+                    data-value="{{ asset.value }}">
+
+                  <td class="ca-sn">
+                    <strong>{{ forloop.counter }}</strong>
+                  </td>
+
+                  <td class="ca-text" title="{{ asset.name }}">
+                    <div class="ca-main-text">{{ asset.name }}</div>
+                  </td>
+
+                  <td class="ca-text" title="{{ asset.asset_type }}">
+                    <span class="ca-type-chip">{{ asset.asset_type }}</span>
+                  </td>
+
+                  <td>
+                    <span class="status-badge {% if asset.status|lower == 'active' %}status-active{% else %}status-inactive{% endif %}">
+                      <i class="bi {% if asset.status|lower == 'active' %}bi-check-circle-fill{% else %}bi-x-circle-fill{% endif %}"></i>
+                      {{ asset.status }}
+                    </span>
+                  </td>
+
+                  <td class="ca-text" title="{{ asset.quantity_name }}">
+                    {{ asset.quantity_name|default:"—" }}
+                  </td>
+
+                  <td class="ca-qty">
+                    {{ asset.quantity|default:0 }}
+                  </td>
+
+                  <td class="ca-money">
+                    TZS {{ asset.value|default:0|floatformat:0|intcomma }}
+                  </td>
+
+                  <td class="ca-date">
+                    {% if asset.acquisition_date %}
+                      <span class="ca-date-main">
+                        <i class="bi bi-calendar3"></i>
+                        {{ asset.acquisition_date|date:"M d, Y" }}
+                      </span>
+                      {% if asset.time_since_acquired %}
+                        <small class="ca-muted">{{ asset.time_since_acquired }} ago</small>
+                      {% endif %}
+                    {% else %}
+                      <span class="ca-muted">—</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="ca-date">
+                    {% if asset.created_at %}
+                      <span class="ca-date-main">
+                        <i class="bi bi-clock-history"></i>
+                        {{ asset.created_at|date:"M d, Y" }}
+                      </span>
+                      {% if asset.time_since_created %}
+                        <small class="ca-muted">{{ asset.time_since_created }} ago</small>
+                      {% endif %}
+                    {% else %}
+                      <span class="ca-muted">—</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="ca-actions">
+                    <div class="ca-actions-row">
+                      <a href="{% url 'accountant_church_asset_detail' asset.id %}"
+                         class="ca-action ca-view"
+                         title="View details"
+                         aria-label="View details">
+                        <i class="bi bi-eye"></i>
+                      </a>
+
+                      <a href="{% url 'accountant_update_church_asset' asset.id %}"
+                         class="ca-action ca-edit"
+                         title="Edit asset"
+                         aria-label="Edit asset">
+                        <i class="bi bi-pencil-square"></i>
+                      </a>
+
+                      <a href="{% url 'accountant_upload_additional_church_asset_media' asset.id %}"
+                         class="ca-action ca-media"
+                         title="Upload media"
+                         aria-label="Upload media">
+                        <i class="bi bi-images"></i>
+                      </a>
+
+                      <a href="{% url 'accountant_delete_church_asset' asset.id %}"
+                         class="ca-action ca-del"
+                         title="Delete asset"
+                         aria-label="Delete asset"
+                         onclick="return confirm('Are you sure you want to delete this asset?');">
+                        <i class="bi bi-trash3"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="10" class="ca-empty">
+                    <div class="ca-empty-state">
+                      <div class="ca-empty-icon">📭</div>
+                      <div class="ca-empty-text">
+                        <strong>No church assets found.</strong>
+                        <span>Try adjusting your search or filter.</span>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+{% endblock %}

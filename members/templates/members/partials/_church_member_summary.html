@@ -1,0 +1,335 @@
+<!-- Summary + Sorting -->
+<div class="members-tools-wrap">
+
+    <!-- Summary Section -->
+    <div class="members-summary-grid">
+        <div class="members-summary-card">
+            <div class="members-summary-icon males-icon">👨</div>
+            <div class="members-summary-content">
+                <span class="members-summary-label">Males</span>
+                <strong id="totalMales" class="members-summary-value">{{ total_males }}</strong>
+            </div>
+        </div>
+
+        <div class="members-summary-card">
+            <div class="members-summary-icon females-icon">👩</div>
+            <div class="members-summary-content">
+                <span class="members-summary-label">Females</span>
+                <strong id="totalFemales" class="members-summary-value">{{ total_females }}</strong>
+            </div>
+        </div>
+
+        <div class="members-summary-card members-summary-card-accent">
+            <div class="members-summary-icon total-icon">👥</div>
+            <div class="members-summary-content">
+                <span class="members-summary-label">Total Members</span>
+                <strong id="totalMembers" class="members-summary-value">{{ total_members }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sorting Buttons -->
+    <div class="members-sort-bar">
+        <div class="members-sort-title">Quick Sorting</div>
+
+        <div class="members-sorting-buttons">
+            <button id="sortByName" class="members-sort-btn members-sort-btn-blue" type="button">
+                <span>🔤</span>
+                <span>Sort by Name</span>
+                <span id="nameSortIndicator">↑</span>
+            </button>
+
+            <button id="sortByGender" class="members-sort-btn members-sort-btn-green" type="button">
+                <span>⚥</span>
+                <span>Sort by Gender</span>
+                <span id="genderSortIndicator">↑</span>
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .members-tools-wrap{
+        width:100%;
+        display:flex;
+        flex-direction:column;
+        gap:14px;
+        margin:10px 0 16px;
+    }
+
+    .members-summary-grid{
+        display:grid;
+        grid-template-columns:repeat(3, minmax(0, 1fr));
+        gap:14px;
+    }
+
+    .members-summary-card{
+        display:flex;
+        align-items:center;
+        gap:14px;
+        padding:16px 18px;
+        background:#ffffff;
+        border:1px solid #e2e8f0;
+        border-radius:18px;
+        box-shadow:0 10px 24px rgba(15,23,42,.05);
+    }
+
+    .members-summary-card-accent{
+        border-color:#bfdbfe;
+        background:#f8fbff;
+    }
+
+    .members-summary-icon{
+        width:50px;
+        height:50px;
+        border-radius:16px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:22px;
+        flex:0 0 auto;
+    }
+
+    .males-icon{ background:#eff6ff; }
+    .females-icon{ background:#fdf2f8; }
+    .total-icon{ background:#ecfdf5; }
+
+    .members-summary-content{
+        display:flex;
+        flex-direction:column;
+        min-width:0;
+    }
+
+    .members-summary-label{
+        font-size:12px;
+        font-weight:800;
+        color:#64748b;
+        text-transform:uppercase;
+        letter-spacing:.05em;
+        margin-bottom:4px;
+    }
+
+    .members-summary-value{
+        font-size:22px;
+        font-weight:900;
+        color:#0f172a;
+        line-height:1.1;
+        word-break:break-word;
+    }
+
+    .members-sort-bar{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:14px;
+        flex-wrap:wrap;
+        padding:14px 16px;
+        background:#ffffff;
+        border:1px solid #e2e8f0;
+        border-radius:18px;
+        box-shadow:0 8px 20px rgba(15,23,42,.05);
+    }
+
+    .members-sort-title{
+        font-size:14px;
+        font-weight:800;
+        color:#0f172a;
+    }
+
+    .members-sorting-buttons{
+        display:flex;
+        justify-content:flex-end;
+        gap:12px;
+        flex-wrap:wrap;
+    }
+
+    .members-sort-btn{
+        min-width:165px;
+        min-height:46px;
+        padding:10px 16px;
+        border:none;
+        border-radius:999px;
+        cursor:pointer;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        font-size:14px;
+        font-weight:800;
+        color:#fff;
+        transition:transform .15s ease, opacity .15s ease, box-shadow .15s ease;
+        box-shadow:0 10px 18px rgba(15,23,42,.12);
+        white-space:nowrap;
+    }
+
+    .members-sort-btn:hover{
+        transform:translateY(-1px);
+        opacity:.97;
+    }
+
+    .members-sort-btn-blue{
+        background:linear-gradient(135deg, #2563eb, #1d4ed8);
+    }
+
+    .members-sort-btn-green{
+        background:linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    #nameSortIndicator,
+    #genderSortIndicator{
+        font-size:13px;
+        font-weight:900;
+        opacity:.95;
+    }
+
+    @media (max-width: 900px){
+        .members-summary-grid{
+            grid-template-columns:1fr;
+        }
+    }
+
+    @media (max-width: 768px){
+        .members-tools-wrap{
+            gap:10px;
+            margin:10px 0 14px;
+        }
+
+        .members-summary-grid{
+            grid-template-columns:1fr;
+            gap:10px;
+        }
+
+        .members-summary-card{
+            padding:14px;
+            border-radius:16px;
+            gap:12px;
+        }
+
+        .members-summary-icon{
+            width:44px;
+            height:44px;
+            border-radius:14px;
+            font-size:19px;
+        }
+
+        .members-summary-value{
+            font-size:18px;
+        }
+
+        .members-sort-bar{
+            padding:12px 14px;
+            border-radius:16px;
+            align-items:flex-start;
+        }
+
+        .members-sort-title{
+            width:100%;
+        }
+
+        .members-sorting-buttons{
+            width:100%;
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+        }
+
+        .members-sort-btn{
+            width:100%;
+            min-width:unset;
+            min-height:44px;
+            font-size:13px;
+            padding:10px 12px;
+            box-shadow:none;
+        }
+    }
+
+    @media (max-width: 480px){
+        .members-sorting-buttons{
+            grid-template-columns:1fr;
+        }
+
+        .members-summary-card{
+            padding:12px;
+            gap:10px;
+        }
+
+        .members-summary-label{
+            font-size:11px;
+        }
+
+        .members-summary-value{
+            font-size:17px;
+        }
+    }
+</style>
+
+<script>
+(function () {
+    let nameSortAsc = true;
+    let genderSortAsc = true;
+
+    function getChurchMemberRows() {
+        const table =
+            document.querySelector(".styled-table tbody") ||
+            document.querySelector("#church-member-table tbody") ||
+            document.querySelector("table tbody");
+
+        if (!table) return { table: null, rows: [] };
+
+        const rows = Array.from(
+            table.querySelectorAll(".church-member-row, .member-row, tr[data-name]")
+        );
+
+        return { table, rows };
+    }
+
+    function updateIndicator(id, nextStateAsc) {
+        const indicator = document.getElementById(id);
+        if (indicator) {
+            indicator.textContent = nextStateAsc ? "↓" : "↑";
+        }
+    }
+
+    function normalize(value) {
+        return (value || "").toString().trim().toLowerCase();
+    }
+
+    function sortByName() {
+        const { table, rows } = getChurchMemberRows();
+        if (!table || !rows.length) return;
+
+        rows.sort((a, b) => {
+            const nameA = normalize(a.getAttribute("data-name"));
+            const nameB = normalize(b.getAttribute("data-name"));
+            return nameSortAsc
+                ? nameA.localeCompare(nameB)
+                : nameB.localeCompare(nameA);
+        });
+
+        rows.forEach(row => table.appendChild(row));
+        updateIndicator("nameSortIndicator", nameSortAsc);
+        nameSortAsc = !nameSortAsc;
+    }
+
+    function sortByGender() {
+        const { table, rows } = getChurchMemberRows();
+        if (!table || !rows.length) return;
+
+        rows.sort((a, b) => {
+            const genderA = normalize(a.getAttribute("data-gender"));
+            const genderB = normalize(b.getAttribute("data-gender"));
+            return genderSortAsc
+                ? genderA.localeCompare(genderB)
+                : genderB.localeCompare(genderA);
+        });
+
+        rows.forEach(row => table.appendChild(row));
+        updateIndicator("genderSortIndicator", genderSortAsc);
+        genderSortAsc = !genderSortAsc;
+    }
+
+    document.getElementById("sortByName")?.addEventListener("click", sortByName);
+    document.getElementById("sortByGender")?.addEventListener("click", sortByGender);
+})();
+</script>

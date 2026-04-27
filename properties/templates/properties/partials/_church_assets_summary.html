@@ -1,0 +1,128 @@
+<!-- 📊 Summary Section -->
+<div class="asset-summary-wrap">
+  <div class="asset-summary-card">
+    <div class="asset-summary-icon qty-icon">📦</div>
+    <div class="asset-summary-content">
+      <span class="asset-summary-label">Total Quantity</span>
+      <strong id="totalQuantity" class="asset-summary-value">{{ total_quantity }}</strong>
+    </div>
+  </div>
+
+  <div class="asset-summary-card">
+    <div class="asset-summary-icon value-icon">💰</div>
+    <div class="asset-summary-content">
+      <span class="asset-summary-label">Total Value</span>
+      <strong id="totalValue" class="asset-summary-value">TZS {{ total_value }}</strong>
+    </div>
+  </div>
+</div>
+
+<style>
+  .asset-summary-wrap{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:14px;
+    margin:12px 0 18px;
+  }
+
+  .asset-summary-card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 18px;
+    background:#ffffff;
+    border:1px solid #e2e8f0;
+    border-radius:18px;
+    box-shadow:0 10px 24px rgba(15,23,42,.05);
+  }
+
+  .asset-summary-icon{
+    width:50px;
+    height:50px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    flex:0 0 auto;
+  }
+
+  .qty-icon{
+    background:#eff6ff;
+  }
+
+  .value-icon{
+    background:#ecfdf5;
+  }
+
+  .asset-summary-content{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
+  .asset-summary-label{
+    font-size:12px;
+    font-weight:800;
+    color:#64748b;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    margin-bottom:4px;
+  }
+
+  .asset-summary-value{
+    font-size:22px;
+    font-weight:900;
+    color:#0f172a;
+    line-height:1.15;
+    word-break:break-word;
+  }
+
+  @media (max-width: 768px){
+    .asset-summary-wrap{
+      grid-template-columns:1fr;
+      gap:10px;
+      margin:10px 0 14px;
+    }
+
+    .asset-summary-card{
+      padding:14px;
+      border-radius:16px;
+      gap:12px;
+    }
+
+    .asset-summary-icon{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      font-size:20px;
+    }
+
+    .asset-summary-label{
+      font-size:11px;
+    }
+
+    .asset-summary-value{
+      font-size:18px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .asset-summary-card{
+      padding:12px;
+      gap:10px;
+    }
+
+    .asset-summary-icon{
+      width:40px;
+      height:40px;
+      border-radius:12px;
+      font-size:18px;
+    }
+
+    .asset-summary-value{
+      font-size:17px;
+    }
+  }
+</style>

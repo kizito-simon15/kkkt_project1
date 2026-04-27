@@ -1,0 +1,941 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  :root{
+    --card:#ffffff;
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --primary-soft:#eff6ff;
+
+    --green:#16a34a;
+    --green-soft:#f0fdf4;
+
+    --red:#dc2626;
+    --red-soft:#fef2f2;
+
+    --amber:#d97706;
+    --amber-soft:#fff7ed;
+
+    --radius-xl:24px;
+    --radius-lg:18px;
+    --radius-md:14px;
+    --shadow:0 12px 30px rgba(15,23,42,.06);
+  }
+
+  *{ box-sizing:border-box; }
+
+  .exp-shell{
+    max-width:1280px;
+    margin:18px auto 36px;
+    padding:0 14px;
+    color:var(--ink);
+  }
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius-xl);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    margin-top:16px;
+  }
+
+  .panel-head{
+    padding:18px 18px 12px;
+    border-bottom:1px solid var(--line);
+  }
+
+  .panel-head h2,
+  .panel-head h3{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .panel-head p{
+    margin:6px 0 0;
+    color:var(--mut);
+    font-size:13px;
+    line-height:1.6;
+    font-weight:500;
+  }
+
+  .panel-body{
+    padding:18px;
+  }
+
+  .page-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .page-head-left{
+    min-width:0;
+  }
+
+  .page-head-left h2{
+    margin:0;
+    font-size:clamp(1.15rem, 2vw, 1.6rem);
+    font-weight:900;
+    color:var(--ink);
+    line-height:1.2;
+  }
+
+  .page-head-left p{
+    margin:6px 0 0;
+    color:var(--mut);
+    font-size:13px;
+    line-height:1.6;
+    font-weight:500;
+  }
+
+  .page-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .btnx{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 15px;
+    border-radius:999px;
+    border:none;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+
+  .btnx:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+    opacity:.96;
+  }
+
+  .btnx-primary{
+    background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color:#fff;
+  }
+
+  .btnx-soft{
+    background:var(--primary-soft);
+    color:var(--primary-dark);
+    border:1px solid #bfdbfe;
+  }
+
+  .filter-grid{
+    display:grid;
+    grid-template-columns:repeat(12, 1fr);
+    gap:12px;
+    align-items:end;
+  }
+
+  .field{
+    grid-column:span 3;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-width:0;
+  }
+
+  .field.w6{ grid-column:span 6; }
+
+  .field label{
+    font-size:12px;
+    font-weight:900;
+    color:#475569;
+    margin:0;
+  }
+
+  .field input,
+  .field select{
+    width:100%;
+    min-height:46px;
+    padding:0 13px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+    color:var(--ink);
+    font-size:14px;
+    font-weight:700;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .field input:focus,
+  .field select:focus{
+    border-color:rgba(37,99,235,.50);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .filter-actions{
+    margin-top:14px;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .btn-ghost{
+    background:#fff;
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+
+  .summary-grid{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:14px;
+    margin-top:16px;
+  }
+
+  .summary-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+    padding:18px;
+  }
+
+  .summary-title{
+    margin:0 0 12px;
+    font-size:15px;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .summary-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 12px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    font-size:12px;
+    font-weight:900;
+    white-space:normal;
+    line-height:1.4;
+  }
+
+  .pill-total{
+    background:var(--red-soft);
+    color:#991b1b;
+    border-color:#fecaca;
+  }
+
+  .pill-filter{
+    background:var(--primary-soft);
+    color:var(--primary-dark);
+    border-color:#bfdbfe;
+  }
+
+  .date-boxes{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  .date-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 13px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#f8fafc;
+    color:#334155;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .cat-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius-xl);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    margin-top:16px;
+  }
+
+  .cat-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:18px;
+    border-bottom:1px solid var(--line);
+  }
+
+  .cat-head h3{
+    margin:0;
+    font-size:17px;
+    font-weight:900;
+    color:var(--ink);
+  }
+
+  .cat-head p{
+    margin:6px 0 0;
+    color:var(--mut);
+    font-size:13px;
+    line-height:1.6;
+  }
+
+  .cat-total{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 14px;
+    border-radius:999px;
+    background:var(--green-soft);
+    border:1px solid #bbf7d0;
+    color:#166534;
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .report-table{
+    width:100%;
+    min-width:860px;
+    border-collapse:collapse;
+    table-layout:auto;
+  }
+
+  .report-table thead th{
+    background:#f8fafc;
+    color:#334155;
+    font-size:12px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding:13px 10px;
+    border-bottom:1px solid var(--line);
+    text-align:left;
+    white-space:nowrap;
+  }
+
+  .report-table td{
+    padding:13px 10px;
+    border-bottom:1px solid #edf2f7;
+    font-size:13px;
+    color:#0f172a;
+    font-weight:600;
+    vertical-align:top;
+    white-space:nowrap;
+  }
+
+  .report-table tbody tr:nth-child(even){
+    background:#fcfdff;
+  }
+
+  .report-table tbody tr:hover{
+    background:#f8fbff;
+  }
+
+  .report-table tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  .report-table td.notes{
+    white-space:normal;
+    min-width:220px;
+    max-width:340px;
+    line-height:1.6;
+    color:#475569;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+  }
+
+  .report-table td.amount{
+    font-variant-numeric:tabular-nums;
+  }
+
+  .receipt-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:7px 10px;
+    border-radius:999px;
+    background:var(--green-soft);
+    border:1px solid #bbf7d0;
+    color:#15803d;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .receipt-pill:hover{
+    color:#15803d;
+    text-decoration:none;
+    opacity:.92;
+  }
+
+  .no-file{
+    color:#94a3b8;
+    font-style:italic;
+    font-weight:700;
+  }
+
+  .action-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .icon-btn{
+    width:36px;
+    height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    text-decoration:none;
+    font-size:14px;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+
+  .icon-btn:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+    opacity:.94;
+  }
+
+  .icon-edit{
+    background:var(--amber-soft);
+    color:#9a3412;
+    border:1px solid #fed7aa;
+  }
+
+  .icon-delete{
+    background:var(--red-soft);
+    color:#b91c1c;
+    border:1px solid #fecaca;
+  }
+
+  .empty-state{
+    padding:22px;
+    text-align:center;
+    color:#94a3b8;
+    font-style:italic;
+    font-weight:700;
+  }
+
+  .print-brand{ display:none; text-align:center; margin-bottom:8px; }
+  .print-brand img{ height:58px; width:auto; object-fit:contain; }
+  .print-title{ display:none; }
+
+  @media (max-width: 1080px){
+    .field{ grid-column:span 6; }
+    .field.w6{ grid-column:span 6; }
+    .summary-grid{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width: 768px){
+    .exp-shell{
+      margin:16px auto 28px;
+      padding:0 10px;
+    }
+
+    .panel,
+    .cat-card{
+      border-radius:20px;
+    }
+
+    .panel-head,
+    .panel-body,
+    .cat-head{
+      padding:16px 14px;
+    }
+
+    .page-head{
+      flex-direction:column;
+      align-items:flex-start;
+    }
+
+    .page-actions{
+      width:100%;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .btnx{
+      width:100%;
+    }
+
+    .filter-grid{
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    .field,
+    .field.w6{
+      grid-column:span 12;
+    }
+
+    .filter-actions{
+      justify-content:stretch;
+    }
+
+    .summary-meta,
+    .date-boxes{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .pill,
+    .date-chip{
+      width:100%;
+      justify-content:flex-start;
+    }
+
+    .table-wrap{
+      overflow:visible;
+    }
+
+    .report-table{
+      min-width:100%;
+    }
+
+    .report-table thead{
+      display:none;
+    }
+
+    .report-table,
+    .report-table tbody,
+    .report-table tr,
+    .report-table td{
+      display:block;
+      width:100%;
+    }
+
+    .report-table tbody{
+      padding:10px 14px 14px;
+    }
+
+    .report-table tr{
+      background:#fff !important;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px 12px 8px;
+      margin-bottom:12px;
+    }
+
+    .report-table td{
+      padding:8px 0;
+      border:none;
+      white-space:normal;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      text-align:right;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+    }
+
+    .report-table td::before{
+      content:attr(data-label);
+      flex:0 0 46%;
+      text-align:left;
+      color:#64748b;
+      font-size:12px;
+      font-weight:900;
+    }
+
+    .report-table td.notes{
+      display:block;
+      text-align:left;
+      max-width:none;
+    }
+
+    .report-table td.notes::before{
+      display:block;
+      margin-bottom:6px;
+    }
+  }
+
+  @media (max-width: 520px){
+    .page-actions{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @page{
+    size:A4 landscape;
+    margin:10mm 8mm;
+  }
+
+  @media print{
+    html, body{
+      background:#fff !important;
+    }
+
+    body *{
+      visibility:hidden !important;
+    }
+
+    #reportArea,
+    #reportArea *{
+      visibility:visible !important;
+    }
+
+    #reportArea{
+      position:absolute;
+      left:0;
+      top:0;
+      width:100%;
+      background:#fff;
+    }
+
+    .print-hide,
+    .action-col,
+    .action-cell,
+    .receipt-col,
+    .receipt-cell{
+      display:none !important;
+    }
+
+    .print-brand{ display:block !important; }
+    .print-title{
+      display:block !important;
+      text-align:center;
+      margin:0 0 10px;
+      color:#0f172a;
+      font-size:18px;
+      font-weight:900;
+    }
+
+    .summary-grid{
+      grid-template-columns:1fr 1fr !important;
+      gap:10px !important;
+      margin-top:10px !important;
+    }
+
+    .summary-card,
+    .cat-card{
+      box-shadow:none !important;
+      border:1px solid #dbe2ea !important;
+      border-radius:10px !important;
+      break-inside:avoid-page;
+      page-break-inside:avoid;
+    }
+
+    .cat-head{
+      page-break-after:avoid;
+      break-after:avoid-page;
+    }
+
+    .table-wrap{
+      overflow:visible !important;
+    }
+
+    .report-table{
+      min-width:unset !important;
+      width:100% !important;
+      table-layout:fixed !important;
+      border-collapse:collapse !important;
+    }
+
+    .report-table thead{
+      display:table-header-group !important;
+    }
+
+    .report-table tbody{
+      display:table-row-group !important;
+      padding:0 !important;
+    }
+
+    .report-table tr{
+      display:table-row !important;
+      page-break-inside:avoid !important;
+      break-inside:avoid-page !important;
+      background:#fff !important;
+    }
+
+    .report-table th,
+    .report-table td{
+      display:table-cell !important;
+      padding:6px 7px !important;
+      font-size:11px !important;
+      white-space:normal !important;
+      word-break:break-word !important;
+      overflow-wrap:anywhere !important;
+      vertical-align:top !important;
+    }
+
+    .report-table td::before{
+      display:none !important;
+      content:none !important;
+    }
+
+    .report-table th:nth-child(1),
+    .report-table td:nth-child(1){ width:6% !important; }
+    .report-table th:nth-child(2),
+    .report-table td:nth-child(2){ width:28% !important; }
+    .report-table th:nth-child(3),
+    .report-table td:nth-child(3){ width:16% !important; }
+    .report-table th:nth-child(4),
+    .report-table td:nth-child(4){ width:16% !important; }
+    .report-table th:nth-child(5),
+    .report-table td:nth-child(5){ width:34% !important; }
+
+    .report-table td.notes{
+      max-width:none !important;
+      min-width:0 !important;
+    }
+  }
+</style>
+
+<div class="exp-shell">
+
+  <div class="panel print-hide">
+    <div class="panel-body">
+      <div class="page-head">
+        <div class="page-head-left">
+          <h2>Expenditures by Category</h2>
+          <p>Angalia records za expenditures kwa filters na uchapishe report kwa urahisi.</p>
+        </div>
+
+        <div class="page-actions">
+          <button type="button" class="btnx btnx-soft" onclick="printReport()">🖨️ Print</button>
+          <button type="button" class="btnx btnx-primary" onclick="downloadPDF()">📄 Download PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel print-hide">
+    <div class="panel-head">
+      <h3>Search / Filters</h3>
+      <p>Chagua filters zako ili kuona expenditures kwa usahihi zaidi.</p>
+    </div>
+
+    <div class="panel-body">
+      <form method="GET">
+        <div class="filter-grid">
+
+          <div class="field">
+            <label for="id_year_filter">Year</label>
+            <select name="year" id="id_year_filter">
+              {% for y in all_years %}
+                <option value="{{ y.year }}" {% if y.year|stringformat:"s" == year_filter %}selected{% endif %}>
+                  {{ y.year }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="id_month_filter">Month</label>
+            <select name="month" id="id_month_filter">
+              <option value="">-- All --</option>
+              {% for m in all_months %}
+                <option value="{{ m }}" {% if m == month_filter %}selected{% endif %}>{{ m }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="id_category_filter">Category</label>
+            <select name="category" id="id_category_filter">
+              <option value="">-- All --</option>
+              {% for c in all_categories %}
+                <option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == category_filter %}selected{% endif %}>
+                  {{ c.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field w6">
+            <label for="id_purpose_filter">Purpose</label>
+            <input type="text" name="purpose" id="id_purpose_filter"
+                   value="{{ purpose_filter }}"
+                   placeholder="Partial purpose">
+          </div>
+
+          <div class="field">
+            <label for="id_from_date">From Date</label>
+            <input type="date" name="from_date" id="id_from_date" value="{{ from_date }}">
+          </div>
+
+          <div class="field">
+            <label for="id_to_date">To Date</label>
+            <input type="date" name="to_date" id="id_to_date" value="{{ to_date }}">
+          </div>
+
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btnx btn-primary">Apply</button>
+          <button type="button" class="btnx btn-ghost" onclick="window.location.href='?';">Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="reportArea">
+
+    <div class="print-brand">
+      <img src="{% static 'images/church.png' %}" alt="Logo">
+    </div>
+
+    <h2 class="print-title">Expenditures by Category</h2>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <h3 class="summary-title">Summary</h3>
+        <div class="summary-meta">
+          <span class="pill pill-total">Overall Total: {{ overall_sum }}</span>
+          <span class="pill pill-filter">
+            Year {{ year_filter|default:"All" }} |
+            Month {{ month_filter|default:"All" }} |
+            Category {{ category_filter|default:"All" }} |
+            Purpose {{ purpose_filter|default:"—" }}
+          </span>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <h3 class="summary-title">Date Range</h3>
+        <div class="date-boxes">
+          <span class="date-chip"><strong>From:</strong>&nbsp;{{ from_date|default:"—" }}</span>
+          <span class="date-chip"><strong>To:</strong>&nbsp;{{ to_date|default:"—" }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% for cat in categories %}
+      <div class="cat-card">
+        <div class="cat-head">
+          <div>
+            <h3>{{ cat.name }}</h3>
+            <p>{{ cat.description|default:"No description" }}</p>
+          </div>
+          <div class="cat-total">Category Total: {{ cat.cat_sum }}</div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>S/N</th>
+                <th>Purpose</th>
+                <th>Date</th>
+                <th>Expenditure Amount</th>
+                <th class="receipt-col">Receipt</th>
+                <th>Notes</th>
+                <th class="action-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for exp in cat.expenditures.all %}
+                <tr>
+                  <td data-label="S/N">{{ forloop.counter }}</td>
+
+                  <td data-label="Purpose">
+                    {{ exp.expenditure_purpose|default:"—" }}
+                  </td>
+
+                  <td data-label="Date">
+                    {% if exp.date_taken %}
+                      {{ exp.date_taken|date:"Y-m-d" }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+
+                  <td data-label="Expenditure Amount" class="amount">
+                    {{ exp.expenditure_amount }}
+                  </td>
+
+                  <td data-label="Receipt" class="receipt-cell">
+                    {% if exp.receipt %}
+                      <a href="{{ exp.receipt.url }}"
+                         class="receipt-pill receipt-link"
+                         data-receipt="{{ exp.receipt.url }}"
+                         target="_blank">View</a>
+                    {% else %}
+                      <span class="no-file">No File</span>
+                    {% endif %}
+                  </td>
+
+                  <td data-label="Notes" class="notes">
+                    {{ exp.notes|default:"—" }}
+                  </td>
+
+                  <td data-label="Actions" class="action-cell">
+                    <div class="action-row">
+                      <a href="{% url 'expenditure_update' exp.pk %}" class="icon-btn icon-edit" title="Update">✏️</a>
+                      <a href="{% url 'expenditure_delete' exp.pk %}" class="icon-btn icon-delete" title="Delete">🗑️</a>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="7" class="empty-state">No expenditures in this category.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const receiptLinks = document.querySelectorAll(".receipt-link");
+  receiptLinks.forEach(link => {
+    link.addEventListener("mouseover", function() {
+      const fileUrl = link.getAttribute("data-receipt");
+      fetch(fileUrl, { method: "GET" }).catch(() => {});
+    });
+  });
+});
+
+function printReport(){
+  window.print();
+}
+
+function downloadPDF(){
+  window.print();
+}
+</script>
+
+{% endblock %}

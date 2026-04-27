@@ -1,0 +1,290 @@
+{% extends 'pastor_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="pmdetail">
+
+  <!-- Profile Section -->
+  <div class="profile-header">
+    <div class="profile-picture">
+      <a href="#" title="Click to upload or update passport">
+        <img
+          id="member-passport-{{ church_member.pk }}"
+          alt="Profile Picture"
+          class="profile-img"
+          style="display:none;"
+          data-passport-url="{% if church_member.passport %}{{ church_member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
+        >
+      </a>
+    </div>
+
+    <h2 class="member-name">{{ church_member.full_name }}</h2>
+
+    <p class="member-status {% if church_member.status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
+      {% if church_member.status == "Active" %}
+        ✅ Active Member
+      {% else %}
+        ❌ Inactive Member
+      {% endif %}
+    </p>
+
+    <div class="nav-buttons">
+      <a href="{% url 'pastor_church_member_list' %}" class="nav-btn back-btn">⬅️ Back</a>
+    </div>
+  </div>
+
+  <!-- Details Section -->
+  <div class="details-container">
+    <div class="details-card">
+      <table class="details-table">
+        <tbody>
+          {% for field, value in details.items %}
+            <tr>
+              <td class="field-name">{{ field }}</td>
+              <td class="field-value">{{ value }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Uploaded Documents -->
+  {% if documents %}
+    <h3 class="documents-header">📂 Uploaded Documents</h3>
+    <div class="documents-container">
+      {% for doc_name, doc_url in documents.items %}
+        {% if doc_url %}
+          <a href="{{ doc_url }}" target="_blank" class="document-button">{{ doc_name }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+</div>
+
+<style>
+  /* =========================
+     Scoped ONLY to this page
+     ========================= */
+  .pmdetail{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:#e5e7eb;
+    --brand:#2563eb;
+    --ok:#16a34a;
+    --bad:#dc2626;
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+
+    width:100%;
+    padding: 12px 14px 18px;
+    box-sizing: border-box;
+  }
+
+  [data-theme="dark"] .pmdetail{
+    --ink:#e5e7eb;
+    --mut:#94a3b8;
+    --card:#0b1220;
+    --line: rgba(255,255,255,.12);
+    --brand:#4fa3ff;
+    --ok:#34d058;
+    --bad:#ff6b6b;
+    --shadow: 0 14px 34px rgba(0,0,0,.35);
+  }
+
+  /* Header */
+  .pmdetail .profile-header{
+    max-width: 980px;
+    margin: 0 auto 12px;
+    text-align:center;
+  }
+
+  .pmdetail .profile-img{
+    width: 110px;
+    height: 110px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 3px solid rgba(37,99,235,.22);
+    background: rgba(2,6,23,.05);
+    box-shadow: 0 14px 26px rgba(15,23,42,.10);
+  }
+
+  .pmdetail .member-name{
+    margin: 10px 0 0;
+    font-size: 22px;
+    font-weight: 950;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    color: var(--brand);
+  }
+
+  .pmdetail .member-status{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 950;
+    border: 1px solid rgba(15,23,42,.10);
+    background: rgba(2,6,23,.03);
+    color: var(--ink);
+  }
+  .pmdetail .status-active{
+    color: var(--ok);
+    border-color: rgba(22,163,74,.22);
+    background: rgba(22,163,74,.10);
+  }
+  .pmdetail .status-inactive{
+    color: var(--bad);
+    border-color: rgba(220,38,38,.22);
+    background: rgba(220,38,38,.10);
+  }
+
+  .pmdetail .nav-buttons{
+    margin-top: 10px;
+    display:flex;
+    justify-content:center;
+  }
+  .pmdetail .nav-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 950;
+    font-size: 13px;
+    border: 1px solid rgba(15,23,42,.12);
+    background: rgba(100,116,139,.10);
+    color: var(--ink);
+    box-shadow: 0 10px 22px rgba(15,23,42,.06);
+  }
+
+  /* Details card */
+  .pmdetail .details-container{
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .pmdetail .details-card{
+    width:100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .pmdetail .details-table{
+    width:100%;
+    border-collapse: collapse;
+  }
+  .pmdetail .details-table tr{
+    border-bottom: 1px solid rgba(15,23,42,.08);
+  }
+  [data-theme="dark"] .pmdetail .details-table tr{
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+
+  .pmdetail .details-table td{
+    padding: 12px 14px;
+    vertical-align: top;
+    text-align: left !important;
+  }
+
+  /* FIELD NAME */
+  .pmdetail .field-name{
+    width: 38%;
+    font-weight: 950 !important;
+    color: rgba(37,99,235,.95) !important;
+    background: rgba(37,99,235,.04);
+    font-size: 13px !important;
+  }
+  [data-theme="dark"] .pmdetail .field-name{
+    background: rgba(79,163,255,.10);
+    color: rgba(79,163,255,.95) !important;
+  }
+
+  /* ✅ VALUE (THIS FIXES YOUR FADED LOOK) */
+  .pmdetail .field-value,
+  .pmdetail .details-table td:last-child{
+    width: 62%;
+    color: var(--ink) !important;
+    font-weight: 900 !important;
+    font-size: 13.5px !important;
+    opacity: 1 !important;
+    filter: none !important;
+    text-shadow: none !important;
+    letter-spacing: .01em;
+    line-height: 1.45;
+    word-break: break-word;
+  }
+
+  /* Documents */
+  .pmdetail .documents-header{
+    max-width: 980px;
+    margin: 18px auto 8px;
+    font-size: 15px;
+    font-weight: 950;
+    color: var(--ink);
+    text-align:left;
+  }
+  .pmdetail .documents-container{
+    max-width: 980px;
+    margin: 0 auto;
+    display:flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pmdetail .document-button{
+    display:inline-flex;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-weight: 950;
+    font-size: 13px;
+    text-decoration:none;
+    color:#fff;
+    background: linear-gradient(135deg, var(--ok), #22c55e);
+    box-shadow: 0 10px 22px rgba(22,163,74,.16);
+  }
+
+  /* Mobile */
+  @media (max-width: 768px){
+    .pmdetail{ padding: 10px 12px 16px; }
+    .pmdetail .profile-img{ width: 92px; height: 92px; }
+    .pmdetail .member-name{ font-size: 18px; }
+
+    .pmdetail .nav-btn{ width: 100%; }
+
+    /* make rows more readable on phone */
+    .pmdetail .details-table td{ padding: 11px 12px; }
+    .pmdetail .field-name{ width: 45%; font-size: 12px !important; }
+    .pmdetail .field-value{ width: 55%; font-size: 13px !important; }
+    .pmdetail .document-button{ width: 100%; justify-content:center; }
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const picEl = document.getElementById('member-passport-{{ church_member.pk }}');
+  if (!picEl) return;
+
+  const passportUrl = picEl.dataset.passportUrl;
+  const hiddenImage = new Image();
+  hiddenImage.src = passportUrl;
+
+  hiddenImage.onload = function() {
+    picEl.src = passportUrl;
+    picEl.style.display = 'block';
+  };
+
+  hiddenImage.onerror = function(){
+    picEl.src = "{% static 'images/user.png' %}";
+    picEl.style.display = 'block';
+  };
+});
+</script>
+{% endblock %}

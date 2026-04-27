@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width: 650px; margin: auto; padding: 24px;">
+  <div style="margin-bottom: 20px;">
+    <h2 style="margin: 0; color: #007bff; font-size: 28px;">✏️ Edit User Account</h2>
+    <p style="margin-top: 8px; color: #666; font-size: 15px;">
+      Update account information for <strong>{{ user_obj.username }}</strong>.
+    </p>
+  </div>
+
+  <div style="
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      padding: 24px;
+    ">
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div style="
+            background: #fff3cd;
+            color: #856404;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            border: 1px solid #ffeeba;
+          ">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div style="margin-bottom: 16px;">
+        <label style="display:block; margin-bottom:8px; font-weight:600;">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div style="color:#dc3545; margin-top:6px;">{{ form.username.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display:block; margin-bottom:8px; font-weight:600;">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div style="color:#dc3545; margin-top:6px;">{{ form.email.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display:block; margin-bottom:8px; font-weight:600;">Phone Number</label>
+        {{ form.phone_number }}
+        {% if form.phone_number.errors %}
+          <div style="color:#dc3545; margin-top:6px;">{{ form.phone_number.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display:block; margin-bottom:8px; font-weight:600;">User Type</label>
+        {{ form.user_type }}
+        {% if form.user_type.errors %}
+          <div style="color:#dc3545; margin-top:6px;">{{ form.user_type.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div style="margin-bottom: 22px;">
+        <label style="display:flex; align-items:center; gap:10px; font-weight:600;">
+          {{ form.is_active }}
+          <span>Is Active</span>
+        </label>
+        {% if form.is_active.errors %}
+          <div style="color:#dc3545; margin-top:6px;">{{ form.is_active.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button type="submit" style="
+            background:#007bff;
+            color:white;
+            border:none;
+            padding:12px 20px;
+            border-radius:10px;
+            cursor:pointer;
+            font-weight:600;
+            box-shadow: 0 4px 10px rgba(0,123,255,0.2);
+          ">
+          💾 Save Changes
+        </button>
+
+        <a href="{% url 'user_list_view' %}" style="
+            display:inline-block;
+            background:#6c757d;
+            color:white;
+            text-decoration:none;
+            padding:12px 20px;
+            border-radius:10px;
+            font-weight:600;
+          ">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

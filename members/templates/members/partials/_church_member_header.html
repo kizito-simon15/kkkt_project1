@@ -1,0 +1,311 @@
+<!-- Church Member List Header -->
+<div class="cm-head-wrap">
+  <div class="cm-head-card">
+
+    <!-- Top row -->
+    <div class="cm-head-top">
+      <button type="button" class="cm-back-btn no-print" onclick="window.history.back()" title="Go back">
+        <span class="cm-back-icon">←</span>
+        <span>Back</span>
+      </button>
+
+      <div class="cm-title-wrap">
+        <div class="cm-badge">Church Members</div>
+        <h2 class="cm-title">Active Church Member List</h2>
+        <p class="cm-subtitle">View, manage, print, and add church members in a clean modern layout.</p>
+      </div>
+
+      <div class="cm-menu-slot no-print">
+        {% include 'accounts/partials/menu_button_partial.html' %}
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="cm-toolbar no-print">
+      <a href="{% url 'create_church_member' %}" class="cm-btn cm-btn-primary">
+        <span>➕</span>
+        <span>Add New Member</span>
+      </a>
+
+      <button type="button" id="cmPrintBtn" class="cm-btn cm-btn-outline" title="Print this list">
+        <span>🖨️</span>
+        <span>Print</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  :root{
+    --cm-ink:#0f172a;
+    --cm-mut:#64748b;
+    --cm-line:#e2e8f0;
+    --cm-card:#ffffff;
+
+    --cm-blue:#2563eb;
+    --cm-blue-dark:#1d4ed8;
+    --cm-blue-soft:#eff6ff;
+
+    --cm-green:#16a34a;
+    --cm-green-dark:#15803d;
+    --cm-green-soft:#ecfdf5;
+
+    --cm-shadow:0 12px 30px rgba(15,23,42,.06);
+    --cm-radius-xl:24px;
+    --cm-radius-lg:18px;
+    --cm-radius-md:14px;
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  .cm-head-wrap{
+    width:100%;
+    max-width:1100px;
+    margin:0 auto 14px;
+    padding:0 10px;
+  }
+
+  .cm-head-card{
+    background:var(--cm-card);
+    border:1px solid var(--cm-line);
+    border-radius:var(--cm-radius-xl);
+    box-shadow:var(--cm-shadow);
+    padding:18px 20px;
+  }
+
+  .cm-head-top{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:14px;
+  }
+
+  .cm-back-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:10px 16px;
+    border:none;
+    border-radius:999px;
+    background:var(--cm-blue-soft);
+    color:var(--cm-blue);
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:transform .15s ease, opacity .15s ease, background .15s ease;
+  }
+
+  .cm-back-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+    background:#dbeafe;
+  }
+
+  .cm-back-icon{
+    font-size:16px;
+    line-height:1;
+  }
+
+  .cm-title-wrap{
+    min-width:0;
+    text-align:center;
+    padding:0 8px;
+  }
+
+  .cm-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:var(--cm-blue-soft);
+    color:var(--cm-blue);
+    font-size:11px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:8px;
+  }
+
+  .cm-title{
+    margin:0;
+    color:var(--cm-ink);
+    font-size:clamp(1.25rem, 2.8vw, 1.9rem);
+    font-weight:900;
+    line-height:1.08;
+    word-break:break-word;
+  }
+
+  .cm-subtitle{
+    margin:8px 0 0;
+    color:var(--cm-mut);
+    font-size:13px;
+    line-height:1.6;
+  }
+
+  .cm-menu-slot{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+  }
+
+  .cm-toolbar{
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+
+  .cm-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:46px;
+    padding:12px 18px;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:900;
+    text-decoration:none;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+
+  .cm-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+    text-decoration:none;
+  }
+
+  .cm-btn-primary{
+    border:none;
+    background:linear-gradient(135deg, var(--cm-green), var(--cm-green-dark));
+    color:#fff;
+    box-shadow:0 10px 18px rgba(22,163,74,.16);
+  }
+
+  .cm-btn-outline{
+    border:1px solid #a7f3d0;
+    background:#fff;
+    color:#059669;
+  }
+
+  .cm-btn-outline:hover{
+    background:var(--cm-green-soft);
+    color:#047857;
+  }
+
+  @media (max-width:900px){
+    .cm-head-top{
+      grid-template-columns:1fr;
+      justify-items:center;
+      text-align:center;
+    }
+
+    .cm-title-wrap{
+      padding:0;
+    }
+
+    .cm-menu-slot{
+      width:100%;
+      justify-content:center;
+    }
+  }
+
+  @media (max-width:768px){
+    .cm-head-wrap{
+      padding:0 8px;
+      margin-bottom:12px;
+    }
+
+    .cm-head-card{
+      padding:14px;
+      border-radius:20px;
+    }
+
+    .cm-title{
+      font-size:1.45rem;
+    }
+
+    .cm-subtitle{
+      font-size:12.5px;
+    }
+
+    .cm-toolbar{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .cm-btn{
+      width:100%;
+      min-height:44px;
+      border-radius:12px;
+    }
+
+    .cm-btn-primary{
+      box-shadow:none;
+    }
+  }
+
+  @media (max-width:480px){
+    .cm-back-btn{
+      width:100%;
+    }
+
+    .cm-title{
+      font-size:1.28rem;
+    }
+
+    .cm-badge{
+      font-size:10px;
+    }
+
+    .cm-toolbar{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media print{
+    .no-print{
+      display:none !important;
+    }
+
+    .cm-head-wrap{
+      padding:0;
+      margin:0 0 8px;
+    }
+
+    .cm-head-card{
+      border:none;
+      box-shadow:none;
+      padding:0;
+    }
+
+    .cm-badge,
+    .cm-subtitle{
+      display:none;
+    }
+
+    .cm-title{
+      color:#000;
+      font-size:20px;
+    }
+  }
+</style>
+
+<script>
+  document.getElementById('cmPrintBtn')?.addEventListener('click', () => {
+    window.print();
+  });
+</script>

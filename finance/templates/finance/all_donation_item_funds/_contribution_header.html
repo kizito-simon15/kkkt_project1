@@ -1,0 +1,247 @@
+<div class="contribution-summary-block">
+  <div class="contribution-heading">
+    <div class="contribution-heading__left">
+      <span class="contribution-heading__icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v18"></path>
+          <path d="M3 12h18"></path>
+          <path d="M6.5 6.5l11 11"></path>
+          <path d="M17.5 6.5l-11 11"></path>
+        </svg>
+      </span>
+
+      <div class="contribution-heading__text">
+        <span class="contribution-heading__label">Contribution</span>
+        <h3>{{ contribution.name }}</h3>
+      </div>
+    </div>
+
+    <span class="contribution-total" data-contribution="{{ contribution.name }}">
+      <span class="contribution-total__icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2v20"></path>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </span>
+      <span class="contribution-total__amount">0 TZS</span>
+    </span>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const block = document.currentScript.closest('.contribution-summary-block');
+      const contributionName = "{{ contribution.name|escapejs }}";
+      const totalDisplay = block.querySelector('.contribution-total__amount');
+
+      function calculateContributionTotal() {
+        const tables = Array.from(document.querySelectorAll('table[data-contribution]'))
+          .filter(table => table.dataset.contribution === contributionName);
+
+        let totalAmount = 0;
+
+        tables.forEach(table => {
+          const rows = table.querySelectorAll('tbody tr');
+
+          rows.forEach(row => {
+            if (row.style.display !== 'none') {
+              const amountCell = row.querySelector('[data-amount]');
+
+              if (amountCell) {
+                const amount = parseFloat(amountCell.dataset.amount) || 0;
+                totalAmount += amount;
+              }
+            }
+          });
+        });
+
+        totalDisplay.textContent = `${totalAmount.toLocaleString()} TZS`;
+      }
+
+      calculateContributionTotal();
+
+      document.addEventListener('filterApplied', calculateContributionTotal);
+    });
+  </script>
+</div>
+
+<style>
+  .contribution-summary-block{
+    --ink:#0f172a;
+    --muted:#64748b;
+    --card:#ffffff;
+    --soft:#f8fafc;
+    --line:#e2e8f0;
+    --primary:#0f766e;
+    --primary-dark:#0b5e57;
+
+    width:100%;
+    margin:0 0 14px;
+  }
+
+  .contribution-summary-block,
+  .contribution-summary-block *{
+    box-sizing:border-box;
+  }
+
+  .contribution-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    width:100%;
+    padding:16px 18px;
+    border-radius:20px;
+    background:var(--card);
+    border:1px solid var(--line);
+    color:var(--ink);
+  }
+
+  .contribution-heading__left{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    min-width:0;
+  }
+
+  .contribution-heading__icon{
+    width:44px;
+    height:44px;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#ecfeff;
+    border:1px solid #bae6fd;
+    color:var(--primary);
+    flex:0 0 auto;
+  }
+
+  .contribution-heading__icon svg,
+  .contribution-total__icon svg{
+    width:18px;
+    height:18px;
+    display:block;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2.2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  .contribution-heading__text{
+    min-width:0;
+  }
+
+  .contribution-heading__label{
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.2;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:4px;
+  }
+
+  .contribution-heading h3{
+    margin:0;
+    color:var(--ink);
+    font-size:clamp(1rem, 2.2vw, 1.25rem);
+    line-height:1.25;
+    font-weight:950;
+    letter-spacing:-.02em;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .contribution-total{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:40px;
+    padding:0 14px;
+    border-radius:999px;
+    background:#f0fdfa;
+    border:1px solid #ccfbf1;
+    color:var(--primary-dark);
+    font-size:14px;
+    font-weight:950;
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+
+  .contribution-total__icon{
+    width:18px;
+    height:18px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--primary);
+    flex:0 0 auto;
+  }
+
+  .contribution-total__amount{
+    font-variant-numeric:tabular-nums;
+    line-height:1;
+  }
+
+  html[data-theme="dark"] .contribution-summary-block{
+    --ink:#e5e7eb;
+    --muted:#94a3b8;
+    --card:#111827;
+    --soft:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.12);
+  }
+
+  html[data-theme="dark"] .contribution-heading{
+    background:var(--card);
+    border-color:var(--line);
+  }
+
+  html[data-theme="dark"] .contribution-heading__icon{
+    background:rgba(15,118,110,.16);
+    border-color:rgba(45,212,191,.18);
+    color:#99f6e4;
+  }
+
+  html[data-theme="dark"] .contribution-total{
+    background:rgba(15,118,110,.16);
+    border-color:rgba(45,212,191,.18);
+    color:#99f6e4;
+  }
+
+  @media (max-width:640px){
+    .contribution-heading{
+      align-items:flex-start;
+      flex-direction:column;
+      padding:14px;
+      border-radius:18px;
+    }
+
+    .contribution-heading__left{
+      width:100%;
+      align-items:flex-start;
+    }
+
+    .contribution-heading__icon{
+      width:40px;
+      height:40px;
+      border-radius:13px;
+    }
+
+    .contribution-heading h3{
+      white-space:normal;
+      font-size:1.05rem;
+    }
+
+    .contribution-total{
+      width:100%;
+      justify-content:space-between;
+      min-height:42px;
+      border-radius:14px;
+      padding:0 13px;
+    }
+  }
+</style>

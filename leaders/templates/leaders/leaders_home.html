@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+{# ===== Safe URL variables (kuzuia errors kama majina ya routes ni tofauti) ===== #}
+{% url 'create_leader'            as create_leader_url %}
+{% if not create_leader_url %}{% url 'leaders:create_leader' as create_leader_url %}{% endif %}
+
+{% url 'leader_list'              as leader_list_url %}
+{% if not leader_list_url %}{% url 'leaders:leader_list' as leader_list_url %}{% endif %}
+
+{% url 'inactive_leader_list'     as inactive_leader_list_url %}
+{% if not inactive_leader_list_url %}{% url 'leaders:inactive_leader_list' as inactive_leader_list_url %}{% endif %}
+
+{# Fallbacks za raw paths #}
+{% if not create_leader_url %}{% firstof create_leader_url '/leaders/leaders/create/' as create_leader_url %}{% endif %}
+{% if not leader_list_url %}{% firstof leader_list_url '/leaders/leaders/' as leader_list_url %}{% endif %}
+{% if not inactive_leader_list_url %}{% firstof inactive_leader_list_url '/leaders/inactive/leaders/' as inactive_leader_list_url %}{% endif %}
+
+<div class="leaders-wrap">
+  <!-- Header Row -->
+  <div class="hdr">
+    <button onclick="window.history.back()" class="back"><span>⬅️</span></button>
+    <h2 class="title">🧑‍💼 Leaders Management</h2>
+    {% include 'accounts/partials/menu_button_partial.html' %}
+  </div>
+
+  <!-- Tiles -->
+  <section class="tiles">
+    <!-- Add New Leader -->
+    <a class="tile tile--purple" href="{{ create_leader_url }}">
+      <div class="tile__left">
+        <span class="tile__emoji">✨</span>
+        <div class="tile__txt">
+          <div class="tile__title">Add New Leader</div>
+          <div class="tile__sub">Register a new church leader</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+
+    <!-- Active Leaders -->
+    <a class="tile tile--green" href="{{ leader_list_url }}">
+      <div class="tile__left">
+        <span class="tile__emoji">✅</span>
+        <div class="tile__txt">
+          <div class="tile__title">Active Leaders</div>
+          <div class="tile__count">{{ total_active_leaders|default:"0" }}</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+
+    <!-- Inactive Leaders -->
+    <a class="tile tile--orange" href="{{ inactive_leader_list_url }}">
+      <div class="tile__left">
+        <span class="tile__emoji">❌</span>
+        <div class="tile__txt">
+          <div class="tile__title">Inactive Leaders</div>
+          <div class="tile__count">{{ total_inactive_leaders|default:"0" }}</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+  </section>
+
+  <h3 class="section-caption">📊 Leaders Distribution</h3>
+  <div class="graphs">
+    {% include 'leaders/partials/leaders_distribution_trend.html' %}
+  </div>
+</div>
+
+<style>
+  .leaders-wrap{
+    max-width:1200px;
+    margin:0 auto;
+    padding:16px;
+    box-sizing:border-box;
+  }
+  .hdr{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .back{
+    border:none; cursor:pointer;
+    background:linear-gradient(130deg,#e3f2fd,#bbdefb);
+    border-radius:20px; padding:8px 12px;
+    box-shadow:0 2px 4px rgba(0,0,0,.1);
+    touch-action:manipulation;
+    min-width:44px; min-height:44px;
+  }
+  .back span{font-size:18px}
+  .title{
+    margin:0; text-align:center; flex:1;
+    font-size:28px; color:#111; font-weight:700;
+  }
+
+  /* ====== TILES ====== */
+  .tiles{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+    gap:24px;
+    margin:18px 0 8px;
+  }
+  .tile{
+    position:relative;
+    display:flex; align-items:center; justify-content:space-between;
+    min-height:128px;
+    padding:22px 22px;
+    color:#111; text-decoration:none; border-radius:22px;
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    box-shadow:0 10px 22px rgba(0,0,0,.08);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    overflow:hidden;
+  }
+  .tile:hover{
+    transform:translateY(-3px);
+    box-shadow:0 16px 32px rgba(0,0,0,.12);
+    border-color:#d7dee7;
+  }
+
+  .tile__left{
+    display:flex; align-items:center; gap:16px; z-index:1;
+  }
+
+  .tile__emoji{
+    width:54px;
+    height:54px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+    box-shadow:0 8px 18px rgba(0,0,0,.08);
+    flex:0 0 54px;
+  }
+
+  .tile__txt{
+    display:flex; flex-direction:column; gap:6px;
+  }
+
+  .tile__title{
+    font-size:20px; font-weight:800; letter-spacing:.2px; color:#111827;
+  }
+
+  .tile__sub{
+    font-size:15px; font-weight:600; color:#64748b;
+  }
+
+  .tile__count{
+    font-size:26px; font-weight:900; line-height:1.1; letter-spacing:-.02em;
+  }
+
+  .tile__chev{
+    z-index:1;
+    background:#f8fafc;
+    color:#1f2937;
+    width:42px; height:42px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; box-shadow:0 6px 14px rgba(0,0,0,.10);
+    border:1px solid #e2e8f0;
+  }
+
+  /* color only on icons and counts */
+  .tile--purple .tile__emoji{
+    background:linear-gradient(135deg,#f3e8ff,#e9d5ff);
+  }
+  .tile--purple .tile__count,
+  .tile--purple .tile__emoji{
+    color:#7e22ce;
+  }
+
+  .tile--green .tile__emoji{
+    background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+  }
+  .tile--green .tile__count,
+  .tile--green .tile__emoji{
+    color:#15803d;
+  }
+
+  .tile--orange .tile__emoji{
+    background:linear-gradient(135deg,#ffedd5,#fed7aa);
+  }
+  .tile--orange .tile__count,
+  .tile--orange .tile__emoji{
+    color:#ea580c;
+  }
+
+  .section-caption{margin:14px 0 6px; text-align:center; font-weight:700;}
+  .graphs{margin-top:8px}
+
+  /* ====== 📱 Mobile-only overrides ====== */
+  @media (max-width: 768px){
+    .leaders-wrap{
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      padding-top: max(12px, env(safe-area-inset-top));
+      overflow-x:hidden;
+    }
+
+    .hdr{
+      display:grid;
+      grid-template-columns: 44px 1fr minmax(44px, max-content);
+      align-items:center; gap:8px;
+    }
+    .hdr .back{ grid-column:1; justify-self:start; }
+
+    .hdr .title{
+      grid-column:2;
+      text-align:center;
+      font-size: clamp(18px, 5vw, 22px);
+      line-height: 1.25;
+      min-width: 0;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      text-wrap: balance;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    .hdr > *:last-child{
+      grid-column:3;
+      justify-self:end;
+      min-width:max-content;
+      white-space:nowrap;
+      overflow:visible !important;
+      box-sizing:border-box;
+      transform: translateX(-4px);
+      padding-right: max(4px, env(safe-area-inset-right));
+      font-size: clamp(14px, 3.8vw, 16px);
+    }
+
+    .tiles{
+      grid-template-columns: 1fr;
+      gap:16px;
+      margin:14px 0 6px;
+    }
+    .tile{
+      min-height:108px;
+      padding:16px 14px;
+      border-radius:18px;
+      -webkit-tap-highlight-color: transparent;
+      background:#fff;
+      color:#111 !important;
+    }
+    .tile__left{
+      gap:12px;
+      padding-right:52px;
+      flex:1;
+      min-width:0;
+    }
+    .tile__emoji{
+      width:48px;
+      height:48px;
+      flex:0 0 48px;
+      font-size:23px;
+      border-radius:15px;
+    }
+    .tile__title{
+      font-size: clamp(16px, 4.6vw, 18px);
+      line-height:1.25;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+    .tile__sub{
+      font-size: clamp(12.5px, 3.8vw, 13.5px);
+      line-height:1.35;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+    .tile__count{
+      font-size: clamp(22px, 6vw, 26px);
+      line-height:1.1;
+    }
+
+    .tile__chev{
+      position:absolute; right:10px; top:50%; transform:translateY(-50%);
+      width:38px; height:38px; border-radius:10px; font-weight:800;
+    }
+
+    .graphs{ overflow-x:auto; -webkit-overflow-scrolling: touch; }
+    .graphs canvas, .graphs svg, .graphs img{ max-width:100%; height:auto !important; }
+  }
+
+  @media (max-width: 380px){
+    .tile{ min-height:100px; }
+    .tile__left{ padding-right:48px; }
+    .tile__chev{ right:8px; width:34px; height:34px; }
+    .tile__emoji{
+      width:44px;
+      height:44px;
+      flex-basis:44px;
+      font-size:21px;
+    }
+  }
+</style>
+
+{% endblock %}

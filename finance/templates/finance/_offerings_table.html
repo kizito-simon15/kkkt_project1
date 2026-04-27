@@ -1,0 +1,675 @@
+<!-- _offerings_table.html -->
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  .offerings-table-section {
+    width: 100%;
+  }
+
+  .offerings-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0 0 14px;
+    padding: 14px;
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #eff6ff, #f8fafc);
+  }
+
+  .offerings-total-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #166534;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.4;
+  }
+
+  .offerings-total-icon {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+
+  #filteredTotal {
+    color: #15803d;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .print-offerings-btn {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 12px;
+    background: #0d6efd;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 850;
+    cursor: pointer;
+    transition: 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .print-offerings-btn:hover {
+    background: #0b5ed7;
+    transform: translateY(-1px);
+  }
+
+  .offerings-table-card {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  #offeringsTableWrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #offeringsTable {
+    width: 100%;
+    min-width: 1080px;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    background: #ffffff;
+  }
+
+  #offeringsTable thead th {
+    background: linear-gradient(135deg, #e0f2fe, #eff6ff);
+    color: #1e3a8a;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 14px 13px;
+    border-bottom: 1px solid #bfdbfe;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  #offeringsTable tbody td {
+    color: #0f172a;
+    font-size: 14px;
+    padding: 13px;
+    border-bottom: 1px solid #eef2f7;
+    vertical-align: middle;
+    line-height: 1.45;
+  }
+
+  #offeringsTable tbody tr {
+    transition: 0.2s ease;
+  }
+
+  #offeringsTable tbody tr:hover {
+    background: #f8fafc;
+  }
+
+  #offeringsTable tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .sn-cell {
+    width: 70px;
+    text-align: center;
+    color: #64748b !important;
+    font-weight: 850;
+  }
+
+  .date-given {
+    min-width: 170px;
+  }
+
+  .amount {
+    color: #15803d !important;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .offering-category {
+    font-weight: 800;
+    color: #1d4ed8 !important;
+  }
+
+  .mass-name {
+    color: #334155 !important;
+    font-weight: 700;
+  }
+
+  .muted-small {
+    display: block;
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 12px;
+  }
+
+  .actions {
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  #offeringsTable .actions a.icon {
+    width: 36px;
+    height: 36px;
+    margin: 0 3px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    text-decoration: none;
+    line-height: 1;
+    font-size: 18px;
+    transition: 0.2s ease;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  #offeringsTable .actions a.icon.update {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+  }
+
+  #offeringsTable .actions a.icon.delete {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  #offeringsTable .actions a.icon:hover {
+    transform: translateY(-1px);
+    filter: brightness(0.98);
+  }
+
+  .empty-table-row td,
+  .no-results {
+    text-align: center !important;
+    color: #64748b !important;
+    font-style: italic;
+    padding: 22px !important;
+  }
+
+  #noResultsMessage {
+    display: none;
+    margin: 14px 0 0;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 850;
+  }
+
+  .print-only {
+    display: none;
+  }
+
+  @media (max-width: 780px) {
+    .offerings-table-toolbar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .offerings-total-box {
+      width: 100%;
+      align-items: flex-start;
+    }
+
+    .toolbar-actions,
+    .print-offerings-btn {
+      width: 100%;
+    }
+
+    .print-offerings-btn {
+      min-height: 44px;
+    }
+
+    .offerings-table-card {
+      border-radius: 14px;
+    }
+
+    #offeringsTable {
+      min-width: 1040px;
+    }
+
+    #offeringsTable thead th,
+    #offeringsTable tbody td {
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    #offeringsTable .actions a.icon {
+      width: 38px;
+      height: 38px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .offerings-table-toolbar {
+      padding: 10px;
+    }
+
+    .offerings-total-icon {
+      width: 35px;
+      height: 35px;
+    }
+
+    #offeringsTable {
+      min-width: 1000px;
+    }
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 18mm 16mm;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    .print-only {
+      display: block !important;
+    }
+
+    body,
+    html,
+    main,
+    .container,
+    .wrapper,
+    .content,
+    .offerings-table-section,
+    .offerings-table-card,
+    #offeringsTableWrapper {
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+    }
+
+    #offeringsTable {
+      width: 100% !important;
+      min-width: 0 !important;
+      border-collapse: collapse !important;
+      table-layout: auto !important;
+    }
+
+    #offeringsTable th,
+    #offeringsTable td {
+      border: 1px solid #000000 !important;
+      padding: 6px 8px !important;
+      vertical-align: top !important;
+      word-break: break-word !important;
+      white-space: normal !important;
+      color: #000000 !important;
+      background: #ffffff !important;
+    }
+
+    #offeringsTable thead tr,
+    #offeringsTable thead th {
+      background: #eeeeee !important;
+      color: #000000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    #offeringsTable th:last-child,
+    #offeringsTable td:last-child {
+      display: none !important;
+    }
+
+    tr,
+    td,
+    th {
+      page-break-inside: avoid !important;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      page-break-after: avoid !important;
+    }
+
+    a {
+      color: #000000 !important;
+      text-decoration: none !important;
+    }
+  }
+</style>
+
+<div class="offerings-table-section">
+
+  <!-- ===== Toolbar screen only ===== -->
+  <div class="offerings-table-toolbar no-print">
+    <div class="offerings-total-box">
+      <span class="offerings-total-icon">💰</span>
+      <strong id="filteredTotal">
+        Total Filtered Amount: 0.00 TZS
+      </strong>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" onclick="prepareAndPrintOfferings()" class="print-offerings-btn">
+        🖨️ Print
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== Print header print only ===== -->
+  <div class="print-only" style="text-align:center; margin-bottom:10px;">
+    <div style="font-size:19px; font-weight:800;">Offerings — Summary</div>
+    <div id="print-meta" style="font-size:12px; color:#374151; margin-top:2px;"></div>
+    <div style="font-size:14px; margin-top:6px;">
+      Total Current View:
+      <strong id="printTotalOfferings">0.00</strong> TZS
+    </div>
+  </div>
+
+  <div class="offerings-table-card">
+    <div id="offeringsTableWrapper">
+      <table id="offeringsTable">
+        <thead>
+          <tr>
+            <th># S/N</th>
+            <th>📅 Date Given</th>
+            <th>💰 Amount</th>
+            <th>🙋‍♂️ Collected By</th>
+            <th>📝 Recorded By</th>
+            <th>🔖 Category</th>
+            <th>⛪ Mass Name</th>
+            <th>🗒️ Notes</th>
+            <th>⏳ Date Created</th>
+            <th>🔄 Date Updated</th>
+            <th class="no-print">⚡ Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="offeringsTableBody">
+          {% for offering in offerings %}
+            <tr
+              class="offering-row"
+              data-year="{{ offering.date_given|date:'Y' }}"
+              data-date-given="{{ offering.date_given|date:'Y-m-d' }}"
+              data-amount="{{ offering.amount }}"
+              data-collected-by="{{ offering.collected_by.full_name|default:''|lower }}"
+              data-recorded-by="{{ offering.recorded_by.full_name|default:''|lower }}"
+              data-category="{{ offering.offering_category.name|default:''|lower }}"
+              data-mass-name="{{ offering.mass_name|default:''|lower }}"
+            >
+              <td class="sn-cell">{{ forloop.counter }}</td>
+
+              <td class="date-given">
+                {{ offering.date_given|date:"l, d M Y" }}
+                <span class="muted-small">{{ offering.service_time }}</span>
+              </td>
+
+              <td class="amount">
+                {{ offering.amount|floatformat:2 }}
+              </td>
+
+              <td class="collected-by">
+                {{ offering.collected_by.full_name|default:"-" }}
+              </td>
+
+              <td class="recorded-by">
+                {{ offering.recorded_by.full_name|default:"-" }}
+              </td>
+
+              <td class="offering-category">
+                {{ offering.offering_category.name }}
+              </td>
+
+              <td class="mass-name">
+                {{ offering.mass_name|default:"-" }}
+              </td>
+
+              <td>
+                {{ offering.notes|default:"-" }}
+              </td>
+
+              <td>
+                {{ offering.date_created|date:"d M Y, H:i" }}
+                <span class="muted-small">{{ offering.time_since_created }} ago</span>
+              </td>
+
+              <td>
+                {{ offering.date_updated|date:"d M Y, H:i" }}
+                <span class="muted-small">{{ offering.time_since_updated }} ago</span>
+              </td>
+
+              <td class="actions no-print">
+                <a
+                  href="{% url 'offerings_update_by_category' offering.offering_category.pk offering.pk %}"
+                  class="icon update"
+                  title="Edit offering"
+                  aria-label="Edit offering"
+                >
+                  ✏️
+                </a>
+
+                <a
+                  href="{% url 'offerings_delete' offering.pk %}"
+                  class="icon delete"
+                  title="Delete offering"
+                  aria-label="Delete offering"
+                >
+                  🗑️
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr class="empty-table-row">
+              <td colspan="11">
+                ❌ No offerings recorded yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p id="noResultsMessage">
+    ❌ No results matching the current filtering.
+  </p>
+
+</div>
+
+<script>
+  function getFilterValue(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  }
+
+  function formatMoney(value) {
+    return value.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function sumVisibleOfferings() {
+    const rows = document.querySelectorAll(".offering-row");
+    let total = 0;
+    let visibleRows = 0;
+
+    rows.forEach(function (row) {
+      const isVisible = window.getComputedStyle(row).display !== "none";
+
+      if (isVisible) {
+        const rowAmount = parseFloat(row.getAttribute("data-amount")) || 0;
+        total += rowAmount;
+        visibleRows++;
+      }
+    });
+
+    return {
+      total: total,
+      visibleRows: visibleRows
+    };
+  }
+
+  function filterOfferings() {
+    const year = getFilterValue("filterYear");
+    const massName = getFilterValue("filterMassName").toLowerCase();
+    const collectedBy = getFilterValue("filterCollectedBy").toLowerCase();
+    const recordedBy = getFilterValue("filterRecordedBy").toLowerCase();
+    const categoryValue = getFilterValue("filterCategory").toLowerCase();
+    const startDate = getFilterValue("filterStartDate");
+    const endDate = getFilterValue("filterEndDate");
+
+    const rows = document.querySelectorAll(".offering-row");
+    let totalAmount = 0;
+    let visibleRows = 0;
+
+    rows.forEach(function (row) {
+      const rowYear = row.getAttribute("data-year") || "";
+      const rowDate = row.getAttribute("data-date-given") || "";
+      const rowAmount = parseFloat(row.getAttribute("data-amount")) || 0;
+      const rowCollectedBy = row.getAttribute("data-collected-by") || "";
+      const rowRecordedBy = row.getAttribute("data-recorded-by") || "";
+      const rowCategory = row.getAttribute("data-category") || "";
+      const rowMassName = row.getAttribute("data-mass-name") || "";
+
+      let showRow = true;
+
+      if (year && rowYear !== year) {
+        showRow = false;
+      }
+
+      if (massName && !rowMassName.includes(massName)) {
+        showRow = false;
+      }
+
+      if (collectedBy && rowCollectedBy !== collectedBy) {
+        showRow = false;
+      }
+
+      if (recordedBy && rowRecordedBy !== recordedBy) {
+        showRow = false;
+      }
+
+      if (categoryValue && rowCategory !== categoryValue) {
+        showRow = false;
+      }
+
+      if (startDate && rowDate < startDate) {
+        showRow = false;
+      }
+
+      if (endDate && rowDate > endDate) {
+        showRow = false;
+      }
+
+      row.style.display = showRow ? "" : "none";
+
+      if (showRow) {
+        totalAmount += rowAmount;
+        visibleRows++;
+      }
+    });
+
+    const filteredTotalElement = document.getElementById("filteredTotal");
+    const noResultsMessage = document.getElementById("noResultsMessage");
+    const tableWrapper = document.getElementById("offeringsTableWrapper");
+
+    if (filteredTotalElement) {
+      filteredTotalElement.textContent =
+        "Total Filtered Amount: " + formatMoney(totalAmount) + " TZS";
+    }
+
+    if (visibleRows > 0) {
+      if (tableWrapper) {
+        tableWrapper.style.display = "";
+      }
+
+      if (noResultsMessage) {
+        noResultsMessage.style.display = "none";
+      }
+    } else {
+      if (tableWrapper) {
+        tableWrapper.style.display = "none";
+      }
+
+      if (noResultsMessage) {
+        noResultsMessage.style.display = "block";
+      }
+    }
+  }
+
+  function prepareAndPrintOfferings() {
+    filterOfferings();
+
+    const printTotalEl = document.getElementById("printTotalOfferings");
+    const totals = sumVisibleOfferings();
+
+    if (printTotalEl) {
+      printTotalEl.textContent = formatMoney(totals.total);
+    }
+
+    const meta = document.getElementById("print-meta");
+
+    if (meta) {
+      meta.textContent = "Printed: " + new Date().toLocaleString();
+    }
+
+    window.print();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    filterOfferings();
+
+    const filterIds = [
+      "filterYear",
+      "filterMassName",
+      "filterCollectedBy",
+      "filterRecordedBy",
+      "filterCategory",
+      "filterStartDate",
+      "filterEndDate"
+    ];
+
+    filterIds.forEach(function (id) {
+      const el = document.getElementById(id);
+
+      if (!el) return;
+
+      el.addEventListener("input", filterOfferings);
+      el.addEventListener("change", filterOfferings);
+    });
+  });
+</script>

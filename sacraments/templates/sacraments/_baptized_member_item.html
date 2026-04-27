@@ -1,0 +1,341 @@
+{% load static %}
+
+<style>
+  .bm-item {
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: #e5e7eb;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --green: #16a34a;
+    --red: #dc2626;
+    --orange: #b45309;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+  }
+
+  .bm-item:hover {
+    background: rgba(37, 99, 235, 0.035);
+  }
+
+  .bm-avatar {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    border-radius: 15px;
+    object-fit: cover;
+    background: #f1f5f9;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .bm-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .bm-name {
+    margin: 0;
+    color: var(--text);
+    font-size: 15.5px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+
+  .bm-name-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bm-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 7px;
+  }
+
+  .bm-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 26px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  .bm-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 26px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  .bm-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  .bm-status.active .bm-dot {
+    background: var(--green);
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12);
+  }
+
+  .bm-status.inactive .bm-dot {
+    background: var(--red);
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+  }
+
+  .bm-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .bm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 27px;
+    padding: 5px 9px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .bm-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+  }
+
+  .bm-ico {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    text-decoration: none;
+    font-size: 17px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: #ffffff;
+    transition: 0.2s ease;
+  }
+
+  .bm-ico:hover {
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+
+  .bm-ico.view {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: var(--blue);
+  }
+
+  .bm-ico.download {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: var(--green);
+  }
+
+  .bm-ico.edit {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: var(--orange);
+  }
+
+  .bm-ico.delete {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: var(--red);
+  }
+
+  .bm-no-cert {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .bm-item {
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 13px 0;
+    }
+
+    .bm-avatar {
+      width: 50px;
+      height: 50px;
+      flex-basis: 50px;
+      border-radius: 14px;
+    }
+
+    .bm-main {
+      flex: 1 1 calc(100% - 62px);
+    }
+
+    .bm-name-text {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+    }
+
+    .bm-actions {
+      width: 100%;
+      justify-content: flex-end;
+      padding-left: 62px;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 430px) {
+    .bm-actions {
+      padding-left: 0;
+      justify-content: flex-start;
+    }
+
+    .bm-chip {
+      white-space: normal;
+    }
+
+    .bm-no-cert {
+      width: 100%;
+      border-radius: 11px;
+    }
+  }
+</style>
+
+<li
+  class="bm-item member-item"
+  data-baptism-date="{{ member.date_of_baptism|date:'Y-m-d' }}"
+  data-gender="{{ member.gender }}"
+  data-status="{{ member.status }}"
+>
+  {% if member.passport %}
+    <img src="{{ member.passport.url }}" alt="{{ member.full_name }}" class="bm-avatar">
+  {% else %}
+    <img src="{% static 'images/user.png' %}" alt="Default Avatar" class="bm-avatar">
+  {% endif %}
+
+  <div class="bm-main">
+    <h3 class="bm-name" title="{{ member.full_name }}">
+      <span class="bm-name-text">{{ member.full_name }}</span>
+    </h3>
+
+    <div class="bm-badges">
+      <span class="bm-badge">Baptism</span>
+
+      {% if member.status == "Active" %}
+        <span class="bm-status active" title="Active Member">
+          <span class="bm-dot"></span>
+          Active
+        </span>
+      {% else %}
+        <span class="bm-status inactive" title="Inactive Member">
+          <span class="bm-dot"></span>
+          Inactive
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="bm-meta">
+      <span class="bm-chip">
+        📅 {{ member.date_of_baptism|date:"F d, Y" }}
+      </span>
+
+      <span class="bm-chip">
+        ⏳ {{ member.time_since_baptism }}
+      </span>
+    </div>
+  </div>
+
+  <div class="bm-actions">
+    {% if member.baptism_certificate and member.baptism_certificate.url %}
+      <a
+        class="bm-ico view"
+        href="{{ member.baptism_certificate.url }}"
+        target="_blank"
+        rel="noopener"
+        title="View Certificate"
+        aria-label="View Certificate"
+      >
+        📄
+      </a>
+
+      <a
+        class="bm-ico download"
+        href="{{ member.baptism_certificate.url }}"
+        download
+        title="Download Certificate"
+        aria-label="Download Certificate"
+      >
+        ⬇️
+      </a>
+    {% else %}
+      <span class="bm-no-cert" title="No Certificate">
+        ⚠️ No Cert
+      </span>
+    {% endif %}
+
+    <a
+      class="bm-ico edit"
+      href="{% url 'update_baptized_member' member.id %}"
+      title="Edit Baptism Details"
+      aria-label="Edit Baptism Details"
+    >
+      ✏️
+    </a>
+
+    <a
+      class="bm-ico delete"
+      href="{% url 'delete_baptized_member' member.id %}"
+      title="Delete Baptized Member"
+      aria-label="Delete Baptized Member"
+      onclick="return confirm('⚠️ WARNING: This will reset all sacramental details (Baptism, Communion, Confirmation, Marriage) and remove certificates! Continue?');"
+    >
+      🗑️
+    </a>
+  </div>
+</li>

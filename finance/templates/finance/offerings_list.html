@@ -1,0 +1,467 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Offerings
+{% endblock title %}
+
+{% block content %}
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .offerings-list-page {
+        width: 100%;
+        max-width: 1220px;
+        margin: 20px auto;
+        padding: 0 14px;
+    }
+
+    .offerings-shell {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 20px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+        padding: 20px;
+        overflow: visible;
+    }
+
+    .offerings-page-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .offerings-page-title h2 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 24px;
+        font-weight: 850;
+        line-height: 1.25;
+    }
+
+    .offerings-page-title p {
+        margin: 7px 0 0;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .quick-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 10px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .offerings-top-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .soft-action-btn {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .soft-action-btn:hover {
+        background: #f8fafc;
+        color: #0f172a;
+    }
+
+    .section-card {
+        margin-top: 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        background: #ffffff;
+        overflow: visible;
+    }
+
+    .section-card-inner {
+        padding: 16px;
+        overflow: visible;
+    }
+
+    .header-card {
+        background: #f8fafc;
+    }
+
+    .filters-card {
+        background: #f8fafc;
+    }
+
+    .table-card {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .table-card .section-card-inner {
+        padding: 0;
+    }
+
+    /* Hakikisha icons zote zinaonekana */
+    .offerings-shell .emoji,
+    .offerings-shell .icon,
+    .offerings-shell i,
+    .offerings-shell svg,
+    .offerings-shell .fa,
+    .offerings-shell .bi,
+    .offerings-shell .mdi,
+    .offerings-shell [class*="fa-"],
+    .offerings-shell [class*="bi-"],
+    .offerings-shell [class*="mdi-"] {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        visibility: visible !important;
+        opacity: 1 !important;
+        line-height: 1 !important;
+        flex-shrink: 0;
+    }
+
+    .offerings-shell svg {
+        width: 1em;
+        height: 1em;
+        overflow: visible;
+    }
+
+    .offerings-shell a,
+    .offerings-shell button {
+        text-decoration: none;
+    }
+
+    .offerings-shell a span,
+    .offerings-shell button span {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    /* Header partial styling */
+    .header-card h1,
+    .header-card h2,
+    .header-card h3,
+    .header-card h4 {
+        margin-top: 0;
+        color: #0f172a;
+        font-weight: 850;
+    }
+
+    .header-card p {
+        color: #64748b;
+    }
+
+    /* Buttons from partials */
+    .offerings-shell a,
+    .offerings-shell button {
+        transition: 0.2s ease;
+    }
+
+    .offerings-shell button:hover,
+    .offerings-shell a:hover {
+        transform: translateY(-1px);
+    }
+
+    /* Filters partial styling */
+    .filters-card form {
+        margin: 0;
+    }
+
+    .filters-card label {
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+
+    .filters-card input,
+    .filters-card select,
+    .filters-card textarea {
+        width: 100%;
+        max-width: 100%;
+        min-height: 43px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .filters-card input:focus,
+    .filters-card select:focus,
+    .filters-card textarea:focus {
+        border-color: #0ea5e9;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+    }
+
+    .filters-card button,
+    .filters-card a {
+        border-radius: 12px !important;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+    }
+
+    /* Table partial styling */
+    .table-card-inner {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table-card table {
+        width: 100%;
+        min-width: 900px;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        margin: 0;
+        background: #ffffff;
+    }
+
+    .table-card thead th {
+        background: linear-gradient(135deg, #e0f2fe, #eff6ff) !important;
+        color: #1e3a8a !important;
+        font-size: 13px;
+        font-weight: 850;
+        text-align: left;
+        padding: 14px 13px !important;
+        border-bottom: 1px solid #bfdbfe !important;
+        white-space: nowrap;
+    }
+
+    .table-card tbody td {
+        color: #0f172a;
+        font-size: 14px;
+        padding: 13px !important;
+        border-bottom: 1px solid #eef2f7 !important;
+        vertical-align: middle;
+        overflow: visible;
+    }
+
+    .table-card tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .table-card tbody tr:last-child td {
+        border-bottom: none !important;
+    }
+
+    .table-card td a,
+    .table-card td button {
+        min-width: 34px;
+        min-height: 34px;
+        border-radius: 10px !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .table-card td a i,
+    .table-card td button i,
+    .table-card td a svg,
+    .table-card td button svg,
+    .table-card td a .icon,
+    .table-card td button .icon {
+        display: inline-flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .table-card .actions,
+    .table-card .action,
+    .table-card .action-buttons,
+    .table-card .btn-group {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+        overflow: visible;
+    }
+
+    .table-card .actions a,
+    .table-card .action-buttons a,
+    .table-card .btn-group a,
+    .table-card .actions button,
+    .table-card .action-buttons button,
+    .table-card .btn-group button {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .empty-note {
+        padding: 18px;
+        color: #64748b;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    @media (max-width: 780px) {
+        .offerings-list-page {
+            margin: 14px auto;
+            padding: 0 8px;
+        }
+
+        .offerings-shell {
+            padding: 12px;
+            border-radius: 16px;
+        }
+
+        .offerings-page-top {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+
+        .offerings-page-title h2 {
+            font-size: 21px;
+        }
+
+        .offerings-page-title p {
+            font-size: 13px;
+        }
+
+        .offerings-top-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            width: 100%;
+        }
+
+        .soft-action-btn {
+            width: 100%;
+        }
+
+        .section-card {
+            margin-top: 12px;
+            border-radius: 14px;
+        }
+
+        .section-card-inner {
+            padding: 12px;
+        }
+
+        .table-card .section-card-inner {
+            padding: 0;
+        }
+
+        .table-card table {
+            min-width: 860px;
+        }
+
+        .table-card thead th,
+        .table-card tbody td {
+            padding: 12px !important;
+            font-size: 13px;
+        }
+
+        .table-card td a,
+        .table-card td button {
+            min-width: 36px;
+            min-height: 36px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .offerings-list-page {
+            padding: 0 5px;
+        }
+
+        .offerings-shell {
+            padding: 10px;
+        }
+
+        .offerings-page-title h2 {
+            font-size: 20px;
+        }
+
+        .quick-badge {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table-card table {
+            min-width: 820px;
+        }
+    }
+</style>
+
+<div class="offerings-list-page">
+    <div class="offerings-shell">
+
+        <div class="offerings-page-top">
+            <div class="offerings-page-title">
+                <h2>Offerings</h2>
+                <p>Angalia, chuja, na simamia taarifa za sadaka kwa mpangilio mzuri.</p>
+
+                <div class="quick-badge">
+                    📊 Offerings Management
+                </div>
+            </div>
+
+            <div class="offerings-top-actions">
+                <button type="button" onclick="window.history.back()" class="soft-action-btn">
+                    ⬅️ Back
+                </button>
+            </div>
+        </div>
+
+        <div class="section-card header-card">
+            <div class="section-card-inner">
+                {% include 'finance/_offerings_header.html' %}
+            </div>
+        </div>
+
+        <div class="section-card filters-card">
+            <div class="section-card-inner">
+                {% include 'finance/_offerings_filters.html' %}
+            </div>
+        </div>
+
+        <div class="section-card table-card">
+            <div class="table-card-inner">
+                {% include 'finance/_offerings_table.html' %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

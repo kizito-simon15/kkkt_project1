@@ -1,0 +1,424 @@
+{% extends 'accountant_base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --soft:#94a3b8;
+    --card:#ffffff;
+    --bg:#f8fafc;
+    --line:rgba(15,23,42,.08);
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --blue3:#0f172a;
+    --green:#16a34a;
+    --amber:#f59e0b;
+    --red:#ef4444;
+    --shadow:0 14px 30px rgba(2,8,23,.06);
+    --shadow-hover:0 18px 34px rgba(2,8,23,.10);
+  }
+
+  .acct-finance-page{
+    max-width:1120px;
+    margin:14px auto 28px;
+    padding:0 12px 8px;
+    color:var(--ink);
+  }
+
+  /* heading standalone */
+  .acct-finance-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:24px;
+    padding:22px 22px;
+    margin-bottom:18px;
+    background:
+      radial-gradient(circle at top right, rgba(255,255,255,.18), transparent 24%),
+      linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    box-shadow:0 18px 34px rgba(37,99,235,.16);
+    color:#fff;
+  }
+
+  .acct-finance-hero::after{
+    content:"";
+    position:absolute;
+    right:-30px;
+    top:-30px;
+    width:140px;
+    height:140px;
+    border-radius:50%;
+    background:rgba(255,255,255,.08);
+  }
+
+  .acct-finance-hero-row{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  .acct-finance-title{
+    margin:0;
+    font-size:1.5rem;
+    font-weight:900;
+    line-height:1.2;
+    letter-spacing:.2px;
+    color:#fff;
+  }
+
+  .acct-finance-subtitle{
+    margin:10px 0 0;
+    max-width:760px;
+    font-size:14px;
+    line-height:1.7;
+    font-weight:600;
+    color:rgba(255,255,255,.88);
+  }
+
+  .acct-finance-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:40px;
+    padding:8px 14px;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+    backdrop-filter:blur(6px);
+  }
+
+  /* cards only, no wrapper shell */
+  .acct-finance-grid{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:16px;
+  }
+
+  .acct-finance-card{
+    display:flex;
+    flex-direction:column;
+    min-height:188px;
+    padding:18px;
+    border-radius:22px;
+    text-decoration:none;
+    color:var(--ink);
+    background:#fff;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .acct-finance-card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow-hover);
+    border-color:rgba(37,99,235,.18);
+  }
+
+  .acct-finance-card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    height:4px;
+    background:linear-gradient(90deg, rgba(37,99,235,.95), rgba(96,165,250,.8));
+    opacity:0;
+    transition:opacity .18s ease;
+  }
+
+  .acct-finance-card:hover::before{
+    opacity:1;
+  }
+
+  .card-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:14px;
+  }
+
+  .card-icon{
+    width:50px;
+    height:50px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:16px;
+    font-size:22px;
+    flex:0 0 auto;
+  }
+
+  .icon-pledge{
+    background:linear-gradient(135deg, #2563eb, #1d4ed8);
+    color:#fff;
+  }
+
+  .icon-special{
+    background:linear-gradient(135deg, #0f766e, #14b8a6);
+    color:#fff;
+  }
+
+  .icon-expense{
+    background:linear-gradient(135deg, #b45309, #f59e0b);
+    color:#fff;
+  }
+
+  .icon-offering{
+    background:linear-gradient(135deg, #15803d, #22c55e);
+    color:#fff;
+  }
+
+  .icon-renting{
+    background:linear-gradient(135deg, #7c3aed, #a855f7);
+    color:#fff;
+  }
+
+  .icon-report{
+    background:linear-gradient(135deg, #dc2626, #f97316);
+    color:#fff;
+  }
+
+  .card-tag{
+    display:inline-flex;
+    align-items:center;
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#94a3b8;
+    margin-top:4px;
+  }
+
+  .card-title{
+    margin:2px 0 8px;
+    font-size:18px;
+    font-weight:900;
+    line-height:1.25;
+    color:#0f172a;
+  }
+
+  .card-text{
+    margin:0;
+    font-size:13px;
+    line-height:1.65;
+    color:#475569;
+    font-weight:600;
+  }
+
+  .card-footer{
+    margin-top:auto;
+    padding-top:16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .card-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    font-weight:900;
+    color:#1d4ed8;
+  }
+
+  .card-link .arrow{
+    transition:transform .18s ease;
+  }
+
+  .acct-finance-card:hover .card-link .arrow{
+    transform:translateX(4px);
+  }
+
+  .card-state{
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#94a3b8;
+  }
+
+  @media (max-width: 960px){
+    .acct-finance-grid{
+      grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 600px){
+    .acct-finance-page{
+      padding:0 10px 8px;
+    }
+
+    .acct-finance-hero{
+      padding:18px 16px;
+      border-radius:20px;
+      margin-bottom:14px;
+    }
+
+    .acct-finance-title{
+      font-size:1.2rem;
+    }
+
+    .acct-finance-badge{
+      width:100%;
+    }
+
+    .acct-finance-grid{
+      grid-template-columns:1fr;
+      gap:14px;
+    }
+
+    .acct-finance-card{
+      min-height:auto;
+      padding:16px;
+      border-radius:18px;
+    }
+
+    .card-icon{
+      width:46px;
+      height:46px;
+      border-radius:14px;
+      font-size:20px;
+    }
+  }
+</style>
+
+<div class="acct-finance-page">
+
+  <section class="acct-finance-hero">
+    <div class="acct-finance-hero-row">
+      <div>
+        <h2 class="acct-finance-title">Finance Management</h2>
+        <p class="acct-finance-subtitle">
+          Full finance access for the accountant — manage pledges, special contributions,
+          expenditures, offerings, facility renting, and reports from one place.
+        </p>
+      </div>
+
+      <div class="acct-finance-badge">
+        Accountant Finance Access
+      </div>
+    </div>
+  </section>
+
+  <section class="acct-finance-grid">
+
+    <a href="{% url 'accountant_pledge_list' %}" class="acct-finance-card">
+      <div class="card-top">
+        <div class="card-icon icon-pledge">📜</div>
+        <span class="card-tag">Priority</span>
+      </div>
+
+      <h3 class="card-title">Pledges</h3>
+      <p class="card-text">
+        View all pledge records, reduce member balances, and follow remaining amounts clearly.
+      </p>
+
+      <div class="card-footer">
+        <span class="card-link">Open <span class="arrow">→</span></span>
+        <span class="card-state">Finance</span>
+      </div>
+    </a>
+
+    <a href="{% url 'accountant_special_contribution_list' %}" class="acct-finance-card">
+      <div class="card-top">
+        <div class="card-icon icon-special">🏛️</div>
+        <span class="card-tag">Projects</span>
+      </div>
+
+      <h3 class="card-title">Special Contributions</h3>
+      <p class="card-text">
+        Manage church projects, donor records, and contribution totals in one clean flow.
+      </p>
+
+      <div class="card-footer">
+        <span class="card-link">Open <span class="arrow">→</span></span>
+        <span class="card-state">Records</span>
+      </div>
+    </a>
+
+    <a href="{% url 'accountant_expenditure_list' %}" class="acct-finance-card">
+      <div class="card-top">
+        <div class="card-icon icon-expense">💸</div>
+        <span class="card-tag">Spending</span>
+      </div>
+
+      <h3 class="card-title">Expenditures</h3>
+      <p class="card-text">
+        Record, review, and track church expenditures by category and request flow.
+      </p>
+
+      <div class="card-footer">
+        <span class="card-link">Open <span class="arrow">→</span></span>
+        <span class="card-state">Control</span>
+      </div>
+    </a>
+
+    <a href="{% url 'accountant_offerings_list' %}" class="acct-finance-card">
+      <div class="card-top">
+        <div class="card-icon icon-offering">💰</div>
+        <span class="card-tag">Giving</span>
+      </div>
+
+      <h3 class="card-title">Offerings</h3>
+      <p class="card-text">
+        Manage offerings, collections, and giving records with a cleaner finance flow.
+      </p>
+
+      <div class="card-footer">
+        <span class="card-link">Open <span class="arrow">→</span></span>
+        <span class="card-state">Income</span>
+      </div>
+    </a>
+
+    <a href="{% url 'accountant_facility_renting_list' %}" class="acct-finance-card">
+      <div class="card-top">
+        <div class="card-icon icon-renting">🏠</div>
+        <span class="card-tag">Assets</span>
+      </div>
+
+      <h3 class="card-title">Facilities Renting</h3>
+      <p class="card-text">
+        Handle renting records for halls, rooms, and other church facilities smoothly.
+      </p>
+
+      <div class="card-footer">
+        <span class="card-link">Open <span class="arrow">→</span></span>
+        <span class="card-state">Property</span>
+      </div>
+    </a>
+
+    <a href="{% url 'accountant_finance_report' %}" class="acct-finance-card">
+      <div class="card-top">
+        <div class="card-icon icon-report">📊</div>
+        <span class="card-tag">Summary</span>
+      </div>
+
+      <h3 class="card-title">Finance Reports</h3>
+      <p class="card-text">
+        Review income, expenditures, contributions, and overall finance summaries clearly.
+      </p>
+
+      <div class="card-footer">
+        <span class="card-link">Open <span class="arrow">→</span></span>
+        <span class="card-state">Insights</span>
+      </div>
+    </a>
+
+  </section>
+</div>
+
+{% endblock %}

@@ -1,0 +1,452 @@
+{% load static %}
+
+{% url 'evangelist_church_member_edit' member.pk as member_edit_url %}
+{% url 'evangelist_church_member_detail' member.pk as member_detail_url %}
+
+<tr class="church-member-row"
+    data-name="{{ member.full_name|lower }}"
+    data-gender="{{ member.gender }}"
+    data-cell="{% if member.cell %}{{ member.cell.cell_id }}{% else %}N/A{% endif %}"
+    data-outstation="{% if member.cell and member.cell.outstation %}{{ member.cell.outstation.outstation_id }}{% else %}N/A{% endif %}">
+
+  <td class="evtd-sn">
+    <span class="sn-pill">{{ counter }}</span>
+  </td>
+
+  <td class="evtd-id">
+    <span class="id-pill">{{ member.member_id }}</span>
+  </td>
+
+  <td class="evtd-status">
+    {% if member.status == "Active" %}
+      <span class="status-pill status-active" title="Active">
+        <span class="status-dot"></span>
+        Active
+      </span>
+    {% else %}
+      <span class="status-pill status-inactive" title="Inactive">
+        <span class="status-dot"></span>
+        Inactive
+      </span>
+    {% endif %}
+  </td>
+
+  <td class="evtd-avatar">
+    <a href="#" class="avatar-link" title="Passport">
+      <img
+        id="member-passport-{{ member.pk }}"
+        class="profile-pic"
+        src="{% if member.passport %}{{ member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
+        alt="{{ member.full_name }} Passport"
+        loading="lazy"
+        decoding="async"
+        onerror="this.onerror=null;this.src='{% static 'images/user.png' %}';"
+      >
+    </a>
+  </td>
+
+  <td class="member-name">
+    <span class="name-txt">{{ member.full_name }}</span>
+  </td>
+
+  <td class="evtd-gender">
+    <span class="gender-pill">{{ member.gender }}</span>
+  </td>
+
+  <td class="evtd-phone">
+    <span class="phone-txt">{{ member.phone_number|default:"—" }}</span>
+  </td>
+
+  <td class="evtd-cell">
+    {% if member.cell %}
+      <span class="cell-txt">{{ member.cell.name }}</span>
+      <span class="cell-sub">({{ member.cell.outstation.name }})</span>
+    {% else %}
+      <span class="muted">N/A</span>
+    {% endif %}
+  </td>
+
+  <td class="evtd-created">
+    <div class="created-main">
+      {% if member.date_created %}
+        {{ member.date_created|date:"Y-m-d" }}
+      {% else %}
+        —
+      {% endif %}
+    </div>
+    <div class="created-sub">
+      {{ member.time_since_created|default:"" }}
+    </div>
+  </td>
+
+  <td class="action-buttons">
+    <a href="{{ member_detail_url }}" class="action-pill view-btn" title="View member details">
+      <i class="bi bi-eye"></i>
+      <span>View</span>
+    </a>
+
+    {% if can_add_member and member_edit_url %}
+      <a href="{{ member_edit_url }}" class="action-pill edit-btn" title="Edit member">
+        <i class="bi bi-pencil-square"></i>
+        <span>Edit</span>
+      </a>
+    {% endif %}
+  </td>
+</tr>
+
+{% if forloop.first %}
+<style>
+  .church-member-row td{
+    vertical-align:middle;
+    padding:13px 14px;
+    font-size:13px;
+  }
+
+  .sn-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:30px;
+    height:30px;
+    padding:0 8px;
+    border-radius:999px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#475569;
+    font-size:12px;
+    font-weight:900;
+  }
+
+  .id-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:7px 11px;
+    border-radius:999px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#0f172a;
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 11px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+    border:1px solid transparent;
+  }
+
+  .status-dot{
+    width:8px;
+    height:8px;
+    border-radius:999px;
+    display:inline-block;
+  }
+
+  .status-active{
+    background:#ecfdf5;
+    border-color:#bbf7d0;
+    color:#166534;
+  }
+
+  .status-active .status-dot{
+    background:#22c55e;
+  }
+
+  .status-inactive{
+    background:#fef2f2;
+    border-color:#fecaca;
+    color:#991b1b;
+  }
+
+  .status-inactive .status-dot{
+    background:#ef4444;
+  }
+
+  .avatar-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+  }
+
+  .profile-pic{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    object-fit:cover;
+    display:block;
+    background:#ffffff;
+    border:1px solid #e2e8f0;
+    box-shadow:none;
+  }
+
+  .member-name .name-txt{
+    display:inline-block;
+    max-width:240px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#0f172a;
+    font-weight:900;
+    letter-spacing:-.01em;
+  }
+
+  .gender-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:7px 11px;
+    border-radius:999px;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    color:#1d4ed8;
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .phone-txt{
+    color:#334155;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .cell-txt{
+    display:block;
+    color:#0f172a;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .cell-sub{
+    display:block;
+    margin-top:3px;
+    color:#64748b;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+
+  .created-main{
+    color:#0f172a;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .created-sub{
+    margin-top:3px;
+    color:#64748b;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+
+  .muted{
+    color:#94a3b8;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .action-buttons{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+    white-space:nowrap;
+    text-align:right;
+  }
+
+  .action-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:34px;
+    padding:0 11px;
+    border-radius:10px;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+    transition:.16s ease;
+    box-shadow:none !important;
+  }
+
+  .action-pill i{
+    font-size:13px;
+    line-height:1;
+    box-shadow:none !important;
+    text-shadow:none !important;
+    filter:none !important;
+  }
+
+  .view-btn{
+    background:#ecfdf5;
+    border:1px solid #bbf7d0;
+    color:#166534;
+  }
+
+  .view-btn:hover{
+    background:#dcfce7;
+    border-color:#86efac;
+    color:#166534;
+    text-decoration:none;
+  }
+
+  .edit-btn{
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    color:#c2410c;
+  }
+
+  .edit-btn:hover{
+    background:#ffedd5;
+    border-color:#fdba74;
+    color:#c2410c;
+    text-decoration:none;
+  }
+
+  .church-member-row:hover .sn-pill,
+  .church-member-row:hover .id-pill{
+    background:#ffffff;
+  }
+
+  html[data-theme="dark"] .sn-pill,
+  html[data-theme="dark"] .id-pill{
+    background:rgba(255,255,255,.06);
+    border-color:rgba(255,255,255,.12);
+    color:#e5e7eb;
+  }
+
+  html[data-theme="dark"] .member-name .name-txt,
+  html[data-theme="dark"] .cell-txt,
+  html[data-theme="dark"] .created-main{
+    color:#e5e7eb;
+  }
+
+  html[data-theme="dark"] .phone-txt,
+  html[data-theme="dark"] .cell-sub,
+  html[data-theme="dark"] .created-sub,
+  html[data-theme="dark"] .muted{
+    color:#94a3b8;
+  }
+
+  html[data-theme="dark"] .profile-pic{
+    background:rgba(255,255,255,.06);
+    border-color:rgba(255,255,255,.14);
+    box-shadow:none;
+  }
+
+  html[data-theme="dark"] .gender-pill{
+    background:rgba(37,99,235,.16);
+    border-color:rgba(96,165,250,.22);
+    color:#bfdbfe;
+  }
+
+  html[data-theme="dark"] .status-active{
+    background:rgba(34,197,94,.14);
+    border-color:rgba(34,197,94,.22);
+    color:#bbf7d0;
+  }
+
+  html[data-theme="dark"] .status-inactive{
+    background:rgba(239,68,68,.14);
+    border-color:rgba(239,68,68,.22);
+    color:#fecaca;
+  }
+
+  html[data-theme="dark"] .view-btn{
+    background:rgba(34,197,94,.14);
+    border-color:rgba(34,197,94,.22);
+    color:#bbf7d0;
+  }
+
+  html[data-theme="dark"] .view-btn:hover{
+    background:rgba(34,197,94,.20);
+    border-color:rgba(34,197,94,.30);
+    color:#ffffff;
+  }
+
+  html[data-theme="dark"] .edit-btn{
+    background:rgba(245,158,11,.14);
+    border-color:rgba(245,158,11,.24);
+    color:#fde68a;
+  }
+
+  html[data-theme="dark"] .edit-btn:hover{
+    background:rgba(245,158,11,.20);
+    border-color:rgba(245,158,11,.34);
+    color:#ffffff;
+  }
+
+  @media (max-width:768px){
+    .church-member-row td{
+      padding:11px 12px;
+      font-size:12.5px;
+    }
+
+    .sn-pill{
+      min-width:28px;
+      height:28px;
+      font-size:11.5px;
+    }
+
+    .id-pill,
+    .status-pill,
+    .gender-pill{
+      padding:6px 10px;
+      font-size:11.5px;
+    }
+
+    .profile-pic{
+      width:38px;
+      height:38px;
+    }
+
+    .member-name .name-txt{
+      max-width:200px;
+    }
+
+    .action-buttons{
+      gap:6px;
+    }
+
+    .action-pill{
+      min-height:32px;
+      padding:0 10px;
+      font-size:11.5px;
+      border-radius:10px;
+    }
+
+    .action-pill i{
+      font-size:12.5px;
+    }
+  }
+
+  @media (max-width:480px){
+    .church-member-row td{
+      padding:10px;
+    }
+
+    .profile-pic{
+      width:36px;
+      height:36px;
+    }
+
+    .member-name .name-txt{
+      max-width:170px;
+    }
+
+    .cell-sub,
+    .created-sub{
+      font-size:11.5px;
+    }
+  }
+</style>
+{% endif %}

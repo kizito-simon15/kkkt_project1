@@ -1,0 +1,266 @@
+<!-- Contributions Summary - modern single-layer version -->
+<div class="cs-card">
+  <div class="cs-header">
+    <h3 class="cs-title">
+      <i class="bi bi-clipboard-data"></i>
+      Contributions Summary
+    </h3>
+    <p class="cs-subtitle">Auto-updates with filters</p>
+  </div>
+
+  <div class="cs-scroll" role="region" aria-label="Contributions summary table" tabindex="0">
+    <table class="cs-table">
+      <thead>
+        <tr>
+          <th>Contribution Name</th>
+          <th class="cs-col-date">Date Created</th>
+          <th class="cs-col-money">Total Amount (TZS)</th>
+        </tr>
+      </thead>
+
+      <tbody id="summary-table-body">
+        {% for contribution, donation_items in contribution_data.items %}
+          <tr
+            class="cs-row"
+            data-contribution="{{ contribution.name|lower }}"
+            data-date-created="{{ contribution.date_created|date:'Y-m-d' }}"
+            data-amounts="{% for item in donation_items %}{{ item.amount|default:'0' }}{% if not forloop.last %},{% endif %}{% endfor %}"
+          >
+            <td class="cs-name" title="{{ contribution.name }}">
+              <span class="cs-name-text">{{ contribution.name }}</span>
+              <small class="cs-muted">{{ donation_items|length }} items</small>
+            </td>
+
+            <td class="cs-date">
+              {{ contribution.date_created|date:"Y-m-d" }}
+            </td>
+
+            <td class="cs-money total-amount">0 TZS</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .cs-card{
+    width:100%;
+    background:#fff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:18px;
+    box-shadow:0 10px 24px rgba(2,8,23,.05);
+    overflow:hidden;
+  }
+
+  .cs-header{
+    padding:14px 16px 10px;
+  }
+
+  .cs-title{
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:17px;
+    font-weight:900;
+    color:#0f172a;
+    line-height:1.2;
+  }
+
+  .cs-title i{
+    color:#2563eb;
+  }
+
+  .cs-subtitle{
+    margin:6px 0 0;
+    font-size:12px;
+    font-weight:700;
+    color:#64748b;
+  }
+
+  .cs-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .cs-scroll::-webkit-scrollbar{
+    height:10px;
+  }
+
+  .cs-scroll::-webkit-scrollbar-thumb{
+    background:rgba(15,23,42,.16);
+    border-radius:999px;
+  }
+
+  .cs-table{
+    width:100%;
+    min-width:720px;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+
+  .cs-table thead th{
+    background:#f8fafc;
+    color:#334155;
+    text-align:left;
+    font-weight:900;
+    padding:12px 14px;
+    white-space:nowrap;
+    border-top:1px solid rgba(15,23,42,.06);
+    border-bottom:1px solid rgba(15,23,42,.08);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    font-size:12px;
+  }
+
+  .cs-table tbody td{
+    padding:12px 14px;
+    border-bottom:1px solid rgba(15,23,42,.06);
+    background:#fff;
+    vertical-align:middle;
+  }
+
+  .cs-table tbody tr:nth-child(even) td{
+    background:#fcfdff;
+  }
+
+  .cs-table tbody tr:hover td{
+    background:rgba(37,99,235,.04);
+  }
+
+  .cs-table tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  .cs-col-date{
+    width:170px;
+  }
+
+  .cs-col-money{
+    width:190px;
+    text-align:right;
+  }
+
+  .cs-name{
+    min-width:240px;
+  }
+
+  .cs-name-text{
+    display:block;
+    font-weight:900;
+    color:#0f172a;
+    max-width:420px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .cs-muted{
+    display:block;
+    margin-top:2px;
+    color:#64748b;
+    font-size:12px;
+    font-weight:700;
+  }
+
+  .cs-date{
+    color:#475569;
+    font-weight:700;
+    white-space:nowrap;
+  }
+
+  .cs-money{
+    text-align:right;
+    font-weight:900;
+    color:#166534;
+    white-space:nowrap;
+  }
+
+  @media (max-width:768px){
+    .cs-header{
+      padding:12px 14px 10px;
+    }
+
+    .cs-title{
+      font-size:15px;
+    }
+
+    .cs-table{
+      min-width:720px;
+      font-size:12.5px;
+    }
+
+    .cs-table thead th,
+    .cs-table tbody td{
+      padding:10px 12px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const filters = {
+      year: document.getElementById('year-filter'),
+      contribution: document.getElementById('contribution-filter'),
+      period: document.getElementById('period-filter'),
+    };
+
+    const rows = Array.from(document.querySelectorAll('#summary-table-body tr'));
+
+    function parseAmounts(row){
+      const raw = (row.dataset.amounts || "").trim();
+      if (!raw) return [];
+      return raw.split(',')
+        .map(v => parseFloat(String(v).replace(/,/g, '')))
+        .map(v => Number.isFinite(v) ? v : 0);
+    }
+
+    function setRowTotal(row, total){
+      const cell = row.querySelector('.total-amount');
+      if (cell) cell.textContent = `${total.toLocaleString()} TZS`;
+    }
+
+    function calculateAllTotals(){
+      rows.forEach(row => {
+        const amounts = parseAmounts(row);
+        const total = amounts.reduce((a, b) => a + b, 0);
+        setRowTotal(row, total);
+      });
+    }
+
+    function filterSummary(){
+      const yearVal = (filters.year?.value || "").trim();
+      const contrVal = (filters.contribution?.value || "").toLowerCase().trim();
+      const periodVal = (filters.period?.value || "").toLowerCase().trim();
+
+      rows.forEach(row => {
+        const contr = (row.dataset.contribution || "").toLowerCase();
+        const dateCreated = (row.dataset.dateCreated || "").trim();
+        const amounts = parseAmounts(row);
+
+        const yearMatch = yearVal ? dateCreated.startsWith(yearVal) : true;
+        const contributionMatch = contrVal ? contr.includes(contrVal) : true;
+        const periodMatch = periodVal ? contr.includes(periodVal) : true;
+
+        const show = yearMatch && contributionMatch && periodMatch;
+        row.style.display = show ? '' : 'none';
+
+        const total = show ? amounts.reduce((a, b) => a + b, 0) : 0;
+        setRowTotal(row, total);
+      });
+
+      document.dispatchEvent(new CustomEvent('filterApplied'));
+    }
+
+    ['year', 'contribution', 'period'].forEach(k => {
+      if (!filters[k]) return;
+      filters[k].addEventListener('input', filterSummary);
+      filters[k].addEventListener('change', filterSummary);
+    });
+
+    calculateAllTotals();
+    filterSummary();
+  });
+</script>
